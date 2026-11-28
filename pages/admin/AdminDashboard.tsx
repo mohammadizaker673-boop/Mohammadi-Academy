@@ -21,18 +21,21 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  Check,
   ClipboardCheck,
   DollarSign,
   ExternalLink,
   GraduationCap,
   Megaphone,
   Plus,
+  RefreshCw,
   Share2,
   Sparkles,
   UserPlus,
   Users,
   Video,
   Wallet,
+  X,
 } from 'lucide-react';
 import {
   getAdmissionRequests,
@@ -51,6 +54,7 @@ import { TRANSLATIONS } from '../../constants';
 import { useLanguage } from '../../contexts/LanguageContext';
 import facebookData from '../../data/facebookPosts.json';
 import academyData from '../../data/academyPosts.json';
+import { adminKpis, admissionsQueue, contentSync } from '../../data/dashboardMock';
 
 const GOLD = '#C9A26B';
 const SKY = '#38BDF8';
@@ -126,6 +130,17 @@ const AdminDashboard: React.FC = () => {
   const [signups, setSignups] = useState<SignupApprovalRequest[]>([]);
   const [admissions, setAdmissions] = useState<AdmissionItem[]>([]);
   const [announcementCount, setAnnouncementCount] = useState(0);
+
+  // Sample executive data (Firestore is disabled — new widgets run on mock data)
+  const [mockQueue, setMockQueue] = useState(admissionsQueue);
+  const [toast, setToast] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   useEffect(() => {
     document.documentElement.dir = TRANSLATIONS[language]?.dir || 'ltr';
@@ -354,6 +369,13 @@ const AdminDashboard: React.FC = () => {
         </div>
       )}
 
+      {toast && (
+        <div className="flex items-start gap-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4">
+          <Check className="text-emerald-400 flex-shrink-0 mt-0.5" size={20} />
+          <p className="text-sm text-emerald-100">{toast}</p>
+        </div>
+      )}
+
       {/* KPI cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {kpis.map(card => {
@@ -378,6 +400,40 @@ const AdminDashboard: React.FC = () => {
             </div>
           );
         })}
+      </div>
+
+      {/* Executive KPIs — sample metrics (demo data) */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-black text-white">Executive Overview</h2>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Sample metrics · demo data
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          {[
+            { label: 'Monthly Recurring Revenue', value: formatMoney(adminKpis.mrr), sub: 'Growth $25/mo plans', icon: DollarSign, accent: '#0E745E' },
+            { label: 'Trial-to-Paid Conversion', value: `${adminKpis.conversionPct}%`, sub: 'Last 30 days', icon: BarChart3, accent: '#C89B3C' },
+            { label: 'Trial Bookings This Week', value: adminKpis.trialBookingsWeek, sub: 'Free trial signups', icon: CalendarDays, accent: '#0E745E' },
+            { label: 'Active Teachers', value: adminKpis.activeTeachers, sub: 'Ijazah-verified', icon: GraduationCap, accent: '#C89B3C' },
+            { label: 'Active Enrolled Students', value: adminKpis.activeStudents, sub: 'Across all courses', icon: Users, accent: '#0E745E' },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <div key={card.label} className="bg-[#FAF8F3] border border-[#E5E7EB] rounded-2xl p-5">
+                <div
+                  className="inline-flex p-2.5 rounded-xl mb-3"
+                  style={{ backgroundColor: `${card.accent}1A`, color: card.accent }}
+                >
+                  <Icon size={20} />
+                </div>
+                <p className="font-display text-2xl font-bold text-[#071A16] leading-none">{card.value}</p>
+                <p className="text-xs font-bold text-[#071A16]/70 mt-2">{card.label}</p>
+                <p className="text-[11px] text-[#071A16]/45 mt-0.5">{card.sub}</p>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Enrolments + student mix */}
@@ -645,6 +701,111 @@ const AdminDashboard: React.FC = () => {
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Admissions queue + content sync — sample data */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-[#FAF8F3] border border-[#E5E7EB] rounded-2xl p-6 text-[#071A16]">
+          <div className="flex items-center justify-between mb-1">
+            <h2 className="font-display text-lg font-bold flex items-center gap-2">
+              <UserPlus size={20} className="text-[#C89B3C]" /> Admissions &amp; Teacher Verification
+            </h2>
+            <span className="text-xs font-bold text-[#071A16]/50">{mockQueue.length} pending</span>
+          </div>
+          <p className="text-xs text-[#071A16]/55 mb-4">
+            Sample applicants — approve / decline updates this session only.
+          </p>
+          {mockQueue.length === 0 ? (
+            <div className="py-8 flex flex-col items-center justify-center text-center">
+              <Check size={28} className="text-[#0E745E] mb-2" />
+              <p className="text-sm font-bold text-[#071A16]/70">Queue clear</p>
+              <p className="text-xs text-[#071A16]/50 mt-1">No pending sample applications.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {mockQueue.map((applicant) => (
+                <div key={applicant.id} className="flex flex-col sm:flex-row sm:items-center gap-3 bg-white border border-[#E5E7EB] rounded-xl p-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-bold truncate">{applicant.name}</p>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                        applicant.role === 'Teacher'
+                          ? 'bg-[#C89B3C]/15 text-[#8a6d1f]'
+                          : 'bg-[#0E745E]/10 text-[#0E745E]'
+                      }`}>
+                        {applicant.role}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#071A16]/55 mt-1">
+                      {applicant.course} · Applied {applicant.appliedOn}
+                    </p>
+                    <p className="text-xs text-[#071A16]/60 mt-1">{applicant.note}</p>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMockQueue(prev => prev.filter(a => a.id !== applicant.id));
+                        setToast(`Approved ${applicant.name} (${applicant.role}) — sample action, no backend record.`);
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#0E745E] text-white text-xs font-bold hover:bg-[#0A5948] transition-colors"
+                    >
+                      <Check size={14} /> Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMockQueue(prev => prev.filter(a => a.id !== applicant.id));
+                        setToast(`Declined ${applicant.name} (${applicant.role}) — sample action, no backend record.`);
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-bold hover:bg-red-100 transition-colors"
+                    >
+                      <X size={14} /> Decline
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-[#FAF8F3] border border-[#E5E7EB] rounded-2xl p-6 text-[#071A16]">
+          <h2 className="font-display text-lg font-bold flex items-center gap-2">
+            <Video size={20} className="text-[#C89B3C]" /> Content &amp; Video Sync
+          </h2>
+          <p className="text-xs text-[#071A16]/55 mt-1 mb-5">
+            Sample counts — last synced {contentSync.lastSynced}. The real sync scripts are untouched.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-white border border-[#E5E7EB] p-4 text-center">
+              <p className="font-display text-3xl font-bold text-[#0E745E]">{contentSync.courses}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[#071A16]/50 mt-1">Courses</p>
+            </div>
+            <div className="rounded-xl bg-white border border-[#E5E7EB] p-4 text-center">
+              <p className="font-display text-3xl font-bold text-[#C89B3C]">{contentSync.storeArticles}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[#071A16]/50 mt-1">Store articles</p>
+            </div>
+          </div>
+          <div className="mt-4 rounded-xl bg-white border border-[#E5E7EB] p-4">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#071A16]/50">Latest video</p>
+            <p className="text-sm font-semibold text-[#071A16] mt-1">{contentSync.latestVideo}</p>
+          </div>
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={() => {
+              setSyncing(true);
+              setTimeout(() => {
+                setSyncing(false);
+                setToast('Sync requested — latest videos will be pulled from Facebook (sample).');
+              }, 1200);
+            }}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0E745E] text-white text-sm font-bold hover:bg-[#0A5948] transition-colors disabled:opacity-60"
+          >
+            <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
+            {syncing ? 'Syncing…' : 'Sync latest videos'}
+          </button>
         </div>
       </div>
 

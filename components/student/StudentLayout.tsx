@@ -89,13 +89,13 @@ const StudentLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full bg-[#080e1e]/95 backdrop-blur-xl border-r border-white/5 transition-all duration-300 z-50 ${
+        className={`fixed top-0 left-0 h-full bg-[#071A16]/95 backdrop-blur-xl border-r border-white/5 transition-all duration-300 z-50 ${
           sidebarOpen ? 'w-64' : 'w-20'
         }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/10">
-          <LogoLink showText={sidebarOpen} compact={!sidebarOpen} />
+          <LogoLink showText={sidebarOpen} compact={!sidebarOpen} dark />
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
@@ -107,7 +107,7 @@ const StudentLayout: React.FC = () => {
         {/* User Info */}
         <div className="p-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-accent-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0E745E] to-[#C89B3C] flex items-center justify-center">
               <UserCircle className="text-white" size={24} />
             </div>
             {sidebarOpen && (
@@ -130,7 +130,7 @@ const StudentLayout: React.FC = () => {
                 to={item.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all relative ${
                   active
-                    ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg'
+                    ? 'bg-[#0E745E] text-white shadow-lg'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >

@@ -26,6 +26,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     } catch {
       // Ignore storage write failures (private mode or blocked storage)
     }
+
+    // Keep the document direction and lang in step with the language:
+    // Arabic, Persian, Pashto and Urdu read right-to-left.
+    const RTL_LANGUAGES: string[] = ['ar', 'fa', 'ps', 'ur'];
+    document.documentElement.dir = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
   }, [language]);
 
   return (

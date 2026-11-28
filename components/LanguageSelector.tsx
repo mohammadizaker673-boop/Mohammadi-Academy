@@ -60,7 +60,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ size = 'compact' })
 
       {isOpen && (
         <div
-          className={`absolute right-0 mt-2 bg-[#131b41] border border-white/20 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl z-50 ${
+          className={`absolute right-0 mt-2 bg-white border border-[#E5E7EB] rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl z-50 ${
             isCompact ? 'min-w-[120px]' : 'min-w-[160px]'
           }`}
         >
@@ -74,7 +74,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ size = 'compact' })
               className={`w-full text-left transition-all flex items-center justify-between ${
                 language === lang.code
                   ? 'bg-primary-500 text-white'
-                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  : 'text-obsidian hover:bg-ivory hover:text-primary-600'
               } ${isCompact ? 'px-4 py-2' : 'px-6 py-3'}`}
             >
               <span className={`${isCompact ? 'text-[10px]' : 'text-[11px]'} font-black uppercase tracking-wider`}>
