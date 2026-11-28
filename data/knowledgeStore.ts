@@ -48,6 +48,25 @@ export const STORE_CATEGORIES: StoreCategory[] = [
 
 export const STORE_PRODUCTS: StoreProduct[] = [
   {
+    id: 'islamic-video-master-prompt',
+    title: 'Islamic Video Master Prompt',
+    shortDescription: 'The complete prompt system behind Mohammadi Academy’s cinematic Islamic videos — generation, voice, and safeguards in one document.',
+    description: 'The exact Master Prompt (v10.6) used to create Mohammadi Academy’s cinematic Islamic videos. It covers scene-by-scene generation rules, the two-scene rule for every 8-second clip, voice direction with the spoken honorifics protocol, the image-first confirmation gate, and the safeguards that keep every video respectful and accurate — no depiction of Allah or the prophets, no invented scripture, and zero on-screen text in generated clips. Includes the full scene lexicon (L1–L11) and the intake process for adding new rules. Delivered as a PDF with the editable Markdown source.',
+    categoryId: 'modern',
+    price: 19,
+    type: 'pdf',
+    coverImage: cover('Master Prompt v10.6', '#0C0D30', '#C9A26B'),
+    fileName: 'master-prompt-v10.6.pdf',
+    fileSize: '252 KB',
+    preview: 'Contents page and opening generation rules shared before purchase.',
+    highlights: ['Two-scene rule for every 8s clip', 'Voice direction + honorifics protocol', 'Built-in Islamic safeguards', 'Image-first confirmation gate'],
+    includes: ['Master Prompt v10.6 PDF', 'Editable Markdown (.md) source'],
+    isFeatured: true,
+    rating: 0,
+    reviews: 0,
+    relatedIds: ['ai-productivity-playbook', 'nocode-automation-course']
+  },
+  {
     id: 'tajweed-mastery-companion',
     title: 'Tajweed Mastery Companion',
     shortDescription: 'Precision rules, articulation maps, and practice drills for fluent recitation.',
