@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, Menu, X, BookOpen, Sparkles } from 'lucide-react';
 import LogoLink from './LogoLink';
 import LanguageSelector from './LanguageSelector';
+import ThemeToggle from './ThemeToggle';
 
 /**
  * PublicNavbar — the shared top navigation for the public site.
@@ -100,6 +101,7 @@ const PublicNavbar: React.FC = () => {
 
           {/* Desktop right actions */}
           <div className="hidden lg:flex items-center gap-3">
+            <ThemeToggle />
             <LanguageSelector />
             <Link
               to="/login"
@@ -114,6 +116,7 @@ const PublicNavbar: React.FC = () => {
 
           {/* Mobile hamburger */}
           <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
             <LanguageSelector />
             <button
               type="button"

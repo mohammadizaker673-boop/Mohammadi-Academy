@@ -545,9 +545,6 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Latest videos from our Facebook page */}
-      <LatestFacebookSection />
-
       {/* Latest posts from the Mohammadi Academy Facebook page */}
       <LatestFacebookSection
         posts={ACADEMY_POSTS}

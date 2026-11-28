@@ -52,7 +52,6 @@ import type { Teacher } from '../../types/teacher.types';
 import type { FeeRecord } from '../../types/fee.types';
 import { TRANSLATIONS } from '../../constants';
 import { useLanguage } from '../../contexts/LanguageContext';
-import facebookData from '../../data/facebookPosts.json';
 import academyData from '../../data/academyPosts.json';
 import { adminKpis, admissionsQueue, contentSync } from '../../data/dashboardMock';
 
@@ -250,7 +249,6 @@ const AdminDashboard: React.FC = () => {
       .slice(0, 5);
   }, [pendingSignups, pendingAdmissions]);
 
-  const quranPosts: any[] = ((facebookData as any).posts ?? []) as any[];
   const academyPosts: any[] = ((academyData as any).posts ?? []) as any[];
 
   const hour = new Date().getHours();
@@ -824,7 +822,6 @@ const AdminDashboard: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
-            { data: facebookData as any, posts: quranPosts },
             { data: academyData as any, posts: academyPosts },
           ].map(page => {
             const latest = page.posts[0];

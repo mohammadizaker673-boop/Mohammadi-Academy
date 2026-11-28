@@ -123,7 +123,7 @@ function main() {
   // date as lastmod. Dead posts are skipped (the sync script already
   // drops them, but never trust a single layer).
   try {
-    const fb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'facebookPosts.json'), 'utf-8'));
+    const fb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'academyPosts.json'), 'utf-8'));
     for (const p of fb.posts || []) {
       if (DEAD_FACEBOOK_IDS.includes(p.id)) continue;
       const lastmod = p.created_at ? String(p.created_at).slice(0, 10) : undefined;

@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, ExternalLink, Calendar, Facebook, X, ArrowRight } from 'lucide-react';
-import facebookData from '../data/facebookPosts.json';
-import academyData from '../data/academyPosts.json';
+import facebookData from '../data/academyPosts.json';
 
 export interface FacebookPost {
   id: string;
@@ -16,17 +15,18 @@ export interface FacebookPost {
   thumbnail_url?: string;
 }
 
+/** Mohammadi Academy's Facebook Page (profile 61596443247421) — the site's only Facebook feed. */
 export const FACEBOOK_PAGE_URL = facebookData.page_url as string;
 export const FACEBOOK_POSTS: FacebookPost[] = (facebookData.posts || []) as FacebookPost[];
 
-/** Mohammadi Academy's own Facebook Page (profile 61596443247421). */
-export const ACADEMY_PAGE_URL = academyData.page_url as string;
-export const ACADEMY_POSTS: FacebookPost[] = (academyData.posts || []) as FacebookPost[];
+/** Same feed, kept under the academy name for clarity. */
+export const ACADEMY_PAGE_URL = FACEBOOK_PAGE_URL;
+export const ACADEMY_POSTS: FacebookPost[] = FACEBOOK_POSTS;
 
-/** Every synced post from both pages, newest first, de-duplicated by id. */
+/** Every synced post from the Mohammadi Academy page, newest first, de-duplicated by id. */
 export const ALL_FACEBOOK_POSTS: FacebookPost[] = (() => {
   const seen = new Set<string>();
-  return [...FACEBOOK_POSTS, ...ACADEMY_POSTS]
+  return [...FACEBOOK_POSTS]
     .filter(p => (seen.has(p.id) ? false : (seen.add(p.id), true)))
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 })();
@@ -185,7 +185,7 @@ export const FacebookVideoCard: React.FC<{ post: FacebookPost }> = ({ post }) =>
 
 /**
  * Horizontal scroll-snap Reels carousel of synced Facebook posts.
- * `posts` picks the feed (defaults to Quran The Ultimate Truth); `limit` caps how many are shown.
+ * `posts` picks the feed (defaults to the Mohammadi Academy page); `limit` caps how many are shown.
  */
 export const FacebookVideoGrid: React.FC<{ limit?: number; posts?: FacebookPost[] }> = ({ limit, posts }) => {
   const list = posts ?? FACEBOOK_POSTS;
@@ -206,7 +206,7 @@ export const FacebookVideoGrid: React.FC<{ limit?: number; posts?: FacebookPost[
   );
 };
 
-/** "Latest from Facebook" section for the homepage. Defaults to Quran The Ultimate Truth; pass props for the Mohammadi Academy feed. */
+/** "Latest from Facebook" section for the homepage. Shows the Mohammadi Academy feed. */
 export const LatestFacebookSection: React.FC<{
   posts?: FacebookPost[];
   pageUrl?: string;
@@ -216,9 +216,9 @@ export const LatestFacebookSection: React.FC<{
 }> = ({
   posts = FACEBOOK_POSTS,
   pageUrl = FACEBOOK_PAGE_URL,
-  pageName = 'Quran The Ultimate Truth',
+  pageName = 'Mohammadi Academy',
   heading = 'Latest Videos & Reminders',
-  description = 'The newest reminders from Quran The Ultimate Truth — the same videos we post on Facebook, right here on the academy website.',
+  description = 'The newest reminders from the Mohammadi Academy page — the same videos we post on Facebook, right here on the academy website.',
 }) => (
   <section className="py-20">
     <div className="max-w-7xl mx-auto px-6">

@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
   <defs>
     <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#D8B47E"/>
-      <stop offset="45%" stop-color="#C9A26B"/>
-      <stop offset="100%" stop-color="#A87F45"/>
+      <stop offset="0%" stop-color="#E5B85B"/>
+      <stop offset="45%" stop-color="#C89B3C"/>
+      <stop offset="100%" stop-color="#9A7433"/>
     </linearGradient>
     <path id="topArc" d="M 138,540 A 408,408 0 0 1 942,540" fill="none"/>
     <path id="bottomArc" d="M 40,660 A 640,640 0 0 0 1040,660" fill="none"/>
   </defs>
 
   <!-- BACKGROUND -->
-  <rect width="1080" height="1080" fill="#0C0D30"/>
+  <rect width="1080" height="1080" fill="#071A16"/>
 
   <!-- OUTER RINGS -->
   <circle cx="540" cy="540" r="498" fill="none" stroke="url(#goldGrad)" stroke-width="7"/>
   <circle cx="540" cy="540" r="474" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
 
   <!-- TOP TEXT -->
-  <text font-family="Cinzel" font-weight="bold" font-size="72" fill="#FBF8F4" letter-spacing="3">
+  <text font-family="Playfair Display" font-weight="bold" font-size="72" fill="#FAF8F3" letter-spacing="3">
     <textPath href="#topArc" startOffset="50%" text-anchor="middle">MOHAMMADI</textPath>
   </text>
 
@@ -61,22 +61,22 @@
   <circle cx="540" cy="710" r="10" fill="url(#goldGrad)"/>
 
   <!-- GRADUATION CAP -->
-  <polygon points="425,452 540,414 655,452 540,490" fill="#0C0D30"/>
-  <polygon points="492,490 588,490 574,542 506,542" fill="#0C0D30"/>
+  <polygon points="425,452 540,414 655,452 540,490" fill="#071A16"/>
+  <polygon points="492,490 588,490 574,542 506,542" fill="#071A16"/>
   <circle cx="540" cy="434" r="7" fill="url(#goldGrad)"/>
   <path d="M 648,452 L 652,512" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round"/>
   <polygon points="639,512 665,512 669,546 635,546" fill="url(#goldGrad)"/>
   <path d="M 643,546 L 641,558 M 652,546 L 652,558 M 661,546 L 663,558" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
 
   <!-- OPEN BOOK -->
-  <path d="M 540,600 Q 488,572 432,590 L 432,638 Q 488,620 540,648 Z" fill="#FBF8F4"/>
-  <path d="M 540,600 Q 592,572 648,590 L 648,638 Q 592,620 540,648 Z" fill="#FBF8F4"/>
-  <path d="M 446,600 Q 490,588 524,602 M 446,616 Q 490,604 524,618" fill="none" stroke="#0C0D30" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M 634,600 Q 590,588 556,602 M 634,616 Q 590,604 556,618" fill="none" stroke="#0C0D30" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 540,600 Q 488,572 432,590 L 432,638 Q 488,620 540,648 Z" fill="#FAF8F3"/>
+  <path d="M 540,600 Q 592,572 648,590 L 648,638 Q 592,620 540,648 Z" fill="#FAF8F3"/>
+  <path d="M 446,600 Q 490,588 524,602 M 446,616 Q 490,604 524,618" fill="none" stroke="#071A16" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 634,600 Q 590,588 556,602 M 634,616 Q 590,604 556,618" fill="none" stroke="#071A16" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M 424,644 Q 540,676 656,644" fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-linecap="round"/>
 
   <!-- WHITE BOTTOM BAND -->
-  <path d="M 66.5,562.5 A 474,474 0 0 0 1013.5,562.5 A 615,615 0 0 1 66.5,562.5 Z" fill="#FBF8F4"/>
+  <path d="M 66.5,562.5 A 474,474 0 0 0 1013.5,562.5 A 615,615 0 0 1 66.5,562.5 Z" fill="#FAF8F3"/>
   <path d="M 66.5,562.5 A 615,615 0 0 0 1013.5,562.5" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
 
   <!-- SIDE DOTS -->
@@ -84,7 +84,7 @@
   <circle cx="970" cy="540" r="14" fill="url(#goldGrad)"/>
 
   <!-- BOTTOM TEXT -->
-  <text font-family="Cinzel" font-weight="bold" font-size="74" fill="#0C0D30" letter-spacing="10">
+  <text font-family="Playfair Display" font-weight="bold" font-size="74" fill="#071A16" letter-spacing="10">
     <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">ACADEMY</textPath>
   </text>
 </svg>
