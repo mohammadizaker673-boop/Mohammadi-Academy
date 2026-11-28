@@ -235,9 +235,16 @@ type VideoFormat = 'vertical' | 'horizontal';
 // the video itself is letterboxed — a band in the middle with black bars
 // above and below (measured from his screenshot 2026-11-28: band y 622–1284
 // of 1920). The frame bars fill exactly those black bars, so the burned-in
-// subtitles at the top and bottom edges of the video band are never covered,
-// and the logo-cover patches sit ON the video band, where the channel logos
-// actually are. Horizontal 16:9 is full-bleed: the band is the whole frame.
+// subtitles at the top and bottom edges of the video band are never covered.
+// Facebook safe zones (Gemini analysis 2026-11-29): the 4:5 feed preview
+// crops the top and bottom 285px, Reels UI covers the top ~269px and the
+// bottom ~430-672px, and the right ~150-166px (y 1050-1750) is the
+// action-button stack — so the title sits at y 300-590, the branding
+// lockup at y 1270-1370 (left of x=880), y 1265-1430 is kept free for the
+// subtitles added in CapCut, and y 1450-1920 stays blank navy.
+// Logo-cover patches are OFF by default: hiding a channel's logo
+// downranks reach under Meta's unoriginal-content rules, so the frame
+// credits the source channel instead (see SOURCE_CREDIT).
 interface FrameGeom {
   w: number;
   h: number;
@@ -253,11 +260,14 @@ interface FrameGeom {
 
 type VideoSource = 'rationalbeliever' | 'mercifulservant';
 
-// Default logo corner per channel: RationalBeliever's logo sits bottom-right
-// of its video band; Merciful Servant's sits top-left.
+// Logo-cover patches are OFF by default (since 2026-11-29, per Gemini's
+// Facebook analysis: hiding a channel's logo downranks reach under Meta's
+// unoriginal-content rules — the frame credits the source instead, see
+// SOURCE_CREDIT below). The corner toggles below still let the user turn
+// a patch on for a specific frame; the usual corners are documented here.
 const SOURCE_DEFAULT_CORNERS: Record<VideoSource, CoverCorner[]> = {
-  rationalbeliever: ['bottom-right'],
-  mercifulservant: ['top-left'],
+  rationalbeliever: [],
+  mercifulservant: [],
 };
 
 // Geometry per format AND source. The two channels letterbox differently:
@@ -310,6 +320,19 @@ const FRAME_GEOM: Record<VideoFormat, Record<VideoSource, FrameGeom>> = {
 function getFrameGeom(format: VideoFormat, source: VideoSource): FrameGeom {
   return FRAME_GEOM[format][source];
 }
+
+// Facebook safe zones for vertical 9:16 frames (Gemini analysis
+// 2026-11-29): title strictly y 300-590 (y 0-290 stays empty solid bar),
+// compact branding lockup y 1270-1370 left of x=880, y 1265-1430 kept
+// free for CapCut subtitles, y 1450-1920 blank for Facebook's UI.
+const VERTICAL_TITLE_ZONE = { top: 300, bottom: 590 };
+const VERTICAL_BRAND_ZONE = { top: 1270, bottom: 1370 };
+
+// Source credit printed in the branding lockup instead of a cover patch.
+const SOURCE_CREDIT: Record<VideoSource, string> = {
+  rationalbeliever: 'Clip: RationalBeliever',
+  mercifulservant: 'Clip: Merciful Servant',
+};
 
 type CoverCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
@@ -396,48 +419,105 @@ async function renderVideoFramePng(opts: {
   } catch (e) { /* logo missing — frame still renders */ }
 
   // Title in the top bar: big, bold, gold, up to 3 lines, auto-fit.
+  // Vertical frames keep the title inside the Facebook safe zone
+  // y 300-590 (the 4:5 feed preview crops the top 285px and Reels UI
+  // covers the top ~269px, so y 0-290 stays empty solid bar).
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const maxTitleW = W - 120;
+  const titleZoneH =
+    opts.format === 'vertical'
+      ? VERTICAL_TITLE_ZONE.bottom - VERTICAL_TITLE_ZONE.top
+      : g.topBar - 36;
+  const titleZoneMid =
+    opts.format === 'vertical'
+      ? (VERTICAL_TITLE_ZONE.top + VERTICAL_TITLE_ZONE.bottom) / 2
+      : g.topBar / 2;
   let titleSize = g.titleSize;
   let titleLines: string[] = [];
   while (titleSize >= 30) {
     ctx.font = `700 ${titleSize}px Georgia, serif`;
     titleLines = wrapText(ctx, opts.title, maxTitleW);
     const blockH = titleLines.length * titleSize * 1.18;
-    if (titleLines.length <= 3 && blockH <= g.topBar - 36) break;
+    if (titleLines.length <= 3 && blockH <= titleZoneH) break;
     titleSize -= 4;
   }
   ctx.fillStyle = opts.accentColor;
   const lineH = titleSize * 1.18;
   const titleBlockH = titleLines.length * lineH;
-  let ty = g.topBar / 2 - titleBlockH / 2 + lineH / 2;
+  let ty = titleZoneMid - titleBlockH / 2 + lineH / 2;
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, ty);
     ty += lineH;
   }
 
-  // Bottom bar: academy logo at the left, name + tagline centred as one
-  // block in the middle of the bar. Logo size is capped so the tall
-  // vertical credit bar (630px) does not get a giant logo.
-  const logoSize = Math.min(g.bottomBar - 90, 200);
-  if (logo) {
-    ctx.drawImage(logo, 40, H - g.bottomBar + (g.bottomBar - logoSize) / 2, logoSize, logoSize);
-  }
-  ctx.fillStyle = opts.accentColor;
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = '6px';
-  // Bottom name, shrunk to fit if the user types a long one.
-  let creditSize = g.creditSize;
-  const maxCreditW = W - 320;
-  while (creditSize > 20) {
+  // Branding. Vertical frames use a compact lockup in the Facebook safe
+  // zone y 1270-1370, left of x=880 (clear of the right-hand action
+  // buttons): small logo + name + tagline in one row, with a small
+  // "Clip: <channel>" credit at the right. y 1450-1920 stays blank navy
+  // for Facebook's UI, and y 1265-1430 is kept free for the subtitles
+  // added in CapCut. The lockup starts at the top of the bottom bar so
+  // it never overlaps the video band.
+  if (opts.format === 'vertical') {
+    const brandTop = Math.max(VERTICAL_BRAND_ZONE.top, H - g.bottomBar);
+    const brandBottom = VERTICAL_BRAND_ZONE.bottom;
+    const brandMid = (brandTop + brandBottom) / 2;
+    const brandLogo = 72;
+    if (logo) {
+      ctx.drawImage(logo, 40, brandMid - brandLogo / 2, brandLogo, brandLogo);
+    }
+    ctx.fillStyle = opts.accentColor;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    // Name, shrunk to fit if the user types a long one.
+    let nameSize = 32;
+    const maxNameW = 860 - 132 - 280;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '4px';
+    while (nameSize > 20) {
+      ctx.font = `700 ${nameSize}px Georgia, serif`;
+      if (ctx.measureText(opts.creditText).width <= maxNameW) break;
+      nameSize -= 2;
+    }
+    const nameW = ctx.measureText(opts.creditText).width;
+    ctx.fillText(opts.creditText, 132, brandMid - 20);
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '3px';
+    ctx.font = `700 24px Georgia, serif`;
+    ctx.fillText(opts.footerText, 132, brandMid + 22);
+    // Source credit, right-aligned to x=860, shrunk if it would crowd the name.
+    const credit = SOURCE_CREDIT[opts.source];
+    let creditSize = 22;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '2px';
     ctx.font = `700 ${creditSize}px Georgia, serif`;
-    if (ctx.measureText(opts.creditText).width <= maxCreditW) break;
-    creditSize -= 2;
+    while (creditSize > 16 && 860 - ctx.measureText(credit).width < 132 + nameW + 24) {
+      creditSize -= 2;
+      ctx.font = `700 ${creditSize}px Georgia, serif`;
+    }
+    ctx.textAlign = 'right';
+    ctx.fillText(credit, 860, brandMid);
+    ctx.textAlign = 'center';
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+  } else {
+    // Bottom bar: academy logo at the left, name + tagline centred as one
+    // block in the middle of the bar.
+    const logoSize = Math.min(g.bottomBar - 90, 200);
+    if (logo) {
+      ctx.drawImage(logo, 40, H - g.bottomBar + (g.bottomBar - logoSize) / 2, logoSize, logoSize);
+    }
+    ctx.fillStyle = opts.accentColor;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '6px';
+    // Bottom name, shrunk to fit if the user types a long one.
+    let creditSize = g.creditSize;
+    const maxCreditW = W - 320;
+    while (creditSize > 20) {
+      ctx.font = `700 ${creditSize}px Georgia, serif`;
+      if (ctx.measureText(opts.creditText).width <= maxCreditW) break;
+      creditSize -= 2;
+    }
+    ctx.fillText(opts.creditText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
+    ctx.font = `700 ${g.taglineSize}px Georgia, serif`;
+    ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 + 36);
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
   }
-  ctx.fillText(opts.creditText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
-  ctx.font = `700 ${g.taglineSize}px Georgia, serif`;
-  ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 + 36);
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
 
   // Solid patch over each original channel logo, with our logo on it.
   for (const corner of opts.corners) {
@@ -477,17 +557,17 @@ export default function PostManagerCMS() {
   const [vfTitle, setVfTitle] = useState('');
   const [vfSource, setVfSource] = useState<'rationalbeliever' | 'mercifulservant'>('rationalbeliever');
   const [vfFormat, setVfFormat] = useState<VideoFormat>('vertical');
-  // Corners to cover: RationalBeliever's logo sits bottom-right;
-  // Merciful Servant's sits top-right or top-left, so more than one
-  // corner can be covered at once.
-  const [vfCorners, setVfCorners] = useState<CoverCorner[]>(['bottom-right']);
+  // Corners to cover: none by default (see SOURCE_DEFAULT_CORNERS) — the
+  // frame credits the source channel instead of hiding its logo. The
+  // toggles below still let the user turn a patch on for a frame.
+  const [vfCorners, setVfCorners] = useState<CoverCorner[]>([]);
   const [vfCoverSize, setVfCoverSize] = useState<keyof FrameGeom['cover']>('medium');
   const [vfDownloading, setVfDownloading] = useState(false);
   // Logo-cover patch positions, editable by dragging / resizing in the
   // preview. Each corner keeps its own rect; picking a corner, size,
   // format or channel resets the affected rects to their defaults.
   const [vfPatchRects, setVfPatchRects] = useState<Partial<Record<CoverCorner, PatchRect>>>(
-    () => defaultPatchRects(['bottom-right'], 'medium', 'vertical', 'rationalbeliever'),
+    () => defaultPatchRects([], 'medium', 'vertical', 'rationalbeliever'),
   );
   const vfPreviewRef = useRef<HTMLDivElement | null>(null);
   const vfDragRef = useRef<null | {
@@ -1287,7 +1367,7 @@ export default function PostManagerCMS() {
             </div>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Where is the original logo? (pick all that apply)</span>
-              <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top left. Picking a channel sets its usual corner — then drag the patch in the preview to move it, or its gold corner to resize it.</p>
+              <p className="text-xs text-slate-500 mt-1">Cover patches are off by default — Facebook downranks clips whose original logo is hidden, so the frame credits the source channel instead (RationalBeliever: bottom right, Merciful Servant: top left). Turn a patch on only if you need it, then drag it in the preview to move it, or its gold corner to resize it.</p>
               <div className="flex flex-wrap gap-2 mt-2">
                 {COVER_CORNERS.map(c => {
                   const on = vfCorners.includes(c.id);
@@ -1438,7 +1518,7 @@ export default function PostManagerCMS() {
                     </div>
                   )}
                   <div
-                    className="absolute top-0 left-0 right-0 flex items-center justify-center px-3"
+                    className="absolute top-0 left-0 right-0"
                     style={{
                       height: `${(g.topBar / g.h) * 100}%`,
                       backgroundColor: frame.backgroundColor,
@@ -1446,40 +1526,84 @@ export default function PostManagerCMS() {
                     }}
                   >
                     <span
-                      className="font-serif font-bold text-center leading-tight line-clamp-3"
-                      style={{ color: frame.accentColor, fontSize: `${Math.max(13, Math.round(g.titleSize * scale))}px` }}
+                      className="absolute left-0 right-0 flex items-center justify-center px-3 font-serif font-bold text-center leading-tight line-clamp-3"
+                      style={{
+                        color: frame.accentColor,
+                        fontSize: `${Math.max(13, Math.round(g.titleSize * scale))}px`,
+                        top: vfFormat === 'vertical' ? `${(300 / g.h) * 100}%` : '0%',
+                        height: vfFormat === 'vertical' ? `${(290 / g.h) * 100}%` : '100%',
+                      }}
                     >
                       {vfTitle || 'Video title'}
                     </span>
                   </div>
                   <div
-                    className="absolute bottom-0 left-0 right-0 flex items-center gap-2 px-3"
+                    className="absolute bottom-0 left-0 right-0"
                     style={{
                       height: `${(g.bottomBar / g.h) * 100}%`,
                       backgroundColor: frame.backgroundColor,
                       borderTop: `2px solid ${frame.accentColor}`,
                     }}
                   >
-                    <img
-                      src="/academy-logo.svg"
-                      alt=""
-                      className="w-auto shrink-0"
-                      style={{ height: `${(Math.min(g.bottomBar - 90, 200) / g.bottomBar) * 100}%` }}
-                    />
-                    <span className="flex-1 text-center min-w-0">
-                      <span
-                        className="block font-serif font-bold tracking-[0.2em] truncate"
-                        style={{ color: frame.accentColor, fontSize: `${Math.max(10, Math.round(g.creditSize * scale))}px` }}
+                    {vfFormat === 'vertical' ? (
+                      <div
+                        className="absolute left-0 right-0 flex items-center gap-2 px-3"
+                        style={{
+                          top: `${((Math.max(1270, g.h - g.bottomBar) - (g.h - g.bottomBar)) / g.bottomBar) * 100}%`,
+                          height: `${((1370 - Math.max(1270, g.h - g.bottomBar)) / g.bottomBar) * 100}%`,
+                        }}
                       >
-                        {vfCreditText || 'MOHAMMADI ACADEMY'}
-                      </span>
-                      <span
-                        className="block font-serif font-bold tracking-[0.2em] truncate"
-                        style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(g.taglineSize * scale))}px` }}
-                      >
-                        {frame.footerText}
-                      </span>
-                    </span>
+                        <img
+                          src="/academy-logo.svg"
+                          alt=""
+                          className="w-auto shrink-0"
+                          style={{ height: '72%' }}
+                        />
+                        <span className="min-w-0">
+                          <span
+                            className="block font-serif font-bold tracking-[0.15em] truncate"
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(32 * scale))}px` }}
+                          >
+                            {vfCreditText || 'MOHAMMADI ACADEMY'}
+                          </span>
+                          <span
+                            className="block font-serif font-bold tracking-[0.15em] truncate"
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(24 * scale))}px` }}
+                          >
+                            {frame.footerText}
+                          </span>
+                        </span>
+                        <span
+                          className="ml-auto shrink-0 font-serif font-bold truncate"
+                          style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(22 * scale))}px` }}
+                        >
+                          {vfSource === 'rationalbeliever' ? 'Clip: RationalBeliever' : 'Clip: Merciful Servant'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 px-3 h-full">
+                        <img
+                          src="/academy-logo.svg"
+                          alt=""
+                          className="w-auto shrink-0"
+                          style={{ height: `${(Math.min(g.bottomBar - 90, 200) / g.bottomBar) * 100}%` }}
+                        />
+                        <span className="flex-1 text-center min-w-0">
+                          <span
+                            className="block font-serif font-bold tracking-[0.2em] truncate"
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(10, Math.round(g.creditSize * scale))}px` }}
+                          >
+                            {vfCreditText || 'MOHAMMADI ACADEMY'}
+                          </span>
+                          <span
+                            className="block font-serif font-bold tracking-[0.2em] truncate"
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(g.taglineSize * scale))}px` }}
+                          >
+                            {frame.footerText}
+                          </span>
+                        </span>
+                      </div>
+                    )}
                   </div>
                   {vfCorners.map(corner => {
                     const r = vfPatchRects[corner] ?? coverRect(corner, vfCoverSize, g);
@@ -1516,8 +1640,10 @@ export default function PostManagerCMS() {
             <p className="text-xs text-slate-500 mt-3 leading-relaxed">
               In CapCut, put this PNG on the track above the video and stretch it
               to the full video length. The middle is transparent — only the bars
-              and the patches show. Drag a patch in the preview to move it, and
-              drag its gold corner to resize it — in any corner you pick.
+              show. Facebook-safe: the title sits at y 300–590, the branding at
+              y 1270–1370, and y 1450–1920 is left blank for Facebook's buttons
+              and caption. Put your subtitles in CapCut at y 1265–1430. Cover
+              patches are off by default — turn one on above only if you need it.
             </p>
           </div>
         </div>
