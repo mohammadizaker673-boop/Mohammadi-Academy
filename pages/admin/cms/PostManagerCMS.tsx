@@ -4,6 +4,7 @@ import { db } from '../../../services/firebase';
 import {
   CalendarDays, Video, Type, Sparkles, Save, Plus, Pencil, Trash2,
   CheckCircle2, Download, Copy, X, Clock, Megaphone,
+  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Upload,
 } from 'lucide-react';
 
 type PostType = 'video' | 'text' | 'reminder';
@@ -357,6 +358,7 @@ function defaultPatchRects(
 async function renderVideoFramePng(opts: {
   title: string;
   footerText: string;
+  creditText: string;
   backgroundColor: string;
   accentColor: string;
   corners: CoverCorner[];
@@ -424,8 +426,15 @@ async function renderVideoFramePng(opts: {
   }
   ctx.fillStyle = opts.accentColor;
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '6px';
-  ctx.font = `700 ${g.creditSize}px Georgia, serif`;
-  ctx.fillText('MOHAMMADI ACADEMY', W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
+  // Bottom name, shrunk to fit if the user types a long one.
+  let creditSize = g.creditSize;
+  const maxCreditW = W - 320;
+  while (creditSize > 20) {
+    ctx.font = `700 ${creditSize}px Georgia, serif`;
+    if (ctx.measureText(opts.creditText).width <= maxCreditW) break;
+    creditSize -= 2;
+  }
+  ctx.fillText(opts.creditText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
   ctx.font = `700 ${g.taglineSize}px Georgia, serif`;
   ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 + 36);
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
@@ -489,6 +498,11 @@ export default function PostManagerCMS() {
     rect: PatchRect;
     scale: number;
   }>(null);
+  // Bottom-bar text for the video frame (editable below).
+  const [vfCreditText, setVfCreditText] = useState('MOHAMMADI ACADEMY');
+  // Reference image uploaded to place the logo patch exactly (preview only).
+  const [vfRefImage, setVfRefImage] = useState<string | null>(null);
+  const [vfRefName, setVfRefName] = useState('');
 
   // The page must never sit on "Loading…" forever: if the database read
   // does not finish in 8 seconds (slow or blocked connection to Firestore),
@@ -667,6 +681,60 @@ export default function PostManagerCMS() {
     window.addEventListener('pointerup', onUp);
   };
 
+  // Nudge the selected logo patches with the arrow buttons (4px per tap).
+  const nudgePatches = (dx: number, dy: number) => {
+    const g = getFrameGeom(vfFormat, vfSource);
+    setVfPatchRects(prev => {
+      const out = { ...prev };
+      for (const corner of vfCorners) {
+        const r = prev[corner];
+        if (!r) continue;
+        out[corner] = {
+          ...r,
+          x: Math.min(Math.max(0, r.x + dx), g.w - r.w),
+          y: Math.min(Math.max(0, r.y + dy), g.h - r.h),
+        };
+      }
+      return out;
+    });
+  };
+
+  // Grow / shrink the selected logo patches around their centre (5% per tap).
+  const scalePatches = (factor: number) => {
+    const g = getFrameGeom(vfFormat, vfSource);
+    setVfPatchRects(prev => {
+      const out = { ...prev };
+      for (const corner of vfCorners) {
+        const r = prev[corner];
+        if (!r) continue;
+        const w = Math.round(Math.min(Math.max(100, r.w * factor), g.w));
+        const h = Math.round(Math.min(Math.max(60, r.h * factor), g.h));
+        const cx = r.x + r.w / 2;
+        const cy = r.y + r.h / 2;
+        out[corner] = {
+          w,
+          h,
+          x: Math.round(Math.min(Math.max(0, cx - w / 2), g.w - w)),
+          y: Math.round(Math.min(Math.max(0, cy - h / 2), g.h - h)),
+        };
+      }
+      return out;
+    });
+  };
+
+  const onRefImage = (file: File | undefined) => {
+    if (!file) return;
+    if (vfRefImage) URL.revokeObjectURL(vfRefImage);
+    setVfRefImage(URL.createObjectURL(file));
+    setVfRefName(file.name);
+  };
+
+  const clearRefImage = () => {
+    if (vfRefImage) URL.revokeObjectURL(vfRefImage);
+    setVfRefImage(null);
+    setVfRefName('');
+  };
+
   const downloadVideoFrame = async () => {
     if (!vfTitle.trim()) {
       alert('Add the video title first — it goes in the top bar of the frame.');
@@ -677,6 +745,7 @@ export default function PostManagerCMS() {
       const blob = await renderVideoFramePng({
         title: vfTitle.trim(),
         footerText: frame.footerText,
+        creditText: vfCreditText.trim() || 'MOHAMMADI ACADEMY',
         backgroundColor: frame.backgroundColor,
         accentColor: frame.accentColor,
         corners: vfCorners,
@@ -1128,10 +1197,11 @@ export default function PostManagerCMS() {
           time — a solid navy title bar on top, a solid navy credit bar at the
           bottom, in the academy colours. The bars are measured for each channel,
           so they fill only the top and bottom areas and never cover the
-          subtitles at the edges of the video. Type the title, download the frame,
-          and lay it on the track above the video in CapCut. Your video shows
-          through the middle, and the solid patch covers the original channel
-          logo in the corner you pick.
+          subtitles at the edges of the video. Upload a screenshot of your video
+          to place the logo patch exactly over the real logo, then download the
+          frame and lay it on the track above the video in CapCut. Your video
+          shows through the middle, and the solid patch covers the original
+          channel logo in the corner you pick.
         </p>
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="space-y-4">
@@ -1195,6 +1265,26 @@ export default function PostManagerCMS() {
                 className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
               />
             </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Bottom name</span>
+                <input
+                  value={vfCreditText}
+                  onChange={e => setVfCreditText(e.target.value)}
+                  placeholder="MOHAMMADI ACADEMY"
+                  className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Bottom tagline</span>
+                <input
+                  value={frame.footerText}
+                  onChange={e => setFrame({ ...frame, footerText: e.target.value })}
+                  placeholder="Learn · Reflect · Grow"
+                  className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+                />
+              </label>
+            </div>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Where is the original logo? (pick all that apply)</span>
               <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top left. Picking a channel sets its usual corner — then drag the patch in the preview to move it, or its gold corner to resize it.</p>
@@ -1249,6 +1339,67 @@ export default function PostManagerCMS() {
                 ))}
               </div>
             </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Reference image (optional)</span>
+              <p className="text-xs text-slate-500 mt-1">Upload a screenshot of your video — it shows behind the frame in the preview, at the exact size, so you can place the logo patch right over the real logo. Preview only, it is not part of the download.</p>
+              <div className="flex items-center gap-2 mt-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5 cursor-pointer">
+                  <Upload size={14} />
+                  Upload image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={e => {
+                      onRefImage(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {vfRefImage && (
+                  <>
+                    <span className="text-xs text-slate-400 truncate max-w-[160px]">{vfRefName}</span>
+                    <button type="button" onClick={clearRefImage} className="px-3 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5">
+                      Remove
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Move logo patch</span>
+              <p className="text-xs text-slate-500 mt-1">Nudges the patch 4px per tap, in any corner you picked.</p>
+              <div className="flex items-start gap-4 mt-2">
+                <div className="grid grid-cols-3 gap-1 w-[104px]">
+                  <span />
+                  <button type="button" onClick={() => nudgePatches(0, -4)} aria-label="Move up" className="p-2 rounded-lg border border-white/15 text-slate-300 hover:bg-white/5 flex items-center justify-center">
+                    <ArrowUp size={16} />
+                  </button>
+                  <span />
+                  <button type="button" onClick={() => nudgePatches(-4, 0)} aria-label="Move left" className="p-2 rounded-lg border border-white/15 text-slate-300 hover:bg-white/5 flex items-center justify-center">
+                    <ArrowLeft size={16} />
+                  </button>
+                  <button type="button" onClick={() => nudgePatches(0, 4)} aria-label="Move down" className="p-2 rounded-lg border border-white/15 text-slate-300 hover:bg-white/5 flex items-center justify-center">
+                    <ArrowDown size={16} />
+                  </button>
+                  <button type="button" onClick={() => nudgePatches(4, 0)} aria-label="Move right" className="p-2 rounded-lg border border-white/15 text-slate-300 hover:bg-white/5 flex items-center justify-center">
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Patch size</span>
+                  <div className="flex gap-2 mt-2">
+                    <button type="button" onClick={() => scalePatches(0.95)} className="px-4 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5">
+                      − Smaller
+                    </button>
+                    <button type="button" onClick={() => scalePatches(1.05)} className="px-4 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5">
+                      + Larger
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">Grows or shrinks 5% per tap.</p>
+                </div>
+              </div>
+            </div>
             <button
               onClick={downloadVideoFrame}
               disabled={vfDownloading}
@@ -1276,11 +1427,16 @@ export default function PostManagerCMS() {
                   }`}
                   style={{ background: 'linear-gradient(135deg, #1a2340 0%, #0c0d30 55%, #050614 100%)' }}
                 >
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-white/40 text-[11px] font-bold tracking-[0.3em] uppercase px-4 text-center">
-                      Your video shows through here
-                    </span>
-                  </div>
+                  {vfRefImage && (
+                    <img src={vfRefImage} alt="Your video screenshot" className="absolute inset-0 w-full h-full object-fill" />
+                  )}
+                  {!vfRefImage && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="text-white/40 text-[11px] font-bold tracking-[0.3em] uppercase px-4 text-center">
+                        Your video shows through here
+                      </span>
+                    </div>
+                  )}
                   <div
                     className="absolute top-0 left-0 right-0 flex items-center justify-center px-3"
                     style={{
@@ -1315,7 +1471,7 @@ export default function PostManagerCMS() {
                         className="block font-serif font-bold tracking-[0.2em] truncate"
                         style={{ color: frame.accentColor, fontSize: `${Math.max(10, Math.round(g.creditSize * scale))}px` }}
                       >
-                        MOHAMMADI ACADEMY
+                        {vfCreditText || 'MOHAMMADI ACADEMY'}
                       </span>
                       <span
                         className="block font-serif font-bold tracking-[0.2em] truncate"
