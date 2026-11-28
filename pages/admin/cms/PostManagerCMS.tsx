@@ -230,14 +230,20 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
 
 type VideoFormat = 'vertical' | 'horizontal';
 
-// Geometry per format. Vertical 9:16 is the RationalBeliever re-cut style
-// (blurred bars top and bottom in the original, replaced here by solid
-// navy title/credit bars); horizontal 16:9 is for YouTube / Facebook.
+// Geometry per format. Vertical 9:16 is the RationalBeliever re-cut style:
+// the video itself is letterboxed — a band in the middle with black bars
+// above and below (measured from his screenshot 2026-11-28: band y 622–1284
+// of 1920). The frame bars fill exactly those black bars, so the burned-in
+// subtitles at the top and bottom edges of the video band are never covered,
+// and the logo-cover patches sit ON the video band, where the channel logos
+// actually are. Horizontal 16:9 is full-bleed: the band is the whole frame.
 interface FrameGeom {
   w: number;
   h: number;
   topBar: number;
   bottomBar: number;
+  bandTop: number;
+  bandBottom: number;
   titleSize: number;
   creditSize: number;
   taglineSize: number;
@@ -246,7 +252,8 @@ interface FrameGeom {
 
 const VIDEO_FRAME_GEOM: Record<VideoFormat, FrameGeom> = {
   vertical: {
-    w: 1080, h: 1920, topBar: 250, bottomBar: 290,
+    w: 1080, h: 1920, topBar: 616, bottomBar: 630,
+    bandTop: 622, bandBottom: 1284,
     titleSize: 78, creditSize: 40, taglineSize: 30,
     cover: {
       small: { w: 200, h: 120 },
@@ -256,6 +263,7 @@ const VIDEO_FRAME_GEOM: Record<VideoFormat, FrameGeom> = {
   },
   horizontal: {
     w: 1920, h: 1080, topBar: 170, bottomBar: 190,
+    bandTop: 0, bandBottom: 1080,
     titleSize: 62, creditSize: 36, taglineSize: 26,
     cover: {
       small: { w: 230, h: 140 },
@@ -274,15 +282,18 @@ const COVER_CORNERS: { id: CoverCorner; label: string }[] = [
   { id: 'bottom-right', label: 'Bottom right' },
 ];
 
-/** Position of the logo-cover patch inside the video area. */
+/** Position of the logo-cover patch ON the video band (where the channel
+ *  logos actually sit). Top corners sit just inside the band's top edge,
+ *  bottom corners just inside its bottom edge — never in the black bars,
+ *  and never over the burned-in subtitles at the band's edges. */
 function coverRect(corner: CoverCorner, size: keyof FrameGeom['cover'], geom: FrameGeom) {
   const { w, h } = geom.cover[size];
   const mx = 36;
   const my = 36;
   const x = corner.endsWith('left') ? mx : geom.w - mx - w;
   const y = corner.startsWith('top')
-    ? geom.topBar + 3 + my
-    : geom.h - geom.bottomBar - 3 - my - h;
+    ? Math.max(geom.topBar + 3, geom.bandTop) + my
+    : Math.min(geom.h - geom.bottomBar - 3, geom.bandBottom) - my - h;
   return { x, y, w, h };
 }
 
@@ -343,17 +354,19 @@ async function renderVideoFramePng(opts: {
     ty += lineH;
   }
 
-  // Bottom bar: academy logo at the left, name + tagline centred.
-  const logoSize = g.bottomBar - 90;
+  // Bottom bar: academy logo at the left, name + tagline centred as one
+  // block in the middle of the bar. Logo size is capped so the tall
+  // vertical credit bar (630px) does not get a giant logo.
+  const logoSize = Math.min(g.bottomBar - 90, 200);
   if (logo) {
     ctx.drawImage(logo, 40, H - g.bottomBar + (g.bottomBar - logoSize) / 2, logoSize, logoSize);
   }
   ctx.fillStyle = opts.accentColor;
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '6px';
   ctx.font = `700 ${g.creditSize}px Georgia, serif`;
-  ctx.fillText('MOHAMMADI ACADEMY', W / 2 + 40, H - g.bottomBar + g.bottomBar * 0.38);
+  ctx.fillText('MOHAMMADI ACADEMY', W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
   ctx.font = `700 ${g.taglineSize}px Georgia, serif`;
-  ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar * 0.74);
+  ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 + 36);
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
 
   // Solid patch over each original channel logo, with our logo on it.
@@ -1111,7 +1124,12 @@ export default function PostManagerCMS() {
                       borderTop: `2px solid ${frame.accentColor}`,
                     }}
                   >
-                    <img src="/academy-logo.svg" alt="" className="h-[62%] w-auto shrink-0" />
+                    <img
+                      src="/academy-logo.svg"
+                      alt=""
+                      className="w-auto shrink-0"
+                      style={{ height: `${(Math.min(g.bottomBar - 90, 200) / g.bottomBar) * 100}%` }}
+                    />
                     <span className="flex-1 text-center min-w-0">
                       <span
                         className="block font-serif font-bold tracking-[0.2em] truncate"
