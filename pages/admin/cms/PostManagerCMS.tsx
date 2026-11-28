@@ -31,19 +31,20 @@ interface PostFrame {
   accentColor: string;
 }
 
-// The shared frame — the Mohammadi Academy logo colours:
-// deep navy #0C0D30 and gold #C9A26B, as on the Facebook page.
+// The shared frame — the Mohammadi Academy colours:
+// emerald-obsidian #071A16 and molten gold #C89B3C, as on the website
+// and the Facebook page (unified emerald style, 2026-11-29).
 const DEFAULT_FRAME: PostFrame = {
   headerText: 'MOHAMMADI ACADEMY',
   footerText: 'Learn · Reflect · Grow',
   showLogo: true,
-  backgroundColor: '#0C0D30',
-  accentColor: '#C9A26B',
+  backgroundColor: '#071A16',
+  accentColor: '#C89B3C',
 };
 
 const FRAME_PRESETS = [
-  { name: 'Navy & Gold', bg: '#0C0D30', accent: '#C9A26B' },
-  { name: 'Deep Green & Gold', bg: '#06281F', accent: '#C9A26B' },
+  { name: 'Emerald & Gold', bg: '#071A16', accent: '#C89B3C' },
+  { name: 'Deep Emerald & Gold', bg: '#0D2620', accent: '#E5B85B' },
   { name: 'Black & Gold', bg: '#0A0A0A', accent: '#D4AF37' },
 ];
 
@@ -181,7 +182,7 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
     if (titleH + gap + bodyH <= maxHeight) break;
     bodySize -= 4;
   }
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#FAF8F3';
   let ty = bodyTop;
   if (titleLines.length > 0) {
     ctx.font = `700 ${Math.round(bodySize * 0.92)}px Georgia, serif`;
@@ -200,7 +201,7 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
     ty += bodySize * 0.9;
   }
   if (bodyLines.length > 0) {
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#FAF8F3';
     ctx.font = `${bodySize}px Arial, sans-serif`;
     for (const line of bodyLines) {
       ctx.fillText(line, S / 2, ty + (bodySize * 1.35) / 2);
@@ -222,7 +223,7 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
 
 // ---------------------------------------------------------------------------
 // Video frame generator — for RationalBeliever / Merciful Servant re-cuts.
-// The same navy/gold frame as the post images, as a transparent 1920x1080
+// The same emerald/gold frame as the post images, as a transparent 1920x1080
 // overlay: the video shows through the middle, the top bar carries the
 // title, the bottom bar the footer, and a solid patch covers the original
 // channel logo in the corner you pick. Lay it on the track above the video
@@ -241,7 +242,7 @@ type VideoFormat = 'vertical' | 'horizontal';
 // bottom ~430-672px, and the right ~150-166px (y 1050-1750) is the
 // action-button stack — so the title sits at y 300-590, the branding
 // lockup at y 1270-1370 (left of x=880), y 1265-1430 is kept free for the
-// subtitles added in CapCut, and y 1450-1920 stays blank navy.
+// subtitles added in CapCut, and y 1450-1920 stays blank emerald.
 // Logo-cover patches are OFF by default: hiding a channel's logo
 // downranks reach under Meta's unoriginal-content rules, so the frame
 // credits the source channel instead (see SOURCE_CREDIT).
@@ -454,7 +455,7 @@ async function renderVideoFramePng(opts: {
   // Branding. Vertical frames use a compact lockup in the Facebook safe
   // zone y 1270-1370, left of x=880 (clear of the right-hand action
   // buttons): small logo + name + tagline in one row, with a small
-  // "Clip: <channel>" credit at the right. y 1450-1920 stays blank navy
+  // "Clip: <channel>" credit at the right. y 1450-1920 stays blank emerald
   // for Facebook's UI, and y 1265-1430 is kept free for the subtitles
   // added in CapCut. The lockup starts at the top of the bottom bar so
   // it never overlaps the video band.
@@ -855,7 +856,7 @@ export default function PostManagerCMS() {
       `Text: ${post.text}`,
       post.mediaUrl ? `Media: ${post.mediaUrl}` : '',
       post.date ? `Scheduled: ${post.date}${post.time ? ` ${post.time}` : ''}` : '',
-      'Frame: navy #0C0D30, gold #C9A26B, Mohammadi Academy logo',
+      'Frame: emerald #071A16, gold #C89B3C, Mohammadi Academy logo',
     ].filter(Boolean).join('\n');
     try {
       await navigator.clipboard.writeText(msg);
@@ -924,7 +925,7 @@ export default function PostManagerCMS() {
         <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
           <h2 className="text-lg font-bold text-white mb-1">The shared frame</h2>
           <p className="text-slate-400 text-sm mb-5">
-            One frame for every post — the academy logo colours, navy and gold.
+            One frame for every post — the academy logo colours, emerald and gold.
             Change it once here and every preview and download follows.
           </p>
           <div className="space-y-4">
@@ -1274,7 +1275,7 @@ export default function PostManagerCMS() {
         <h2 className="text-lg font-bold text-white mb-1">Video frame generator</h2>
         <p className="text-slate-400 text-sm mb-5 max-w-2xl">
           For RationalBeliever and Merciful Servant videos: the same frame every
-          time — a solid navy title bar on top, a solid navy credit bar at the
+          time — a solid emerald title bar on top, a solid emerald credit bar at the
           bottom, in the academy colours. The bars are measured for each channel,
           so they fill only the top and bottom areas and never cover the
           subtitles at the edges of the video. Upload a screenshot of your video
@@ -1505,7 +1506,7 @@ export default function PostManagerCMS() {
                   className={`relative overflow-hidden rounded-xl border border-white/10 mx-auto w-full ${
                     vfFormat === 'vertical' ? 'aspect-[9/16] max-w-[300px]' : 'aspect-video max-w-[520px]'
                   }`}
-                  style={{ background: 'linear-gradient(135deg, #1a2340 0%, #0c0d30 55%, #050614 100%)' }}
+                  style={{ background: 'linear-gradient(135deg, #0D2620 0%, #071A16 55%, #04100D 100%)' }}
                 >
                   {vfRefImage && (
                     <img src={vfRefImage} alt="Your video screenshot" className="absolute inset-0 w-full h-full object-fill" />
