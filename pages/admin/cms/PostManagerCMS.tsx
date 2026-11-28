@@ -250,28 +250,65 @@ interface FrameGeom {
   cover: Record<'small' | 'medium' | 'large', { w: number; h: number }>;
 }
 
-const VIDEO_FRAME_GEOM: Record<VideoFormat, FrameGeom> = {
+type VideoSource = 'rationalbeliever' | 'mercifulservant';
+
+// Default logo corner per channel: RationalBeliever's logo sits bottom-right
+// of its video band; Merciful Servant's sits top-left.
+const SOURCE_DEFAULT_CORNERS: Record<VideoSource, CoverCorner[]> = {
+  rationalbeliever: ['bottom-right'],
+  mercifulservant: ['top-left'],
+};
+
+// Geometry per format AND source. The two channels letterbox differently:
+// RationalBeliever has black bars, band y 622–1284 of 1920 (measured from
+// his screenshot 2026-11-28). Merciful Servant has blurred bars top and
+// bottom, band y ~672–1260, logo top-left of the band (measured from his
+// screenshot 2026-11-28). The frame bars fill exactly those top/bottom
+// areas, so the burned-in subtitles at the top and bottom edges of the
+// video band are never covered, and the logo-cover patches sit ON the video
+// band, where the channel logos actually are. Horizontal 16:9 is full-bleed:
+// the band is the whole frame, same for both channels.
+const VERTICAL_COVER = {
+  small: { w: 200, h: 120 },
+  medium: { w: 260, h: 150 },
+  large: { w: 340, h: 200 },
+};
+const HORIZONTAL_COVER = {
+  small: { w: 230, h: 140 },
+  medium: { w: 300, h: 175 },
+  large: { w: 400, h: 230 },
+};
+const HORIZONTAL_GEOM: FrameGeom = {
+  w: 1920, h: 1080, topBar: 170, bottomBar: 190,
+  bandTop: 0, bandBottom: 1080,
+  titleSize: 62, creditSize: 36, taglineSize: 26,
+  cover: HORIZONTAL_COVER,
+};
+
+const FRAME_GEOM: Record<VideoFormat, Record<VideoSource, FrameGeom>> = {
   vertical: {
-    w: 1080, h: 1920, topBar: 616, bottomBar: 630,
-    bandTop: 622, bandBottom: 1284,
-    titleSize: 78, creditSize: 40, taglineSize: 30,
-    cover: {
-      small: { w: 200, h: 120 },
-      medium: { w: 260, h: 150 },
-      large: { w: 340, h: 200 },
+    rationalbeliever: {
+      w: 1080, h: 1920, topBar: 616, bottomBar: 630,
+      bandTop: 622, bandBottom: 1284,
+      titleSize: 78, creditSize: 40, taglineSize: 30,
+      cover: VERTICAL_COVER,
+    },
+    mercifulservant: {
+      w: 1080, h: 1920, topBar: 666, bottomBar: 654,
+      bandTop: 672, bandBottom: 1260,
+      titleSize: 78, creditSize: 40, taglineSize: 30,
+      cover: VERTICAL_COVER,
     },
   },
   horizontal: {
-    w: 1920, h: 1080, topBar: 170, bottomBar: 190,
-    bandTop: 0, bandBottom: 1080,
-    titleSize: 62, creditSize: 36, taglineSize: 26,
-    cover: {
-      small: { w: 230, h: 140 },
-      medium: { w: 300, h: 175 },
-      large: { w: 400, h: 230 },
-    },
+    rationalbeliever: HORIZONTAL_GEOM,
+    mercifulservant: HORIZONTAL_GEOM,
   },
 };
+
+function getFrameGeom(format: VideoFormat, source: VideoSource): FrameGeom {
+  return FRAME_GEOM[format][source];
+}
 
 type CoverCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
@@ -305,8 +342,9 @@ async function renderVideoFramePng(opts: {
   corners: CoverCorner[];
   coverSize: keyof FrameGeom['cover'];
   format: VideoFormat;
+  source: VideoSource;
 }): Promise<Blob> {
-  const g = VIDEO_FRAME_GEOM[opts.format];
+  const g = getFrameGeom(opts.format, opts.source);
   const W = g.w;
   const H = g.h;
   const canvas = document.createElement('canvas');
@@ -537,6 +575,7 @@ export default function PostManagerCMS() {
         corners: vfCorners,
         coverSize: vfCoverSize,
         format: vfFormat,
+        source: vfSource,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -968,7 +1007,9 @@ export default function PostManagerCMS() {
         <p className="text-slate-400 text-sm mb-5 max-w-2xl">
           For RationalBeliever and Merciful Servant videos: the same frame every
           time — a solid navy title bar on top, a solid navy credit bar at the
-          bottom, in the academy colours. Type the title, download the frame,
+          bottom, in the academy colours. The bars are measured for each channel,
+          so they fill only the top and bottom areas and never cover the
+          subtitles at the edges of the video. Type the title, download the frame,
           and lay it on the track above the video in CapCut. Your video shows
           through the middle, and the solid patch covers the original channel
           logo in the corner you pick.
@@ -985,7 +1026,10 @@ export default function PostManagerCMS() {
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => setVfSource(s.id)}
+                    onClick={() => {
+                      setVfSource(s.id);
+                      setVfCorners(SOURCE_DEFAULT_CORNERS[s.id]);
+                    }}
                     className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
                       vfSource === s.id
                         ? 'bg-white/10 border-amber-400 text-white'
@@ -1030,7 +1074,7 @@ export default function PostManagerCMS() {
             </label>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Where is the original logo? (pick all that apply)</span>
-              <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top right or top left.</p>
+              <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top left. Picking a channel sets its usual corner.</p>
               <div className="flex flex-wrap gap-2 mt-2">
                 {COVER_CORNERS.map(c => {
                   const on = vfCorners.includes(c.id);
@@ -1086,7 +1130,7 @@ export default function PostManagerCMS() {
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Preview</p>
             {(() => {
-              const g = VIDEO_FRAME_GEOM[vfFormat];
+              const g = getFrameGeom(vfFormat, vfSource);
               const previewW = vfFormat === 'vertical' ? 300 : 520;
               const scale = previewW / g.w;
               return (
