@@ -321,17 +321,37 @@ const COVER_CORNERS: { id: CoverCorner; label: string }[] = [
 
 /** Position of the logo-cover patch ON the video band (where the channel
  *  logos actually sit). Top corners sit just inside the band's top edge,
- *  bottom corners just inside its bottom edge — never in the black bars,
- *  and never over the burned-in subtitles at the band's edges. */
+ *  bottom corners just inside its bottom edge — never in the top/bottom
+ *  bars, and never over the burned-in subtitles at the band's edges.
+ *  Right-side logos sit almost flush to the frame edge (measured: the
+ *  RationalBeliever logo ends at x ~1063 of 1080), so right patches use a
+ *  small 8px margin; left patches keep 36px. */
 function coverRect(corner: CoverCorner, size: keyof FrameGeom['cover'], geom: FrameGeom) {
   const { w, h } = geom.cover[size];
-  const mx = 36;
-  const my = 36;
-  const x = corner.endsWith('left') ? mx : geom.w - mx - w;
+  const mxLeft = 36;
+  const mxRight = 8;
+  const myTop = 36;
+  const myBottom = 44;
+  const x = corner.endsWith('left') ? mxLeft : geom.w - mxRight - w;
   const y = corner.startsWith('top')
-    ? Math.max(geom.topBar + 3, geom.bandTop) + my
-    : Math.min(geom.h - geom.bottomBar - 3, geom.bandBottom) - my - h;
+    ? Math.max(geom.topBar + 3, geom.bandTop) + myTop
+    : Math.min(geom.h - geom.bottomBar - 3, geom.bandBottom) - myBottom - h;
   return { x, y, w, h };
+}
+
+type PatchRect = { x: number; y: number; w: number; h: number };
+
+/** Default patch position for each chosen corner. */
+function defaultPatchRects(
+  corners: CoverCorner[],
+  size: keyof FrameGeom['cover'],
+  format: VideoFormat,
+  source: VideoSource,
+): Partial<Record<CoverCorner, PatchRect>> {
+  const g = getFrameGeom(format, source);
+  const out: Partial<Record<CoverCorner, PatchRect>> = {};
+  for (const c of corners) out[c] = coverRect(c, size, g);
+  return out;
 }
 
 async function renderVideoFramePng(opts: {
@@ -343,6 +363,9 @@ async function renderVideoFramePng(opts: {
   coverSize: keyof FrameGeom['cover'];
   format: VideoFormat;
   source: VideoSource;
+  /** User-adjusted patch positions from the preview (drag / resize).
+   *  A corner without an entry uses its default coverRect. */
+  patchRects?: Partial<Record<CoverCorner, PatchRect>>;
 }): Promise<Blob> {
   const g = getFrameGeom(opts.format, opts.source);
   const W = g.w;
@@ -409,7 +432,7 @@ async function renderVideoFramePng(opts: {
 
   // Solid patch over each original channel logo, with our logo on it.
   for (const corner of opts.corners) {
-    const r = coverRect(corner, opts.coverSize, g);
+    const r = opts.patchRects?.[corner] ?? coverRect(corner, opts.coverSize, g);
     ctx.fillStyle = opts.backgroundColor;
     ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.strokeStyle = opts.accentColor;
@@ -450,6 +473,21 @@ export default function PostManagerCMS() {
   const [vfCorners, setVfCorners] = useState<CoverCorner[]>(['bottom-right']);
   const [vfCoverSize, setVfCoverSize] = useState<keyof FrameGeom['cover']>('medium');
   const [vfDownloading, setVfDownloading] = useState(false);
+  // Logo-cover patch positions, editable by dragging / resizing in the
+  // preview. Each corner keeps its own rect; picking a corner, size,
+  // format or channel resets the affected rects to their defaults.
+  const [vfPatchRects, setVfPatchRects] = useState<Partial<Record<CoverCorner, PatchRect>>>(
+    () => defaultPatchRects(['bottom-right'], 'medium', 'vertical', 'rationalbeliever'),
+  );
+  const vfPreviewRef = useRef<HTMLDivElement | null>(null);
+  const vfDragRef = useRef<null | {
+    corner: CoverCorner;
+    mode: 'move' | 'resize';
+    startX: number;
+    startY: number;
+    rect: PatchRect;
+    scale: number;
+  }>(null);
 
   useEffect(() => {
     (async () => {
@@ -560,6 +598,53 @@ export default function PostManagerCMS() {
     }
   };
 
+  // Drag a logo-cover patch in the preview to move it, or drag its
+  // bottom-right handle to resize it. Works in any corner.
+  const startPatchDrag = (e: React.PointerEvent, corner: CoverCorner, mode: 'move' | 'resize') => {
+    e.preventDefault();
+    e.stopPropagation();
+    const host = vfPreviewRef.current;
+    const rect = vfPatchRects[corner];
+    if (!host || !rect) return;
+    const g = getFrameGeom(vfFormat, vfSource);
+    const scale = host.getBoundingClientRect().width / g.w;
+    vfDragRef.current = { corner, mode, startX: e.clientX, startY: e.clientY, rect, scale };
+    const onMove = (ev: PointerEvent) => {
+      const d = vfDragRef.current;
+      if (!d) return;
+      const dx = (ev.clientX - d.startX) / d.scale;
+      const dy = (ev.clientY - d.startY) / d.scale;
+      setVfPatchRects(prev => {
+        const cur = prev[d.corner] ?? d.rect;
+        if (d.mode === 'move') {
+          return {
+            ...prev,
+            [d.corner]: {
+              ...cur,
+              x: Math.round(Math.min(Math.max(0, d.rect.x + dx), g.w - cur.w)),
+              y: Math.round(Math.min(Math.max(0, d.rect.y + dy), g.h - cur.h)),
+            },
+          };
+        }
+        return {
+          ...prev,
+          [d.corner]: {
+            ...cur,
+            w: Math.round(Math.min(Math.max(100, d.rect.w + dx), g.w - cur.x)),
+            h: Math.round(Math.min(Math.max(60, d.rect.h + dy), g.h - cur.y)),
+          },
+        };
+      });
+    };
+    const onUp = () => {
+      vfDragRef.current = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
   const downloadVideoFrame = async () => {
     if (!vfTitle.trim()) {
       alert('Add the video title first — it goes in the top bar of the frame.');
@@ -576,6 +661,7 @@ export default function PostManagerCMS() {
         coverSize: vfCoverSize,
         format: vfFormat,
         source: vfSource,
+        patchRects: vfPatchRects,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1029,6 +1115,7 @@ export default function PostManagerCMS() {
                     onClick={() => {
                       setVfSource(s.id);
                       setVfCorners(SOURCE_DEFAULT_CORNERS[s.id]);
+                      setVfPatchRects(defaultPatchRects(SOURCE_DEFAULT_CORNERS[s.id], vfCoverSize, vfFormat, s.id));
                     }}
                     className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
                       vfSource === s.id
@@ -1051,7 +1138,10 @@ export default function PostManagerCMS() {
                   <button
                     key={f.id}
                     type="button"
-                    onClick={() => setVfFormat(f.id)}
+                    onClick={() => {
+                      setVfFormat(f.id);
+                      setVfPatchRects(defaultPatchRects(vfCorners, vfCoverSize, f.id, vfSource));
+                    }}
                     className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
                       vfFormat === f.id
                         ? 'bg-white/10 border-amber-400 text-white'
@@ -1074,7 +1164,7 @@ export default function PostManagerCMS() {
             </label>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Where is the original logo? (pick all that apply)</span>
-              <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top left. Picking a channel sets its usual corner.</p>
+              <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top left. Picking a channel sets its usual corner — then drag the patch in the preview to move it, or its gold corner to resize it.</p>
               <div className="flex flex-wrap gap-2 mt-2">
                 {COVER_CORNERS.map(c => {
                   const on = vfCorners.includes(c.id);
@@ -1082,7 +1172,16 @@ export default function PostManagerCMS() {
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => setVfCorners(on ? vfCorners.filter(x => x !== c.id) : [...vfCorners, c.id])}
+                      onClick={() => {
+                        const next = on ? vfCorners.filter(x => x !== c.id) : [...vfCorners, c.id];
+                        setVfCorners(next);
+                        setVfPatchRects(prev => {
+                          const g = getFrameGeom(vfFormat, vfSource);
+                          const out: Partial<Record<CoverCorner, PatchRect>> = {};
+                          for (const corner of next) out[corner] = prev[corner] ?? coverRect(corner, vfCoverSize, g);
+                          return out;
+                        });
+                      }}
                       className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
                         on
                           ? 'bg-white/10 border-amber-400 text-white'
@@ -1102,7 +1201,10 @@ export default function PostManagerCMS() {
                   <button
                     key={s}
                     type="button"
-                    onClick={() => setVfCoverSize(s)}
+                    onClick={() => {
+                      setVfCoverSize(s);
+                      setVfPatchRects(defaultPatchRects(vfCorners, s, vfFormat, vfSource));
+                    }}
                     className={`px-4 py-2 rounded-full text-xs font-bold border capitalize transition-colors ${
                       vfCoverSize === s
                         ? 'bg-white/10 border-amber-400 text-white'
@@ -1135,6 +1237,7 @@ export default function PostManagerCMS() {
               const scale = previewW / g.w;
               return (
                 <div
+                  ref={vfPreviewRef}
                   className={`relative overflow-hidden rounded-xl border border-white/10 mx-auto w-full ${
                     vfFormat === 'vertical' ? 'aspect-[9/16] max-w-[300px]' : 'aspect-video max-w-[520px]'
                   }`}
@@ -1190,11 +1293,11 @@ export default function PostManagerCMS() {
                     </span>
                   </div>
                   {vfCorners.map(corner => {
-                    const r = coverRect(corner, vfCoverSize, g);
+                    const r = vfPatchRects[corner] ?? coverRect(corner, vfCoverSize, g);
                     return (
                       <div
                         key={corner}
-                        className="absolute flex items-center justify-center"
+                        className="absolute flex items-center justify-center cursor-move touch-none select-none"
                         style={{
                           left: `${(r.x / g.w) * 100}%`,
                           top: `${(r.y / g.h) * 100}%`,
@@ -1203,8 +1306,18 @@ export default function PostManagerCMS() {
                           backgroundColor: frame.backgroundColor,
                           border: `2px solid ${frame.accentColor}`,
                         }}
+                        onPointerDown={e => startPatchDrag(e, corner, 'move')}
+                        title="Drag to move · drag the gold corner to resize"
                       >
-                        <img src="/academy-logo.svg" alt="Mohammadi Academy logo covering the original logo" className="w-[62%] h-[62%] object-contain" />
+                        <img src="/academy-logo.svg" alt="Mohammadi Academy logo covering the original logo" className="w-[62%] h-[62%] object-contain pointer-events-none" />
+                        <span className="absolute left-1 top-0.5 text-[9px] font-bold text-white/70 pointer-events-none">
+                          {r.w} × {r.h}
+                        </span>
+                        <div
+                          className="absolute -bottom-1.5 -right-1.5 w-4 h-4 rounded-sm cursor-nwse-resize border-2 border-white touch-none"
+                          style={{ backgroundColor: frame.accentColor }}
+                          onPointerDown={e => startPatchDrag(e, corner, 'resize')}
+                        />
                       </div>
                     );
                   })}
@@ -1214,7 +1327,8 @@ export default function PostManagerCMS() {
             <p className="text-xs text-slate-500 mt-3 leading-relaxed">
               In CapCut, put this PNG on the track above the video and stretch it
               to the full video length. The middle is transparent — only the bars
-              and the patches show.
+              and the patches show. Drag a patch in the preview to move it, and
+              drag its gold corner to resize it — in any corner you pick.
             </p>
           </div>
         </div>
