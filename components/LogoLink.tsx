@@ -28,8 +28,8 @@ const LogoLink: React.FC<LogoLinkProps> = ({ showText = true, compact = false, c
       </div>
       {showText && (
         <div className="flex flex-col min-w-0">
-            <span className="font-black text-sm tracking-tight leading-none uppercase text-primary-50">{t.shortName}</span>
-          <span className="text-[10px] text-primary-300 font-bold tracking-widest uppercase mt-1">Online Academy</span>
+            <span className="font-display text-base font-bold tracking-[0.08em] leading-none uppercase text-white">{t.shortName}</span>
+          <span className="text-[10px] text-accent-400 font-bold tracking-[0.28em] uppercase mt-1">Online Academy</span>
         </div>
       )}
     </Link>

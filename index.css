@@ -42,7 +42,83 @@ body {
 }
 
 .font-display {
-  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Cinzel', 'Georgia', serif;
+}
+
+/* ── Academy design system — matches the logo: Cinzel display type,
+   navy #0C0D30, gold #C9A26B. Shared by every page. ─────────────── */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #C9A26B;
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: '';
+  height: 1px;
+  width: 2rem;
+  background: linear-gradient(90deg, transparent, #C9A26B);
+}
+.eyebrow::after {
+  background: linear-gradient(90deg, #C9A26B, transparent);
+}
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: #C9A26B;
+  color: #0C0D30;
+  padding: 0.9rem 2rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 30px -10px rgba(201, 162, 107, 0.55);
+  transition: all 0.2s ease;
+}
+.btn-gold:hover {
+  background: #D8B47E;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -10px rgba(201, 162, 107, 0.65);
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  padding: 0.9rem 2rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+.btn-ghost:hover {
+  border-color: rgba(201, 162, 107, 0.65);
+  color: #E9D5A7;
+}
+.panel-gold {
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+.panel-gold:hover {
+  border-color: rgba(201, 162, 107, 0.45);
+}
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 107, 0.6), transparent);
 }
 
 .font-body {

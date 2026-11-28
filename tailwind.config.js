@@ -11,6 +11,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        // Cinzel is the typeface of the academy logo — the display face
+        // for headings and the wordmark across the whole site.
+        display: ['Cinzel', 'Georgia', 'serif'],
+        sans: ['Inter', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
         arabic: ['Amiri', 'serif'],
         quran: ['Amiri Quran', 'serif'],
         scheherazade: ['Scheherazade New', 'serif'],
