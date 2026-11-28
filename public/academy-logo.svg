@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8B47E"/>
+      <stop offset="45%" stop-color="#C9A26B"/>
+      <stop offset="100%" stop-color="#A87F45"/>
+    </linearGradient>
+    <path id="topArc" d="M 138,540 A 408,408 0 0 1 942,540" fill="none"/>
+    <path id="bottomArc" d="M 40,660 A 640,640 0 0 0 1040,660" fill="none"/>
+  </defs>
+
+  <!-- BACKGROUND -->
+  <rect width="1080" height="1080" fill="#0C0D30"/>
+
+  <!-- OUTER RINGS -->
+  <circle cx="540" cy="540" r="498" fill="none" stroke="url(#goldGrad)" stroke-width="7"/>
+  <circle cx="540" cy="540" r="474" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+
+  <!-- TOP TEXT -->
+  <text font-family="Cinzel" font-weight="bold" font-size="72" fill="#FBF8F4" letter-spacing="3">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">MOHAMMADI</textPath>
+  </text>
+
+  <!-- STARS -->
+  <polygon points="540.0,256.0 546.5,274.1 565.7,274.7 550.5,286.4 555.9,304.8 540.0,294.0 524.1,304.8 529.5,286.4 514.3,274.7 533.5,274.1" fill="url(#goldGrad)"/>
+  <polygon points="410.0,280.0 415.0,294.1 430.0,294.5 418.1,303.6 422.3,318.0 410.0,309.5 397.7,318.0 401.9,303.6 390.0,294.5 405.0,294.1" fill="url(#goldGrad)"/>
+  <polygon points="670.0,280.0 675.0,294.1 690.0,294.5 678.1,303.6 682.3,318.0 670.0,309.5 657.7,318.0 661.9,303.6 650.0,294.5 665.0,294.1" fill="url(#goldGrad)"/>
+
+  <!-- GOLD DISC -->
+  <circle cx="540" cy="500" r="185" fill="url(#goldGrad)"/>
+
+  <!-- LAUREL -->
+  <path d="M 352.8,400.5 A 212,212 0 0 0 532.6,711.9" fill="none" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(352.8,400.5) rotate(10.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(339.6,431.0) rotate(1.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(331.2,463.2) rotate(-8.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(328.0,496.3) rotate(-17.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(330.1,529.5) rotate(-26.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(337.3,562.0) rotate(-35.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(349.5,592.9) rotate(-44.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(366.3,621.6) rotate(-53.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(387.5,647.3) rotate(-62.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(412.4,669.3) rotate(-71.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(440.5,687.2) rotate(-80.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(471.0,700.4) rotate(-89.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(503.2,708.8) rotate(-98.0)"/>
+  <path d="M 727.2,400.5 A 212,212 0 0 1 547.4,711.9" fill="none" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(727.2,400.5) rotate(-10.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(740.4,431.0) rotate(-1.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(748.8,463.2) rotate(8.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(752.0,496.3) rotate(17.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(749.9,529.5) rotate(26.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(742.7,562.0) rotate(35.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(730.5,592.9) rotate(44.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(713.7,621.6) rotate(53.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(692.5,647.3) rotate(62.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(667.6,669.3) rotate(71.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(639.5,687.2) rotate(80.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(609.0,700.4) rotate(89.0)"/>
+    <path d="M 0,0 C 11.7,-12.3 13.0,-33.6 0,-56.0 C -13.0,-33.6 -11.7,-12.3 0,0 Z" fill="url(#goldGrad)" transform="translate(576.8,708.8) rotate(98.0)"/>
+  <circle cx="540" cy="710" r="10" fill="url(#goldGrad)"/>
+
+  <!-- GRADUATION CAP -->
+  <polygon points="425,452 540,414 655,452 540,490" fill="#0C0D30"/>
+  <polygon points="492,490 588,490 574,542 506,542" fill="#0C0D30"/>
+  <circle cx="540" cy="434" r="7" fill="url(#goldGrad)"/>
+  <path d="M 648,452 L 652,512" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round"/>
+  <polygon points="639,512 665,512 669,546 635,546" fill="url(#goldGrad)"/>
+  <path d="M 643,546 L 641,558 M 652,546 L 652,558 M 661,546 L 663,558" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- OPEN BOOK -->
+  <path d="M 540,600 Q 488,572 432,590 L 432,638 Q 488,620 540,648 Z" fill="#FBF8F4"/>
+  <path d="M 540,600 Q 592,572 648,590 L 648,638 Q 592,620 540,648 Z" fill="#FBF8F4"/>
+  <path d="M 446,600 Q 490,588 524,602 M 446,616 Q 490,604 524,618" fill="none" stroke="#0C0D30" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 634,600 Q 590,588 556,602 M 634,616 Q 590,604 556,618" fill="none" stroke="#0C0D30" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 424,644 Q 540,676 656,644" fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- WHITE BOTTOM BAND -->
+  <path d="M 66.5,562.5 A 474,474 0 0 0 1013.5,562.5 A 615,615 0 0 1 66.5,562.5 Z" fill="#FBF8F4"/>
+  <path d="M 66.5,562.5 A 615,615 0 0 0 1013.5,562.5" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+
+  <!-- SIDE DOTS -->
+  <circle cx="110" cy="540" r="14" fill="url(#goldGrad)"/>
+  <circle cx="970" cy="540" r="14" fill="url(#goldGrad)"/>
+
+  <!-- BOTTOM TEXT -->
+  <text font-family="Cinzel" font-weight="bold" font-size="74" fill="#0C0D30" letter-spacing="10">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">ACADEMY</textPath>
+  </text>
+</svg>

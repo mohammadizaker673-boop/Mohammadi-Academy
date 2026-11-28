@@ -109,7 +109,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 /**
  * Render one planned post inside the exact shared frame as a 1080x1080
  * PNG — the same frame the preview shows, so what you download is what
- * you post. Logo from /academy-logo.png (the Facebook page logo).
+ * you post. Logo from /academy-logo.svg (the Facebook page logo).
  */
 async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob> {
   const S = 1080;
@@ -133,7 +133,7 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
   // Logo.
   if (frame.showLogo) {
     try {
-      const logo = await loadImage('/academy-logo.png');
+      const logo = await loadImage('/academy-logo.svg');
       const size = 300;
       ctx.drawImage(logo, (S - size) / 2, y, size, size);
       y += size + 36;
@@ -318,7 +318,7 @@ async function renderVideoFramePng(opts: {
 
   let logo: HTMLImageElement | null = null;
   try {
-    logo = await loadImage('/academy-logo.png');
+    logo = await loadImage('/academy-logo.svg');
   } catch (e) { /* logo missing — frame still renders */ }
 
   // Title in the top bar: big, bold, gold, up to 3 lines, auto-fit.
@@ -694,7 +694,7 @@ export default function PostManagerCMS() {
             <div className="absolute inset-[10px] border border-white/25 pointer-events-none" style={{ borderColor: `${frame.accentColor}66` }} />
             <div className="absolute inset-0 flex flex-col items-center justify-between py-8 px-8 text-center">
               {frame.showLogo ? (
-                <img src="/academy-logo.png" alt="Mohammadi Academy logo" className="w-[104px] h-[104px] object-contain" />
+                <img src="/academy-logo.svg" alt="Mohammadi Academy logo" className="w-[104px] h-[104px] object-contain" />
               ) : (
                 <span className="h-[104px]" />
               )}
@@ -1111,7 +1111,7 @@ export default function PostManagerCMS() {
                       borderTop: `2px solid ${frame.accentColor}`,
                     }}
                   >
-                    <img src="/academy-logo.png" alt="" className="h-[62%] w-auto shrink-0" />
+                    <img src="/academy-logo.svg" alt="" className="h-[62%] w-auto shrink-0" />
                     <span className="flex-1 text-center min-w-0">
                       <span
                         className="block font-serif font-bold tracking-[0.2em] truncate"
@@ -1142,7 +1142,7 @@ export default function PostManagerCMS() {
                           border: `2px solid ${frame.accentColor}`,
                         }}
                       >
-                        <img src="/academy-logo.png" alt="Mohammadi Academy logo covering the original logo" className="w-[62%] h-[62%] object-contain" />
+                        <img src="/academy-logo.svg" alt="Mohammadi Academy logo covering the original logo" className="w-[62%] h-[62%] object-contain" />
                       </div>
                     );
                   })}
