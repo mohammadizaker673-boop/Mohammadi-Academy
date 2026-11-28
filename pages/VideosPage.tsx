@@ -6,7 +6,7 @@ import BackButton from '../components/BackButton';
 import LogoLink from '../components/LogoLink';
 import { useLanguage } from '../contexts/LanguageContext';
 import { TRANSLATIONS } from '../constants';
-import { FacebookVideoGrid, FACEBOOK_PAGE_URL, FACEBOOK_POSTS } from '../components/FacebookVideos';
+import { FacebookVideoGrid, FACEBOOK_PAGE_URL, FACEBOOK_POSTS, ACADEMY_PAGE_URL, ACADEMY_POSTS } from '../components/FacebookVideos';
 
 const VideosPage: React.FC = () => {
   const { language } = useLanguage();
@@ -78,6 +78,38 @@ const VideosPage: React.FC = () => {
             Start learning
           </Link>
           .
+        </p>
+
+        {/* Mohammadi Academy's own Facebook Page — synced the same way. */}
+        <div className="text-center mt-20 mb-12">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#1877F2]/10 border border-[#1877F2]/25 rounded-full mb-5">
+            <Facebook size={14} className="text-[#60a5fa]" />
+            <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#60a5fa]">
+              Mohammadi Academy
+            </span>
+          </div>
+          <h2 className="text-3xl md:text-4xl font-black">From Our Academy Page</h2>
+          <p className="text-slate-400 mt-4 max-w-2xl mx-auto">
+            Posts from the Mohammadi Academy Facebook page — the same reminders
+            and videos, collected here. New posts appear here automatically
+            whenever we publish them on Facebook.
+          </p>
+          <a
+            href={ACADEMY_PAGE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#1877F2] text-white rounded-full text-sm font-bold hover:bg-[#1667d8] transition-colors"
+          >
+            <Facebook size={16} />
+            Follow Mohammadi Academy on Facebook
+            <ExternalLink size={14} />
+          </a>
+        </div>
+
+        <FacebookVideoGrid posts={ACADEMY_POSTS} />
+
+        <p className="text-center text-slate-500 text-sm mt-12">
+          Showing the {ACADEMY_POSTS.length} most recent posts from the Mohammadi Academy page.
         </p>
       </main>
     </div>

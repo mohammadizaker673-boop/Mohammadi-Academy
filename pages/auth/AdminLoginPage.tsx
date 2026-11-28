@@ -8,6 +8,12 @@ import { supabase } from '../../services/supabase';
 import { ShieldCheck } from 'lucide-react';
 
 const AdminLoginPage: React.FC = () => {
+  // The academy admin emails are admins by definition. This must match the
+  // adminEmails list in contexts/AuthContext.tsx. The admin portal must
+  // never lock these accounts out just because the profiles table (or a
+  // row in it) is missing — that table was lost when the Supabase project
+  // was recreated, and its absence used to sign admins straight back out.
+  const ADMIN_EMAILS = new Set(['admin@mohammadiacademy.com', 'zakeradham54@gmail.com', 'mohammadizaker673@gmail.com']);
   const navigate = useNavigate();
   const { login, resetPassword, user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -74,17 +80,45 @@ const AdminLoginPage: React.FC = () => {
         const oauthUser = userResult.user;
         const normalizedEmail = (oauthUser.email || '').trim().toLowerCase();
 
-        const byIdResult = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', oauthUser.id)
-          .maybeSingle();
+        // Role from the profiles table. If the table (or the row) is
+        // missing, the lookup comes back empty — that must not lock out an
+        // admin email, so the email check below is the fallback.
+        let role: string | null = null;
+        try {
+          const byIdResult = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', oauthUser.id)
+            .maybeSingle();
 
-        if (byIdResult.error) {
-          throw byIdResult.error;
+          role = byIdResult.data?.role || null;
+        } catch {
+          role = null;
         }
 
-        let role = byIdResult.data?.role || null;
+        if (!role && ADMIN_EMAILS.has(normalizedEmail)) {
+          role = 'admin';
+
+          // Best effort: create the missing profile row so the next login
+          // reads it from the table. Silently ignored while the table
+          // itself does not exist yet.
+          try {
+            await supabase.from('profiles').upsert({
+              id: oauthUser.id,
+              email: normalizedEmail,
+              display_name:
+                oauthUser.user_metadata?.full_name ||
+                oauthUser.user_metadata?.name ||
+                normalizedEmail.split('@')[0] ||
+                'Administrator',
+              phone: '',
+              role: 'admin',
+              last_login: new Date().toISOString(),
+            }, { onConflict: 'id' });
+          } catch {
+            // Profiles table missing — the SQL fix creates it.
+          }
+        }
 
         if (!role && normalizedEmail) {
           const byEmailResult = await supabase
@@ -171,15 +205,45 @@ const AdminLoginPage: React.FC = () => {
       const userResult = await withTimeout(supabase.auth.getUser(), 5000);
       const sessionUser = userResult.data.user;
       if (sessionUser) {
-        const profileResult = await withTimeout(
-          supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', sessionUser.id)
-            .maybeSingle(),
-          5000
-        );
-        const role = profileResult.data?.role || 'student';
+        const normalizedEmail = (sessionUser.email || '').trim().toLowerCase();
+
+        // Role from the profiles table. If the table (or the row) is
+        // missing, the lookup comes back empty — that must not lock out an
+        // admin email, so the email check below is the fallback.
+        let role = 'student';
+        try {
+          const profileResult = await withTimeout(
+            supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', sessionUser.id)
+              .maybeSingle(),
+            5000
+          );
+          role = profileResult.data?.role || 'student';
+        } catch {
+          role = 'student';
+        }
+
+        if (role !== 'admin' && ADMIN_EMAILS.has(normalizedEmail)) {
+          role = 'admin';
+
+          // Best effort: create the missing profile row so the next login
+          // reads it from the table. Silently ignored while the table
+          // itself does not exist yet.
+          try {
+            await supabase.from('profiles').upsert({
+              id: sessionUser.id,
+              email: normalizedEmail,
+              display_name: normalizedEmail.split('@')[0] || 'Administrator',
+              phone: '',
+              role: 'admin',
+              last_login: new Date().toISOString(),
+            }, { onConflict: 'id' });
+          } catch {
+            // Profiles table missing — the SQL fix creates it.
+          }
+        }
 
         if (role === 'admin') {
           navigate('/admin', { replace: true });

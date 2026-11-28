@@ -227,10 +227,28 @@ CREATE INDEX IF NOT EXISTS idx_live_class_sessions_starts_at ON public.live_clas
 CREATE INDEX IF NOT EXISTS idx_live_class_sessions_status ON public.live_class_sessions (status);
 
 -- ============================================================
+-- PROFILES (added 2026-11-28 — was missing entirely, which broke
+-- admin login: the login page reads the user's role from here)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id           uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email        text NOT NULL UNIQUE,
+  display_name text NOT NULL DEFAULT '',
+  phone        text NOT NULL DEFAULT '',
+  role         text NOT NULL DEFAULT 'student' CHECK (role IN ('admin', 'teacher', 'student')),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  last_login   timestamptz,
+  updated_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles (email);
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles (role);
+
+-- ============================================================
 -- ROW LEVEL SECURITY
 -- Authenticated users have full access (app enforces roles)
 -- ============================================================
-ALTER TABLE public.students              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.teachers              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.attendance            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fees                  ENABLE ROW LEVEL SECURITY;
@@ -249,6 +267,7 @@ ALTER TABLE public.hifz_students         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.hifz_memorization_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.live_class_sessions   ENABLE ROW LEVEL SECURITY;
 
+CREATE POLICY "auth_access" ON public.profiles              FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "auth_access" ON public.students              FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "auth_access" ON public.teachers              FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "auth_access" ON public.attendance            FOR ALL TO authenticated USING (true) WITH CHECK (true);

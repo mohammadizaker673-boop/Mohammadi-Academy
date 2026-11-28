@@ -171,6 +171,7 @@ const AdminLayout: React.FC = () => {
         { path: '/admin/packages', label: t.dashboard.admin.pricingPackages },
         { path: '/admin/cms/courses', label: t.dashboard.admin.coursesPage },
         { path: '/admin/cms/media', label: t.dashboard.admin.mediaBanners },
+        { path: '/admin/cms/posts', label: 'Post Manager' },
         { path: '/admin/features', label: t.features.title },
       ]
     },

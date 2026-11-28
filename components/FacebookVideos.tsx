@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, ExternalLink, Calendar, Facebook } from 'lucide-react';
 import facebookData from '../data/facebookPosts.json';
+import academyData from '../data/academyPosts.json';
 
 export interface FacebookPost {
   id: string;
+  page_name?: string;
   title: string;
   caption: string;
   created_at: string;
@@ -16,6 +18,18 @@ export interface FacebookPost {
 
 export const FACEBOOK_PAGE_URL = facebookData.page_url as string;
 export const FACEBOOK_POSTS: FacebookPost[] = (facebookData.posts || []) as FacebookPost[];
+
+/** Mohammadi Academy's own Facebook Page (profile 61596443247421). */
+export const ACADEMY_PAGE_URL = academyData.page_url as string;
+export const ACADEMY_POSTS: FacebookPost[] = (academyData.posts || []) as FacebookPost[];
+
+/** Every synced post from both pages, newest first, de-duplicated by id. */
+export const ALL_FACEBOOK_POSTS: FacebookPost[] = (() => {
+  const seen = new Set<string>();
+  return [...FACEBOOK_POSTS, ...ACADEMY_POSTS]
+    .filter(p => (seen.has(p.id) ? false : (seen.add(p.id), true)))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+})();
 
 export function formatPostDate(iso: string): string {
   if (!iso) return '';
@@ -117,10 +131,11 @@ export const FacebookVideoCard: React.FC<{ post: FacebookPost }> = ({ post }) =>
   );
 };
 
-/** Grid of synced Facebook posts. `limit` caps how many are shown. */
-export const FacebookVideoGrid: React.FC<{ limit?: number }> = ({ limit }) => {
-  const posts = limit ? FACEBOOK_POSTS.slice(0, limit) : FACEBOOK_POSTS;
-  if (posts.length === 0) {
+/** Grid of synced Facebook posts. `posts` picks the feed (defaults to Quran The Ultimate Truth); `limit` caps how many are shown. */
+export const FacebookVideoGrid: React.FC<{ limit?: number; posts?: FacebookPost[] }> = ({ limit, posts }) => {
+  const list = posts ?? FACEBOOK_POSTS;
+  const shown = limit ? list.slice(0, limit) : list;
+  if (shown.length === 0) {
     return (
       <p className="text-slate-400 text-center py-10">
         New videos from our Facebook page will appear here soon.
@@ -129,15 +144,27 @@ export const FacebookVideoGrid: React.FC<{ limit?: number }> = ({ limit }) => {
   }
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {posts.map(post => (
+      {shown.map(post => (
         <FacebookVideoCard key={post.id} post={post} />
       ))}
     </div>
   );
 };
 
-/** "Latest from Facebook" section for the homepage. */
-export const LatestFacebookSection: React.FC = () => (
+/** "Latest from Facebook" section for the homepage. Defaults to Quran The Ultimate Truth; pass props for the Mohammadi Academy feed. */
+export const LatestFacebookSection: React.FC<{
+  posts?: FacebookPost[];
+  pageUrl?: string;
+  pageName?: string;
+  heading?: string;
+  description?: string;
+}> = ({
+  posts = FACEBOOK_POSTS,
+  pageUrl = FACEBOOK_PAGE_URL,
+  pageName = 'Quran The Ultimate Truth',
+  heading = 'Latest Videos & Reminders',
+  description = 'The newest reminders from Quran The Ultimate Truth — the same videos we post on Facebook, right here on the academy website.',
+}) => (
   <section className="py-20 relative">
     <div className="max-w-7xl mx-auto px-6">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -148,10 +175,9 @@ export const LatestFacebookSection: React.FC = () => (
               From our Facebook page
             </span>
           </div>
-          <h2 className="text-3xl md:text-4xl font-black text-white">Latest Videos &amp; Reminders</h2>
+          <h2 className="text-3xl md:text-4xl font-black text-white">{heading}</h2>
           <p className="text-slate-400 mt-3 max-w-2xl">
-            The newest reminders from Quran The Ultimate Truth — the same videos we post on
-            Facebook, right here on the academy website.
+            {description}
           </p>
         </div>
         <Link
@@ -161,16 +187,16 @@ export const LatestFacebookSection: React.FC = () => (
           View all videos
         </Link>
       </div>
-      <FacebookVideoGrid limit={3} />
+      <FacebookVideoGrid limit={3} posts={posts} />
       <div className="text-center mt-8">
         <a
-          href={FACEBOOK_PAGE_URL}
+          href={pageUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-sm font-bold text-primary-300 hover:text-white transition-colors"
         >
           <Facebook size={16} />
-          Follow Quran The Ultimate Truth on Facebook
+          Follow {pageName} on Facebook
           <ExternalLink size={14} />
         </a>
       </div>

@@ -1,0 +1,1162 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '../../../services/firebase';
+import {
+  CalendarDays, Video, Type, Sparkles, Save, Plus, Pencil, Trash2,
+  CheckCircle2, Download, Copy, X, Clock, Megaphone,
+} from 'lucide-react';
+
+type PostType = 'video' | 'text' | 'reminder';
+type PostStatus = 'draft' | 'scheduled' | 'posted';
+
+interface PlannedPost {
+  id: string;
+  type: PostType;
+  title: string;
+  text: string;
+  mediaUrl: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM
+  status: PostStatus;
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface PostFrame {
+  headerText: string;
+  footerText: string;
+  showLogo: boolean;
+  backgroundColor: string;
+  accentColor: string;
+}
+
+// The shared frame — the Mohammadi Academy logo colours:
+// deep navy #0C0D30 and gold #C9A26B, as on the Facebook page.
+const DEFAULT_FRAME: PostFrame = {
+  headerText: 'MOHAMMADI ACADEMY',
+  footerText: 'Learn · Reflect · Grow',
+  showLogo: true,
+  backgroundColor: '#0C0D30',
+  accentColor: '#C9A26B',
+};
+
+const FRAME_PRESETS = [
+  { name: 'Navy & Gold', bg: '#0C0D30', accent: '#C9A26B' },
+  { name: 'Deep Green & Gold', bg: '#06281F', accent: '#C9A26B' },
+  { name: 'Black & Gold', bg: '#0A0A0A', accent: '#D4AF37' },
+];
+
+const TYPE_META: Record<PostType, { label: string; icon: React.ReactNode }> = {
+  video: { label: 'Video', icon: <Video size={15} /> },
+  text: { label: 'Text image', icon: <Type size={15} /> },
+  reminder: { label: 'Islamic reminder', icon: <Sparkles size={15} /> },
+};
+
+const STATUS_LABEL: Record<PostStatus, string> = {
+  draft: 'Draft',
+  scheduled: 'Scheduled',
+  posted: 'Posted',
+};
+
+const STATUS_CLASS: Record<PostStatus, string> = {
+  draft: 'bg-slate-500/20 text-slate-300 border-slate-400/30',
+  scheduled: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+  posted: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+};
+
+function emptyForm(): Omit<PlannedPost, 'id' | 'createdAt' | 'updatedAt'> {
+  return {
+    type: 'reminder',
+    title: '',
+    text: '',
+    mediaUrl: '',
+    date: '',
+    time: '',
+    status: 'draft',
+  };
+}
+
+/** Word-wrap text to a max width. Returns the lines. */
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  for (const para of text.split('\n')) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (words.length === 0) { lines.push(''); continue; }
+    let line = '';
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+/**
+ * Render one planned post inside the exact shared frame as a 1080x1080
+ * PNG — the same frame the preview shows, so what you download is what
+ * you post. Logo from /academy-logo.png (the Facebook page logo).
+ */
+async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob> {
+  const S = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not available');
+
+  // Background + double gold border.
+  ctx.fillStyle = frame.backgroundColor;
+  ctx.fillRect(0, 0, S, S);
+  ctx.strokeStyle = frame.accentColor;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(16, 16, S - 32, S - 32);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, S - 76, S - 76);
+
+  let y = 78;
+
+  // Logo.
+  if (frame.showLogo) {
+    try {
+      const logo = await loadImage('/academy-logo.png');
+      const size = 300;
+      ctx.drawImage(logo, (S - size) / 2, y, size, size);
+      y += size + 36;
+    } catch (e) { /* logo missing — frame still renders */ }
+  } else {
+    y += 30;
+  }
+
+  // Header.
+  ctx.fillStyle = frame.accentColor;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '14px';
+  ctx.font = '700 46px Georgia, serif';
+  ctx.fillText(frame.headerText, S / 2, y + 24);
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+  y += 86;
+
+  // Gold rule under the header.
+  ctx.strokeStyle = frame.accentColor;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(S / 2 - 130, y);
+  ctx.lineTo(S / 2 + 130, y);
+  ctx.stroke();
+  y += 64;
+
+  // Title (if any) + body text, auto-fit so nothing overflows the frame.
+  const maxWidth = S - 180;
+  const bodyTop = y;
+  const bodyBottom = 920;
+  const maxHeight = bodyBottom - bodyTop;
+  let bodySize = 62;
+  let titleLines: string[] = [];
+  let bodyLines: string[] = [];
+  while (bodySize >= 28) {
+    ctx.font = `700 ${Math.round(bodySize * 0.92)}px Georgia, serif`;
+    titleLines = post.title ? wrapText(ctx, post.title, maxWidth) : [];
+    ctx.font = `${bodySize}px Arial, sans-serif`;
+    bodyLines = post.text ? wrapText(ctx, post.text, maxWidth) : [];
+    const titleH = titleLines.length * bodySize * 0.92 * 1.3;
+    const bodyH = bodyLines.length * bodySize * 1.35;
+    const gap = titleLines.length && bodyLines.length ? 28 : 0;
+    if (titleH + gap + bodyH <= maxHeight) break;
+    bodySize -= 4;
+  }
+  ctx.fillStyle = '#FFFFFF';
+  let ty = bodyTop;
+  if (titleLines.length > 0) {
+    ctx.font = `700 ${Math.round(bodySize * 0.92)}px Georgia, serif`;
+    for (const line of titleLines) {
+      ctx.fillText(line, S / 2, ty + (bodySize * 0.92 * 1.3) / 2);
+      ty += bodySize * 0.92 * 1.3;
+    }
+    ty += 28;
+  }
+  if (post.type === 'video') {
+    ctx.fillStyle = frame.accentColor;
+    ctx.font = `700 ${Math.round(bodySize * 0.62)}px Arial, sans-serif`;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '8px';
+    ctx.fillText('▶  VIDEO', S / 2, ty + bodySize * 0.4);
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+    ty += bodySize * 0.9;
+  }
+  if (bodyLines.length > 0) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `${bodySize}px Arial, sans-serif`;
+    for (const line of bodyLines) {
+      ctx.fillText(line, S / 2, ty + (bodySize * 1.35) / 2);
+      ty += bodySize * 1.35;
+    }
+  }
+
+  // Footer.
+  ctx.fillStyle = frame.accentColor;
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '10px';
+  ctx.font = '700 30px Georgia, serif';
+  ctx.fillText(frame.footerText, S / 2, 990);
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Video frame generator — for RationalBeliever / Merciful Servant re-cuts.
+// The same navy/gold frame as the post images, as a transparent 1920x1080
+// overlay: the video shows through the middle, the top bar carries the
+// title, the bottom bar the footer, and a solid patch covers the original
+// channel logo in the corner you pick. Lay it on the track above the video
+// in CapCut.
+// ---------------------------------------------------------------------------
+
+type VideoFormat = 'vertical' | 'horizontal';
+
+// Geometry per format. Vertical 9:16 is the RationalBeliever re-cut style
+// (blurred bars top and bottom in the original, replaced here by solid
+// navy title/credit bars); horizontal 16:9 is for YouTube / Facebook.
+interface FrameGeom {
+  w: number;
+  h: number;
+  topBar: number;
+  bottomBar: number;
+  titleSize: number;
+  creditSize: number;
+  taglineSize: number;
+  cover: Record<'small' | 'medium' | 'large', { w: number; h: number }>;
+}
+
+const VIDEO_FRAME_GEOM: Record<VideoFormat, FrameGeom> = {
+  vertical: {
+    w: 1080, h: 1920, topBar: 250, bottomBar: 290,
+    titleSize: 78, creditSize: 40, taglineSize: 30,
+    cover: {
+      small: { w: 200, h: 120 },
+      medium: { w: 260, h: 150 },
+      large: { w: 340, h: 200 },
+    },
+  },
+  horizontal: {
+    w: 1920, h: 1080, topBar: 170, bottomBar: 190,
+    titleSize: 62, creditSize: 36, taglineSize: 26,
+    cover: {
+      small: { w: 230, h: 140 },
+      medium: { w: 300, h: 175 },
+      large: { w: 400, h: 230 },
+    },
+  },
+};
+
+type CoverCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+const COVER_CORNERS: { id: CoverCorner; label: string }[] = [
+  { id: 'top-left', label: 'Top left' },
+  { id: 'top-right', label: 'Top right' },
+  { id: 'bottom-left', label: 'Bottom left' },
+  { id: 'bottom-right', label: 'Bottom right' },
+];
+
+/** Position of the logo-cover patch inside the video area. */
+function coverRect(corner: CoverCorner, size: keyof FrameGeom['cover'], geom: FrameGeom) {
+  const { w, h } = geom.cover[size];
+  const mx = 36;
+  const my = 36;
+  const x = corner.endsWith('left') ? mx : geom.w - mx - w;
+  const y = corner.startsWith('top')
+    ? geom.topBar + 3 + my
+    : geom.h - geom.bottomBar - 3 - my - h;
+  return { x, y, w, h };
+}
+
+async function renderVideoFramePng(opts: {
+  title: string;
+  footerText: string;
+  backgroundColor: string;
+  accentColor: string;
+  corners: CoverCorner[];
+  coverSize: keyof FrameGeom['cover'];
+  format: VideoFormat;
+}): Promise<Blob> {
+  const g = VIDEO_FRAME_GEOM[opts.format];
+  const W = g.w;
+  const H = g.h;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not available');
+
+  // Top bar (title) + gold hairline.
+  ctx.fillStyle = opts.backgroundColor;
+  ctx.fillRect(0, 0, W, g.topBar);
+  ctx.fillStyle = opts.accentColor;
+  ctx.fillRect(0, g.topBar, W, 3);
+
+  // Bottom bar (credit) + gold hairline.
+  ctx.fillStyle = opts.backgroundColor;
+  ctx.fillRect(0, H - g.bottomBar, W, g.bottomBar);
+  ctx.fillStyle = opts.accentColor;
+  ctx.fillRect(0, H - g.bottomBar - 3, W, 3);
+
+  let logo: HTMLImageElement | null = null;
+  try {
+    logo = await loadImage('/academy-logo.png');
+  } catch (e) { /* logo missing — frame still renders */ }
+
+  // Title in the top bar: big, bold, gold, up to 3 lines, auto-fit.
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const maxTitleW = W - 120;
+  let titleSize = g.titleSize;
+  let titleLines: string[] = [];
+  while (titleSize >= 30) {
+    ctx.font = `700 ${titleSize}px Georgia, serif`;
+    titleLines = wrapText(ctx, opts.title, maxTitleW);
+    const blockH = titleLines.length * titleSize * 1.18;
+    if (titleLines.length <= 3 && blockH <= g.topBar - 36) break;
+    titleSize -= 4;
+  }
+  ctx.fillStyle = opts.accentColor;
+  const lineH = titleSize * 1.18;
+  const titleBlockH = titleLines.length * lineH;
+  let ty = g.topBar / 2 - titleBlockH / 2 + lineH / 2;
+  for (const line of titleLines) {
+    ctx.fillText(line, W / 2, ty);
+    ty += lineH;
+  }
+
+  // Bottom bar: academy logo at the left, name + tagline centred.
+  const logoSize = g.bottomBar - 90;
+  if (logo) {
+    ctx.drawImage(logo, 40, H - g.bottomBar + (g.bottomBar - logoSize) / 2, logoSize, logoSize);
+  }
+  ctx.fillStyle = opts.accentColor;
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '6px';
+  ctx.font = `700 ${g.creditSize}px Georgia, serif`;
+  ctx.fillText('MOHAMMADI ACADEMY', W / 2 + 40, H - g.bottomBar + g.bottomBar * 0.38);
+  ctx.font = `700 ${g.taglineSize}px Georgia, serif`;
+  ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar * 0.74);
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+
+  // Solid patch over each original channel logo, with our logo on it.
+  for (const corner of opts.corners) {
+    const r = coverRect(corner, opts.coverSize, g);
+    ctx.fillStyle = opts.backgroundColor;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = opts.accentColor;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    if (logo) {
+      const pad = 22;
+      const s = Math.min(r.w, r.h) - pad * 2;
+      ctx.drawImage(logo, r.x + (r.w - s) / 2, r.y + (r.h - s) / 2, s, s);
+    }
+  }
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
+  });
+}
+
+export default function PostManagerCMS() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [frame, setFrame] = useState<PostFrame>(DEFAULT_FRAME);
+  const [posts, setPosts] = useState<PlannedPost[]>([]);
+  const [filter, setFilter] = useState<'all' | PostStatus>('all');
+  const [form, setForm] = useState(emptyForm());
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // Video frame generator (RationalBeliever / Merciful Servant re-cuts).
+  const [vfTitle, setVfTitle] = useState('');
+  const [vfSource, setVfSource] = useState<'rationalbeliever' | 'mercifulservant'>('rationalbeliever');
+  const [vfFormat, setVfFormat] = useState<VideoFormat>('vertical');
+  // Corners to cover: RationalBeliever's logo sits bottom-right;
+  // Merciful Servant's sits top-right or top-left, so more than one
+  // corner can be covered at once.
+  const [vfCorners, setVfCorners] = useState<CoverCorner[]>(['bottom-right']);
+  const [vfCoverSize, setVfCoverSize] = useState<keyof FrameGeom['cover']>('medium');
+  const [vfDownloading, setVfDownloading] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'cms', 'postManager'));
+        if (snap.exists()) {
+          const data = snap.data() as { frame?: PostFrame; posts?: PlannedPost[] };
+          if (data.frame) setFrame({ ...DEFAULT_FRAME, ...data.frame });
+          if (Array.isArray(data.posts)) {
+            setPosts(data.posts);
+            if (data.posts.length > 0) setSelectedId(data.posts[0].id);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load post manager', e);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const persist = async (nextPosts: PlannedPost[], nextFrame: PostFrame) => {
+    setSaving(true);
+    try {
+      await setDoc(doc(db, 'cms', 'postManager'), {
+        frame: nextFrame,
+        posts: nextPosts,
+        updatedAt: Date.now(),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveAll = async () => {
+    await persist(posts, frame);
+    alert('Post manager saved successfully!');
+  };
+
+  const submitForm = async () => {
+    if (!form.title.trim() && !form.text.trim()) {
+      alert('Add a title or some text for the post first.');
+      return;
+    }
+    const now = Date.now();
+    let next: PlannedPost[];
+    if (editingId) {
+      next = posts.map(p => (p.id === editingId ? { ...p, ...form, updatedAt: now } : p));
+    } else {
+      const post: PlannedPost = {
+        ...form,
+        id: now.toString(36),
+        createdAt: now,
+        updatedAt: now,
+      };
+      next = [post, ...posts];
+      setSelectedId(post.id);
+    }
+    setPosts(next);
+    await persist(next, frame);
+    setForm(emptyForm());
+    setEditingId(null);
+  };
+
+  const startEdit = (post: PlannedPost) => {
+    setForm({
+      type: post.type,
+      title: post.title,
+      text: post.text,
+      mediaUrl: post.mediaUrl,
+      date: post.date,
+      time: post.time,
+      status: post.status,
+    });
+    setEditingId(post.id);
+    setSelectedId(post.id);
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const deletePost = async (id: string) => {
+    if (!window.confirm('Delete this planned post?')) return;
+    const next = posts.filter(p => p.id !== id);
+    setPosts(next);
+    if (selectedId === id) setSelectedId(next[0]?.id ?? null);
+    await persist(next, frame);
+  };
+
+  const markPosted = async (id: string) => {
+    const next = posts.map(p => (p.id === id ? { ...p, status: 'posted' as PostStatus, updatedAt: Date.now() } : p));
+    setPosts(next);
+    await persist(next, frame);
+  };
+
+  const downloadPng = async (post: PlannedPost) => {
+    setDownloadingId(post.id);
+    try {
+      const blob = await renderPostPng(post, frame);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mohammadi-academy-post-${post.id}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('Could not make the image. Please try again.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const downloadVideoFrame = async () => {
+    if (!vfTitle.trim()) {
+      alert('Add the video title first — it goes in the top bar of the frame.');
+      return;
+    }
+    setVfDownloading(true);
+    try {
+      const blob = await renderVideoFramePng({
+        title: vfTitle.trim(),
+        footerText: frame.footerText,
+        backgroundColor: frame.backgroundColor,
+        accentColor: frame.accentColor,
+        corners: vfCorners,
+        coverSize: vfCoverSize,
+        format: vfFormat,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mohammadi-academy-video-frame-${vfSource}-${vfFormat === 'vertical' ? '9x16' : '16x9'}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('Could not make the frame. Please try again.');
+    } finally {
+      setVfDownloading(false);
+    }
+  };
+
+  const copyForMuse = async (post: PlannedPost) => {
+    const msg = [
+      'Post this on the Mohammadi Academy Facebook page:',
+      `Type: ${TYPE_META[post.type].label}`,
+      `Title: ${post.title}`,
+      `Text: ${post.text}`,
+      post.mediaUrl ? `Media: ${post.mediaUrl}` : '',
+      post.date ? `Scheduled: ${post.date}${post.time ? ` ${post.time}` : ''}` : '',
+      'Frame: navy #0C0D30, gold #C9A26B, Mohammadi Academy logo',
+    ].filter(Boolean).join('\n');
+    try {
+      await navigator.clipboard.writeText(msg);
+      setCopiedId(post.id);
+      setTimeout(() => setCopiedId(null), 2500);
+    } catch (e) {
+      alert('Copy did not work in this browser — select the text manually.');
+    }
+  };
+
+  const sorted = [...posts].sort((a, b) => {
+    const ka = `${a.date || '9999-99-99'} ${a.time || '99:99'}`;
+    const kb = `${b.date || '9999-99-99'} ${b.time || '99:99'}`;
+    return ka.localeCompare(kb);
+  });
+  const visible = filter === 'all' ? sorted : sorted.filter(p => p.status === filter);
+  const counts = {
+    all: posts.length,
+    draft: posts.filter(p => p.status === 'draft').length,
+    scheduled: posts.filter(p => p.status === 'scheduled').length,
+    posted: posts.filter(p => p.status === 'posted').length,
+  };
+  const selected = posts.find(p => p.id === selectedId) ?? sorted[0] ?? null;
+
+  if (loading) {
+    return <div className="p-8 text-slate-400">Loading post manager…</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <Megaphone size={24} className="text-amber-400" />
+            Post Manager
+          </h1>
+          <p className="text-slate-400 mt-1 max-w-2xl">
+            Plan every post — videos, text images and Islamic reminders — in one
+            place. Every post uses the same Mohammadi Academy frame, so the
+            page always looks consistent.
+          </p>
+        </div>
+        <button
+          onClick={saveAll}
+          disabled={saving}
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full text-sm font-bold hover:from-primary-400 hover:to-accent-400 transition-all disabled:opacity-50"
+        >
+          <Save size={16} />
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Frame settings */}
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <h2 className="text-lg font-bold text-white mb-1">The shared frame</h2>
+          <p className="text-slate-400 text-sm mb-5">
+            One frame for every post — the academy logo colours, navy and gold.
+            Change it once here and every preview and download follows.
+          </p>
+          <div className="space-y-4">
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Header text</span>
+              <input
+                value={frame.headerText}
+                onChange={e => setFrame({ ...frame, headerText: e.target.value })}
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Footer text</span>
+              <input
+                value={frame.footerText}
+                onChange={e => setFrame({ ...frame, footerText: e.target.value })}
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={frame.showLogo}
+                onChange={e => setFrame({ ...frame, showLogo: e.target.checked })}
+                className="w-4 h-4 accent-amber-500"
+              />
+              Show the academy logo in the frame
+            </label>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Colours</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {FRAME_PRESETS.map(p => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => setFrame({ ...frame, backgroundColor: p.bg, accentColor: p.accent })}
+                    className={`px-3 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      frame.backgroundColor === p.bg && frame.accentColor === p.accent
+                        ? 'border-amber-400 text-white bg-white/10'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="inline-block w-3 h-3 rounded-full mr-2 align-middle" style={{ backgroundColor: p.accent }} />
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-4 mt-3">
+                <label className="flex items-center gap-2 text-xs text-slate-400">
+                  Background
+                  <input
+                    type="color"
+                    value={frame.backgroundColor}
+                    onChange={e => setFrame({ ...frame, backgroundColor: e.target.value })}
+                    className="w-9 h-9 rounded cursor-pointer bg-transparent"
+                  />
+                  <span className="text-slate-300 font-mono">{frame.backgroundColor}</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs text-slate-400">
+                  Accent
+                  <input
+                    type="color"
+                    value={frame.accentColor}
+                    onChange={e => setFrame({ ...frame, accentColor: e.target.value })}
+                    className="w-9 h-9 rounded cursor-pointer bg-transparent"
+                  />
+                  <span className="text-slate-300 font-mono">{frame.accentColor}</span>
+                </label>
+              </div>
+            </div>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              To post one of these on Facebook, send its text or image to Muse in
+              chat — Muse generates the framed image and posts it on the
+              Mohammadi Academy page, or schedules it for the date you picked.
+            </p>
+          </div>
+        </section>
+
+        {/* Live preview */}
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <h2 className="text-lg font-bold text-white mb-1">Live preview — 1080 × 1080</h2>
+          <p className="text-slate-400 text-sm mb-5">
+            {selected ? `Showing: ${selected.title || 'Untitled post'}` : 'Plan a post and it will appear here in the exact frame.'}
+          </p>
+          <div className="mx-auto w-full max-w-[440px] aspect-square relative overflow-hidden"
+            style={{ backgroundColor: frame.backgroundColor, border: `5px solid ${frame.accentColor}` }}>
+            <div className="absolute inset-[10px] border border-white/25 pointer-events-none" style={{ borderColor: `${frame.accentColor}66` }} />
+            <div className="absolute inset-0 flex flex-col items-center justify-between py-8 px-8 text-center">
+              {frame.showLogo ? (
+                <img src="/academy-logo.png" alt="Mohammadi Academy logo" className="w-[104px] h-[104px] object-contain" />
+              ) : (
+                <span className="h-[104px]" />
+              )}
+              <p className="font-serif font-bold tracking-[0.25em] text-[15px]" style={{ color: frame.accentColor }}>
+                {frame.headerText}
+              </p>
+              <div className="w-24 h-px mx-auto" style={{ backgroundColor: frame.accentColor }} />
+              <div className="flex-1 flex flex-col items-center justify-center gap-2 min-h-0 overflow-hidden">
+                {selected?.title && (
+                  <p className="text-white font-serif font-bold text-[19px] leading-snug">{selected.title}</p>
+                )}
+                {selected?.type === 'video' && (
+                  <p className="text-[11px] font-bold tracking-[0.3em]" style={{ color: frame.accentColor }}>▶&nbsp; VIDEO</p>
+                )}
+                <p className="text-white/90 text-[15px] leading-relaxed whitespace-pre-line">
+                  {selected?.text || 'Your post text will appear here.'}
+                </p>
+              </div>
+              <p className="font-serif font-bold tracking-[0.2em] text-[12px]" style={{ color: frame.accentColor }}>
+                {frame.footerText}
+              </p>
+            </div>
+          </div>
+          {selected && (
+            <div className="flex justify-center gap-3 mt-5">
+              <button
+                onClick={() => downloadPng(selected)}
+                disabled={downloadingId === selected.id}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full text-xs font-bold hover:from-primary-400 hover:to-accent-400 transition-all disabled:opacity-50"
+              >
+                <Download size={14} />
+                {downloadingId === selected.id ? 'Making image…' : 'Download image (1080 × 1080)'}
+              </button>
+              <button
+                onClick={() => copyForMuse(selected)}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/5 transition-colors"
+              >
+                <Copy size={14} />
+                {copiedId === selected.id ? 'Copied — paste it to Muse' : 'Copy for Muse to post'}
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Plan a post */}
+      <section ref={formRef} className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <Plus size={18} />
+          {editingId ? 'Edit planned post' : 'Plan a new post'}
+        </h2>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {(Object.keys(TYPE_META) as PostType[]).map(t => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setForm({ ...form, type: t })}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                form.type === t
+                  ? 'bg-white/10 border-amber-400 text-white'
+                  : 'border-white/15 text-slate-300 hover:bg-white/5'
+              }`}
+            >
+              {TYPE_META[t].icon}
+              {TYPE_META[t].label}
+            </button>
+          ))}
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Title</span>
+            <input
+              value={form.title}
+              onChange={e => setForm({ ...form, title: e.target.value })}
+              placeholder="e.g. The heart finds rest only in Allah"
+              className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              {form.type === 'video' ? 'Video file / Drive link' : 'Image link (optional)'}
+            </span>
+            <input
+              value={form.mediaUrl}
+              onChange={e => setForm({ ...form, mediaUrl: e.target.value })}
+              placeholder={form.type === 'video' ? 'Drive link or file name' : 'https://…'}
+              className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+            />
+          </label>
+          <label className="block md:col-span-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Text</span>
+            <textarea
+              value={form.text}
+              onChange={e => setForm({ ...form, text: e.target.value })}
+              rows={4}
+              placeholder="The words that go on the image — a reminder, a verse, a short reflection…"
+              className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none resize-y"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Date</span>
+            <input
+              type="date"
+              value={form.date}
+              onChange={e => setForm({ ...form, date: e.target.value })}
+              className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Time</span>
+              <input
+                type="time"
+                value={form.time}
+                onChange={e => setForm({ ...form, time: e.target.value })}
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Status</span>
+              <select
+                value={form.status}
+                onChange={e => setForm({ ...form, status: e.target.value as PostStatus })}
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              >
+                <option value="draft">Draft</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="posted">Posted</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div className="flex gap-3 mt-5">
+          <button
+            onClick={submitForm}
+            disabled={saving}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full text-sm font-bold hover:from-primary-400 hover:to-accent-400 transition-all disabled:opacity-50"
+          >
+            <Save size={16} />
+            {editingId ? 'Save changes' : 'Add to plan'}
+          </button>
+          {editingId && (
+            <button
+              onClick={() => { setForm(emptyForm()); setEditingId(null); }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/15 text-white rounded-full text-sm font-bold hover:bg-white/5 transition-colors"
+            >
+              <X size={16} />
+              Cancel edit
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Planned posts */}
+      <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 className="text-lg font-bold text-white mb-4">Planned posts</h2>
+        <div className="flex flex-wrap gap-2 mb-5">
+          {(['all', 'draft', 'scheduled', 'posted'] as const).map(f => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                filter === f
+                  ? 'bg-white/10 border-amber-400 text-white'
+                  : 'border-white/15 text-slate-300 hover:bg-white/5'
+              }`}
+            >
+              {f === 'all' ? 'All' : STATUS_LABEL[f]} ({counts[f]})
+            </button>
+          ))}
+        </div>
+        {visible.length === 0 ? (
+          <p className="text-slate-400 text-sm py-6 text-center">
+            No {filter === 'all' ? '' : `${STATUS_LABEL[filter].toLowerCase()} `}posts yet — plan your first one above.
+          </p>
+        ) : (
+          <ul className="divide-y divide-white/10">
+            {visible.map(post => (
+              <li key={post.id} className="py-4 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(post.id)}
+                    className="text-left min-w-0 flex-1"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                      {TYPE_META[post.type].icon}
+                      {TYPE_META[post.type].label}
+                    </span>
+                    <span className="block text-white font-bold mt-1 truncate">
+                      {post.title || '(No title)'}
+                    </span>
+                    <span className="block text-slate-400 text-sm mt-0.5 line-clamp-2">{post.text}</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 mt-2">
+                      <CalendarDays size={12} />
+                      {post.date || 'No date'}
+                      {post.time && (
+                        <>
+                          <Clock size={12} className="ml-2" />
+                          {post.time}
+                        </>
+                      )}
+                    </span>
+                  </button>
+                  <span className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${STATUS_CLASS[post.status]}`}>
+                    {STATUS_LABEL[post.status]}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <button
+                    onClick={() => { setSelectedId(post.id); downloadPng(post); }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/10 transition-colors"
+                  >
+                    <Download size={13} />
+                    Download image
+                  </button>
+                  <button
+                    onClick={() => copyForMuse(post)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/10 transition-colors"
+                  >
+                    <Copy size={13} />
+                    {copiedId === post.id ? 'Copied!' : 'Copy for Muse'}
+                  </button>
+                  <button
+                    onClick={() => startEdit(post)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/10 transition-colors"
+                  >
+                    <Pencil size={13} />
+                    Edit
+                  </button>
+                  {post.status !== 'posted' && (
+                    <button
+                      onClick={() => markPosted(post.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 rounded-full text-xs font-bold hover:bg-emerald-500/25 transition-colors"
+                    >
+                      <CheckCircle2 size={13} />
+                      Mark posted
+                    </button>
+                  )}
+                  <button
+                    onClick={() => deletePost(post.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 border border-red-400/30 text-red-300 rounded-full text-xs font-bold hover:bg-red-500/20 transition-colors"
+                  >
+                    <Trash2 size={13} />
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Video frame generator — RationalBeliever / Merciful Servant re-cuts */}
+      <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 className="text-lg font-bold text-white mb-1">Video frame generator</h2>
+        <p className="text-slate-400 text-sm mb-5 max-w-2xl">
+          For RationalBeliever and Merciful Servant videos: the same frame every
+          time — a solid navy title bar on top, a solid navy credit bar at the
+          bottom, in the academy colours. Type the title, download the frame,
+          and lay it on the track above the video in CapCut. Your video shows
+          through the middle, and the solid patch covers the original channel
+          logo in the corner you pick.
+        </p>
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Source video</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {([
+                  { id: 'rationalbeliever', label: 'RationalBeliever' },
+                  { id: 'mercifulservant', label: 'Merciful Servant' },
+                ] as const).map(s => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setVfSource(s.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      vfSource === s.id
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Frame size</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {([
+                  { id: 'vertical', label: 'Vertical 9:16 — Reels / Shorts' },
+                  { id: 'horizontal', label: 'Horizontal 16:9 — YouTube / Facebook' },
+                ] as const).map(f => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setVfFormat(f.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      vfFormat === f.id
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Video title (top bar)</span>
+              <input
+                value={vfTitle}
+                onChange={e => setVfTitle(e.target.value)}
+                placeholder="e.g. What Does Islam Say About Jesus?"
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              />
+            </label>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Where is the original logo? (pick all that apply)</span>
+              <p className="text-xs text-slate-500 mt-1">RationalBeliever: bottom right. Merciful Servant: top right or top left.</p>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {COVER_CORNERS.map(c => {
+                  const on = vfCorners.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setVfCorners(on ? vfCorners.filter(x => x !== c.id) : [...vfCorners, c.id])}
+                      className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                        on
+                          ? 'bg-white/10 border-amber-400 text-white'
+                          : 'border-white/15 text-slate-300 hover:bg-white/5'
+                      }`}
+                    >
+                      {on ? '✓ ' : ''}{c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Cover patch size</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {(['small', 'medium', 'large'] as const).map(s => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setVfCoverSize(s)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border capitalize transition-colors ${
+                      vfCoverSize === s
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              onClick={downloadVideoFrame}
+              disabled={vfDownloading}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full text-sm font-bold hover:from-primary-400 hover:to-accent-400 transition-all disabled:opacity-50"
+            >
+              <Download size={16} />
+              {vfDownloading
+                ? 'Making frame…'
+                : `Download frame (${vfFormat === 'vertical' ? '1080 × 1920' : '1920 × 1080'}, transparent)`}
+            </button>
+          </div>
+
+          {/* Preview over a stand-in video background */}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Preview</p>
+            {(() => {
+              const g = VIDEO_FRAME_GEOM[vfFormat];
+              const previewW = vfFormat === 'vertical' ? 300 : 520;
+              const scale = previewW / g.w;
+              return (
+                <div
+                  className={`relative overflow-hidden rounded-xl border border-white/10 mx-auto w-full ${
+                    vfFormat === 'vertical' ? 'aspect-[9/16] max-w-[300px]' : 'aspect-video max-w-[520px]'
+                  }`}
+                  style={{ background: 'linear-gradient(135deg, #1a2340 0%, #0c0d30 55%, #050614 100%)' }}
+                >
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-white/40 text-[11px] font-bold tracking-[0.3em] uppercase px-4 text-center">
+                      Your video shows through here
+                    </span>
+                  </div>
+                  <div
+                    className="absolute top-0 left-0 right-0 flex items-center justify-center px-3"
+                    style={{
+                      height: `${(g.topBar / g.h) * 100}%`,
+                      backgroundColor: frame.backgroundColor,
+                      borderBottom: `2px solid ${frame.accentColor}`,
+                    }}
+                  >
+                    <span
+                      className="font-serif font-bold text-center leading-tight line-clamp-3"
+                      style={{ color: frame.accentColor, fontSize: `${Math.max(13, Math.round(g.titleSize * scale))}px` }}
+                    >
+                      {vfTitle || 'Video title'}
+                    </span>
+                  </div>
+                  <div
+                    className="absolute bottom-0 left-0 right-0 flex items-center gap-2 px-3"
+                    style={{
+                      height: `${(g.bottomBar / g.h) * 100}%`,
+                      backgroundColor: frame.backgroundColor,
+                      borderTop: `2px solid ${frame.accentColor}`,
+                    }}
+                  >
+                    <img src="/academy-logo.png" alt="" className="h-[62%] w-auto shrink-0" />
+                    <span className="flex-1 text-center min-w-0">
+                      <span
+                        className="block font-serif font-bold tracking-[0.2em] truncate"
+                        style={{ color: frame.accentColor, fontSize: `${Math.max(10, Math.round(g.creditSize * scale))}px` }}
+                      >
+                        MOHAMMADI ACADEMY
+                      </span>
+                      <span
+                        className="block font-serif font-bold tracking-[0.2em] truncate"
+                        style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(g.taglineSize * scale))}px` }}
+                      >
+                        {frame.footerText}
+                      </span>
+                    </span>
+                  </div>
+                  {vfCorners.map(corner => {
+                    const r = coverRect(corner, vfCoverSize, g);
+                    return (
+                      <div
+                        key={corner}
+                        className="absolute flex items-center justify-center"
+                        style={{
+                          left: `${(r.x / g.w) * 100}%`,
+                          top: `${(r.y / g.h) * 100}%`,
+                          width: `${(r.w / g.w) * 100}%`,
+                          height: `${(r.h / g.h) * 100}%`,
+                          backgroundColor: frame.backgroundColor,
+                          border: `2px solid ${frame.accentColor}`,
+                        }}
+                      >
+                        <img src="/academy-logo.png" alt="Mohammadi Academy logo covering the original logo" className="w-[62%] h-[62%] object-contain" />
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+            <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+              In CapCut, put this PNG on the track above the video and stretch it
+              to the full video length. The middle is transparent — only the bars
+              and the patches show.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
