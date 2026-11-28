@@ -8,7 +8,6 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { TRANSLATIONS } from '../constants';
 import {
   ALL_FACEBOOK_POSTS,
-  FACEBOOK_PAGE_URL,
   ACADEMY_PAGE_URL,
   formatPostDate,
   type FacebookPost,
@@ -87,7 +86,7 @@ const VideoDetailPage: React.FC = () => {
       <div className="min-h-screen bg-[#050a12] text-white">
         <Seo
           title="Video Not Found"
-          description="This video may have been removed from our Facebook page, Quran The Ultimate Truth. Watch our latest Islamic reminders and lessons."
+          description="This video may have been removed from our Facebook page, Mohammadi Academy. Watch our latest Islamic reminders and lessons."
           path={videoId ? `/videos/${videoId}` : '/videos'}
           noindex
         />
@@ -137,9 +136,9 @@ const VideoDetailPage: React.FC = () => {
   const related = ALL_FACEBOOK_POSTS.filter(p => p.id !== post.id).slice(0, 3);
 
   // Which Facebook Page this post came from (older synced posts have no
-  // page_name stored and belong to Quran The Ultimate Truth).
-  const postPageName = post.page_name || 'Quran The Ultimate Truth';
-  const postPageUrl = postPageName === 'Mohammadi Academy' ? ACADEMY_PAGE_URL : FACEBOOK_PAGE_URL;
+  // page_name stored; all feeds are the Mohammadi Academy page now).
+  const postPageName = post.page_name || 'Mohammadi Academy';
+  const postPageUrl = ACADEMY_PAGE_URL;
 
   return (
     <div className="min-h-screen bg-[#050a12] text-white">

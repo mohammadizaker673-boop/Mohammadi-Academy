@@ -14,7 +14,7 @@ type AITextRequest = {
 };
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'openai/gpt-4o-mini';
+const DEFAULT_MODEL = 'meta-llama/llama-3.3-70b-instruct:free'; // Free OpenRouter model — the site must cost $0 (owner's rule, 2026-11-29). Override with VITE_OPENROUTER_MODEL.
 const DEFAULT_APP_NAME = 'Mohammadi Academy';
 
 const getOpenRouterApiKey = (): string => import.meta.env.VITE_OPENROUTER_API_KEY?.trim() || '';

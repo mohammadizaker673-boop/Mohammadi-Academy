@@ -1,16 +1,20 @@
 /**
- * Sync the latest posts from the two Facebook Pages into JSON files the
- * website renders as its Videos page and the "Latest from Facebook"
- * sections on the homepage:
- *  - "Quran The Ultimate Truth" -> data/facebookPosts.json
- *  - "Mohammadi Academy"        -> data/academyPosts.json
+ * Sync the latest posts from the Mohammadi Academy Facebook Page into the
+ * JSON file the website renders as its Videos page and the "Latest from
+ * Facebook" section on the homepage:
+ *  - "Mohammadi Academy" -> data/academyPosts.json
+ *
+ * (The "Quran The Ultimate Truth" page was disconnected from the website
+ * on 2026-11-29 by the owner's word — the academy page is now the site's
+ * only Facebook feed. The old data/facebookPosts.json is no longer read
+ * by any code and no longer synced.)
  *
  * How it works:
  *  1. `facebook-cli pages posts list` gives the recent post IDs + captions.
  *  2. `facebook-cli post read` gives each post's permalink, media type and
  *     publish time.
  *  3. The merged list (newest first, max 12) is written to
- *     data/facebookPosts.json. The file is committed to git, so the site
+ *     data/academyPosts.json. The file is committed to git, so the site
  *     needs no Facebook credentials in the browser and no backend.
  *
  * Run it manually:  node scripts/syncFacebookPosts.cjs
@@ -26,16 +30,9 @@ const path = require('path');
 const FB_CLI = '/opt/hatch/bin/facebook-cli';
 const MAX_POSTS = 12;
 
-// Both Facebook Pages the site shows. Each page syncs into its own JSON
-// file, so the site can show two feeds: the Quran The Ultimate Truth
-// videos and the Mohammadi Academy page's posts.
+// The one Facebook Page the site shows. It syncs into its own JSON file,
+// so the site can show the Mohammadi Academy page's videos and posts.
 const PAGES = [
-  {
-    id: '102223505933258',
-    name: 'Quran The Ultimate Truth',
-    url: 'https://facebook.com/Quranultimatetruth',
-    out: path.join(__dirname, '..', 'data', 'facebookPosts.json'),
-  },
   {
     id: '1392269273975805',
     name: 'Mohammadi Academy',
