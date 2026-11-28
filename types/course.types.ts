@@ -50,6 +50,8 @@ export interface Course {
   title: string;
   titleArabic?: string;
   category: CourseCategory;
+  /** 'quran' = Quran & Sacred Sciences track; 'skills' = Youth & Future Skills track. */
+  pillar?: 'quran' | 'skills';
   level: 'beginner' | 'intermediate' | 'advanced' | 'all';
   ageGroup?: CourseAgeGroup;
   languages?: CourseLanguage[];

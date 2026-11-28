@@ -1,27 +1,52 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, Clock, Users, GraduationCap, ArrowRight, Filter, Search } from 'lucide-react';
-import { courses } from '../data/courses';
+import { BookOpen, Clock, Users, GraduationCap, ArrowRight, Search, Languages } from 'lucide-react';
+import { courses, PLAN_TIERS } from '../data/courses';
 import { fetchAutomatedCourses } from '../services/automatedCourseService';
 import { AutomatedCourse } from '../types/automated-course.types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { TRANSLATIONS } from '../constants';
-import LanguageSelector from '../components/LanguageSelector';
-import LogoLink from '../components/LogoLink';
-import BackButton from '../components/BackButton';
+import PublicNavbar from '../components/PublicNavbar';
+import PublicFooter from '../components/PublicFooter';
 import { getCourseDetailPath } from '../utils/courseRouting';
-import { DepthOrbs } from '../components/motion/MotionElements';
+
+type PillarTab = 'all' | 'quran' | 'skills';
+type FilterPill = 'all' | 'children' | 'youth' | 'adults' | 'beginner' | 'intermediate';
+
+const PILLAR_TABS: { id: PillarTab; title: string; description: string }[] = [
+  {
+    id: 'quran',
+    title: 'Track 1 — Quran & Sacred Sciences',
+    description: 'Quran, Tajweed, Hifz, Tafsir, Arabic and Islamic Studies — live 1-on-1 with Ijazah-certified teachers.',
+  },
+  {
+    id: 'skills',
+    title: 'Track 2 — Youth & Future Skills',
+    description: 'Science, technology, languages, business and life skills — practical learning for the modern world.',
+  },
+];
+
+const FILTER_PILLS: { id: FilterPill; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'children', label: 'Kids' },
+  { id: 'youth', label: 'Youth' },
+  { id: 'adults', label: 'Adults' },
+  { id: 'beginner', label: 'Beginner' },
+  { id: 'intermediate', label: 'Intermediate' },
+];
+
+/** Map a legacy category value to its pillar. Arabic belongs to the sacred track. */
+const pillarOfCategory = (category: string): 'quran' | 'skills' =>
+  category === 'quran' || category === 'islamic-studies' ? 'quran' : 'skills';
 
 const CoursesPage: React.FC = () => {
   const { language } = useLanguage();
   const t = TRANSLATIONS[language];
   const [searchParams] = useSearchParams();
+  const [pillarTab, setPillarTab] = useState<PillarTab>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedLevel, setSelectedLevel] = useState<string>('all');
-  const [selectedAgeGroup, setSelectedAgeGroup] = useState<string>('all');
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
+  const [filterPill, setFilterPill] = useState<FilterPill>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [exploreOpen, setExploreOpen] = useState<boolean>(false);
   const [automatedCourses, setAutomatedCourses] = useState<AutomatedCourse[]>([]);
   const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
 
@@ -29,11 +54,12 @@ const CoursesPage: React.FC = () => {
     const ageGroupParam = searchParams.get('ageGroup');
     const categoryParam = searchParams.get('category');
     const searchParam = searchParams.get('q');
-    if (ageGroupParam) {
-      setSelectedAgeGroup(ageGroupParam);
+    if (ageGroupParam === 'children' || ageGroupParam === 'youth' || ageGroupParam === 'adults') {
+      setFilterPill(ageGroupParam);
     }
     if (categoryParam) {
       setSelectedCategory(categoryParam);
+      setPillarTab(pillarOfCategory(categoryParam));
     }
     if (searchParam) {
       setSearchTerm(searchParam);
@@ -55,7 +81,7 @@ const CoursesPage: React.FC = () => {
 
   if (!t) {
     return (
-      <div style={{ color: 'white', padding: '20px', textAlign: 'center' }}>
+      <div style={{ color: '#071A16', padding: '20px', textAlign: 'center' }}>
         <h2>Error: Translations not loaded</h2>
       </div>
     );
@@ -73,15 +99,20 @@ const CoursesPage: React.FC = () => {
   const normalizedSearchTerm = normalizeText(searchTerm);
   const searchTokens = normalizedSearchTerm ? normalizedSearchTerm.split(' ') : [];
 
+  const matchesFilterPill = (ageGroup: string | undefined, level: string) => {
+    if (filterPill === 'all') return true;
+    if (filterPill === 'children') return ageGroup === 'children' || ageGroup === 'preteens';
+    if (filterPill === 'youth') return ageGroup === 'youth' || ageGroup === 'all';
+    if (filterPill === 'adults') return ageGroup === 'adults' || ageGroup === 'all';
+    if (filterPill === 'beginner') return level === 'beginner' || level === 'all';
+    if (filterPill === 'intermediate') return level === 'intermediate' || level === 'all';
+    return true;
+  };
+
   const filteredCourses = courses.filter(course => {
-    const courseAgeGroup = course.ageGroup ?? 'all';
+    const pillarMatch = pillarTab === 'all' || course.pillar === pillarTab;
     const categoryMatch = selectedCategory === 'all' || course.category === selectedCategory;
-    const levelMatch = selectedLevel === 'all' || course.level === selectedLevel;
-    const ageGroupMatch = selectedAgeGroup === 'all' || courseAgeGroup === selectedAgeGroup;
-    const languageMatch =
-      selectedLanguage === 'all' ||
-      !course.languages ||
-      course.languages.includes(selectedLanguage as any);
+    const pillMatch = matchesFilterPill(course.ageGroup, course.level);
     const searchableText = normalizeText([
       course.title,
       course.titleArabic,
@@ -95,14 +126,13 @@ const CoursesPage: React.FC = () => {
       .filter(Boolean)
       .join(' '));
     const searchMatch = searchTokens.length === 0 || searchTokens.every(token => searchableText.includes(token));
-    return categoryMatch && levelMatch && ageGroupMatch && languageMatch && searchMatch;
+    return pillarMatch && categoryMatch && pillMatch && searchMatch;
   });
 
   const filteredAutomatedCourses = automatedCourses.filter(course => {
+    const pillarMatch = pillarTab === 'all' || pillarOfCategory(course.category) === pillarTab;
     const categoryMatch = selectedCategory === 'all' || course.category === selectedCategory;
-    const levelMatch = selectedLevel === 'all' || course.level === selectedLevel;
-    const ageGroupMatch = selectedAgeGroup === 'all' || course.ageGroup === selectedAgeGroup;
-    const languageMatch = selectedLanguage === 'all' || course.language === selectedLanguage;
+    const pillMatch = matchesFilterPill(course.ageGroup, course.level);
     const searchableText = normalizeText([
       course.title,
       course.description,
@@ -113,365 +143,267 @@ const CoursesPage: React.FC = () => {
       .filter(Boolean)
       .join(' '));
     const searchMatch = searchTokens.length === 0 || searchTokens.every(token => searchableText.includes(token));
-    return categoryMatch && levelMatch && ageGroupMatch && languageMatch && searchMatch;
+    return pillarMatch && categoryMatch && pillMatch && searchMatch;
   });
 
-  const sections = [
-    {
-      id: 'islamic',
-      title: 'Islamic & Quran Studies',
-      categories: ['quran', 'islamic-studies']
-    },
-    {
-      id: 'languages',
-      title: 'Languages',
-      categories: ['language-learning']
-    },
-    {
-      id: 'tech',
-      title: 'Technology & Science',
-      categories: ['artificial-intelligence', 'information-technology', 'science', 'digital-skills']
-    },
-    {
-      id: 'general',
-      title: 'General Skills',
-      categories: ['general-knowledge', 'life-skills']
-    }
-  ];
+  const quranCourses = filteredCourses.filter(c => c.pillar === 'quran');
+  const skillsCourses = filteredCourses.filter(c => c.pillar === 'skills');
+  const visiblePillars = PILLAR_TABS.filter(p => pillarTab === 'all' || pillarTab === p.id);
+  const coursesForPillar = (pillar: 'quran' | 'skills') => (pillar === 'quran' ? quranCourses : skillsCourses);
+  const fromPrice = Math.min(...PLAN_TIERS.map(tier => tier.monthly));
 
-  const sectionedCourses = sections
-    .map(section => ({
-      ...section,
-      courses: filteredCourses.filter(course => section.categories.includes(course.category))
-    }))
-    .filter(section => section.courses.length > 0);
-
-  const categoryOptions = [
-    { value: 'all', label: t.form.allCourses },
-    { value: 'quran', label: 'Quran & Tajweed' },
-    { value: 'islamic-studies', label: 'Islamic Studies' },
-    { value: 'language-learning', label: 'Languages' },
-    { value: 'science', label: 'Science' },
-    { value: 'information-technology', label: 'Information Technology' },
-    { value: 'artificial-intelligence', label: 'Artificial Intelligence' },
-    { value: 'general-knowledge', label: 'General Knowledge' },
-    { value: 'life-skills', label: 'Life Skills' },
-    { value: 'digital-skills', label: 'Digital Skills' }
-  ];
-
-  return (
-    <div className="min-h-screen bg-[#050a12] relative overflow-hidden">
-      <DepthOrbs count={4} colors={['rgba(59,130,246,0.10)', 'rgba(245,158,11,0.06)', 'rgba(139,92,246,0.08)', 'rgba(16,185,129,0.06)']} />
-      <header className="fixed top-0 w-full z-50 bg-[#050a12]/80 backdrop-blur-2xl border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-[auto,minmax(0,48rem),auto] items-center gap-4">
-          <div className="flex items-center gap-4 justify-center lg:justify-start">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setExploreOpen(prev => !prev)}
-                className="text-slate-300 hover:text-white transition-colors text-sm font-semibold uppercase tracking-wider"
-                aria-haspopup="true"
-                aria-expanded={exploreOpen}
-              >
-                Explore Courses
-              </button>
-              {exploreOpen && (
-                <div className="absolute left-0 mt-3 w-56 rounded-xl border border-slate-700 bg-slate-900/95 backdrop-blur-xl shadow-xl z-50">
-                  <div className="py-2">
-                    {categoryOptions.map(option => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => {
-                          setSelectedCategory(option.value);
-                          setExploreOpen(false);
-                        }}
-                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-                          selectedCategory === option.value
-                            ? 'text-white bg-white/10'
-                            : 'text-slate-300 hover:text-white hover:bg-white/5'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                    <div className="border-t border-slate-800 my-2"></div>
-                    <Link
-                      to="/articles"
-                      onClick={() => setExploreOpen(false)}
-                      className="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-                    >
-                      Articles
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            <LogoLink showText compact />
-          </div>
-          <div className="flex justify-center">
-            <div className="relative w-full max-w-3xl">
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setShowSuggestions(e.target.value.length > 0);
-                }}
-                onFocus={() => setShowSuggestions(searchTerm.length > 0)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                placeholder="Search courses... (e.g., Quran, Arabic, Islamic Studies)"
-                aria-label="Search courses"
-                className="w-full px-6 py-3.5 pr-12 bg-white/5 border border-white/10 rounded-xl text-slate-200 placeholder:text-slate-500 focus:border-primary-400 focus:outline-none transition-all duration-200"
-              />
-              <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-              
-              {/* Search suggestions dropdown */}
-              {showSuggestions && searchTerm.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-40 p-4 max-h-64 overflow-y-auto">
-                  <p className="text-sm text-slate-400 mb-3">Search Results for "{searchTerm}"</p>
-                  {filteredCourses.length > 0 || filteredAutomatedCourses.length > 0 ? (
-                    <div className="space-y-2 max-h-48 overflow-y-auto">
-                      {filteredAutomatedCourses.slice(0, 3).map(course => (
-                        <Link
-                          key={course.id}
-                          to={`/automated/${course.id}`}
-                          onClick={() => setShowSuggestions(false)}
-                          className="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded transition-colors"
-                        >
-                          <span className="font-semibold">{course.title}</span>
-                          <span className="text-xs text-slate-500 ml-2">• Automated</span>
-                        </Link>
-                      ))}
-                      {filteredCourses.slice(0, 3).map(course => (
-                        <Link
-                          key={course.id}
-                          to={getCourseDetailPath(course.id)}
-                          onClick={() => setShowSuggestions(false)}
-                          className="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded transition-colors"
-                        >
-                          <span className="font-semibold">{course.title}</span>
-                          {course.titleArabic && <span className="text-xs text-slate-500 ml-2">• {course.titleArabic}</span>}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-slate-500">No courses found matching "{searchTerm}"</p>
-                  )}
-                  {(filteredCourses.length > 3 || filteredAutomatedCourses.length > 3) && (
-                    <button
-                      onClick={() => setShowSuggestions(false)}
-                      className="w-full mt-3 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-sm transition-colors"
-                    >
-                      View all results
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="flex gap-4 items-center justify-center lg:justify-end">
-            <LanguageSelector />
-            <Link to="/create-course" className="px-4 py-2 text-primary-300 hover:text-primary-200 transition-colors flex items-center gap-1 font-semibold text-sm">
-              <span>✨</span> Create Course
-            </Link>
-            <Link to="/login" className="px-4 py-2 text-slate-300 hover:text-white transition-colors">{t.nav.login}</Link>
-            <Link to="/register" className="px-4 py-2 bg-gradient-to-r from-primary-500 to-accent-500 rounded-lg hover:from-primary-400 hover:to-accent-400 transition-all">{t.nav.enroll}</Link>
-          </div>
+  const CourseCard: React.FC<{ course: (typeof courses)[number] }> = ({ course }) => (
+    <article className="card flex flex-col rounded-3xl border border-[#E5E7EB] bg-white overflow-hidden transition-all hover:-translate-y-1 hover:shadow-xl hover:border-[#0E745E]/40">
+      <div className="bg-[#071A16] p-6">
+        <div className="flex justify-between items-start mb-3">
+          <GraduationCap className="w-10 h-10 text-[#E5B85B]" />
+          <span className="px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs font-bold text-white capitalize">{course.level}</span>
         </div>
-      </header>
-
-      <section className="pt-32 pb-16 px-4 text-center">
-        <div className="max-w-4xl mx-auto page-enter">
-          <h1 className="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-accent-400 animate-text-glow">{t.form.ourCourses}</h1>
-          <p className="text-xl text-slate-300 mb-8">{t.form.comprehensiveEducation}</p>
-          <Link
-            to="/create-course"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full text-white font-bold hover:from-violet-400 hover:to-purple-400 transition-all shadow-lg shadow-violet-500/20"
-          >
-            ✨ Create Your Own Course with AI
+        <h3 className="font-display text-xl font-bold text-white leading-snug">{course.title}</h3>
+        {course.titleArabic && <p className="text-[#E5B85B]/90 text-lg font-arabic mt-1">{course.titleArabic}</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          {course.ageGroup && (
+            <span className="px-2 py-1 text-xs bg-white/10 rounded-full text-white uppercase">{course.ageGroup}</span>
+          )}
+          {course.lowBandwidthFriendly && (
+            <span className="px-2 py-1 text-xs bg-white/10 rounded-full text-white">Low Bandwidth</span>
+          )}
+        </div>
+      </div>
+      <div className="p-6 flex flex-col flex-1">
+        <p className="text-sm text-[#071A16]/65 leading-relaxed mb-4 line-clamp-3 flex-1">{course.description}</p>
+        <div className="space-y-2 mb-5 text-sm text-[#071A16]/60">
+          <div className="flex items-center gap-2"><Users className="w-4 h-4 text-[#0E745E]" /><span>{course.ageRange}</span></div>
+          <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-[#0E745E]" /><span>{course.duration}</span></div>
+          <div className="flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#0E745E]" /><span>{course.learningOutcomes.length} Learning Outcomes</span></div>
+          {course.languages && course.languages.length > 0 && (
+            <div className="flex items-center gap-2"><Languages className="w-4 h-4 text-[#0E745E]" /><span>{course.languages.map(lang => lang.charAt(0).toUpperCase() + lang.slice(1)).join(', ')}</span></div>
+          )}
+        </div>
+        <div className="mb-5 p-4 bg-[#FAF8F3] border border-[#E5E7EB] rounded-2xl">
+          <p className="text-xs text-[#071A16]/55 mb-1">Starting from</p>
+          <p className="text-2xl font-bold text-[#0E745E]">${fromPrice}<span className="text-sm font-normal text-[#071A16]/55">/month</span></p>
+          <p className="text-xs text-[#071A16]/55 mt-0.5">Starter · Growth · Advanced plans</p>
+        </div>
+        <div className="flex gap-2">
+          <Link to={getCourseDetailPath(course.id)} className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 border border-[#071A16]/15 rounded-full text-sm font-bold text-[#071A16] hover:bg-[#071A16]/5 transition-colors">
+            {t.form.viewDetails} <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link to="/start" className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0E745E] hover:bg-[#0A5948] rounded-full text-sm font-bold text-white transition-colors">
+            Start Free Trial
           </Link>
         </div>
-      </section>
+      </div>
+    </article>
+  );
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="flex justify-start">
-          <BackButton to="/" label="← Back to Home" variant="secondary" />
+  return (
+    <div className="min-h-screen bg-[#FAF8F3] font-sans text-[#071A16]">
+      <PublicNavbar />
+
+      <section className="bg-[#071A16] text-white">
+        <div className="max-w-7xl mx-auto px-6 pt-16 pb-14 text-center">
+          <span className="eyebrow !text-[#E5B85B]">Programs</span>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-4">{t.form.ourCourses}</h1>
+          <p className="text-lg text-white/70 mt-4 max-w-2xl mx-auto">{t.form.comprehensiveEducation}</p>
+          <div className="relative w-full max-w-2xl mx-auto mt-8">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setShowSuggestions(e.target.value.length > 0);
+              }}
+              onFocus={() => setShowSuggestions(searchTerm.length > 0)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+              placeholder="Search courses... (e.g., Quran, Arabic, Islamic Studies)"
+              aria-label="Search courses"
+              className="w-full px-6 py-3.5 pr-12 bg-white/10 border border-white/20 rounded-full text-white placeholder:text-white/50 focus:border-[#E5B85B]/70 focus:outline-none transition-all"
+            />
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-white/60" size={20} />
+            {showSuggestions && searchTerm.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl z-40 p-4 max-h-64 overflow-y-auto text-left">
+                <p className="text-sm text-[#071A16]/55 mb-3">Search Results for &quot;{searchTerm}&quot;</p>
+                {filteredCourses.length > 0 || filteredAutomatedCourses.length > 0 ? (
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {filteredCourses.slice(0, 5).map(course => (
+                      <Link
+                        key={course.id}
+                        to={getCourseDetailPath(course.id)}
+                        onClick={() => setShowSuggestions(false)}
+                        className="block px-3 py-2 text-sm text-[#071A16]/80 hover:text-[#0E745E] hover:bg-[#FAF8F3] rounded transition-colors"
+                      >
+                        <span className="font-semibold">{course.title}</span>
+                        {course.titleArabic && <span className="text-xs text-[#071A16]/45 ml-2">• {course.titleArabic}</span>}
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#071A16]/50">No courses found matching &quot;{searchTerm}&quot;</p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-        <div className="flex flex-wrap gap-4 items-center justify-center">
-          <div className="flex items-center gap-2"><Filter className="w-5 h-5 text-primary-400" /><span className="text-slate-300">{t.form.filterBy}:</span></div>
-          <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-200 focus:border-primary-400 focus:outline-none">
-            {categoryOptions.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-          <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-200 focus:border-primary-400 focus:outline-none">
-            <option value="all">{t.form.allLevels}</option>
-            <option value="beginner">{t.form.beginner}</option>
-            <option value="intermediate">{t.form.intermediate}</option>
-            <option value="advanced">{t.form.advanced}</option>
-          </select>
-          <select value={selectedAgeGroup} onChange={(e) => setSelectedAgeGroup(e.target.value)} className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-200 focus:border-primary-400 focus:outline-none">
-            <option value="all">All Ages</option>
-            <option value="children">Children (5-9)</option>
-            <option value="preteens">Pre-Teens (10-14)</option>
-            <option value="youth">Youth (15-20)</option>
-            <option value="adults">Adults (21+)</option>
-          </select>
-          <select value={selectedLanguage} onChange={(e) => setSelectedLanguage(e.target.value)} className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-200 focus:border-primary-400 focus:outline-none">
-            <option value="all">All Languages</option>
-            <option value="dari">Dari (Persian)</option>
-            <option value="persian">Persian</option>
-            <option value="pashto">Pashto</option>
-            <option value="english">English</option>
-            <option value="arabic">Arabic</option>
-            <option value="urdu">Urdu</option>
-          </select>
+      {/* Pillar tabs */}
+      <section className="max-w-7xl mx-auto px-6 pt-10">
+        <div className="grid sm:grid-cols-3 gap-3" role="tablist" aria-label="Course tracks">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={pillarTab === 'all'}
+            onClick={() => { setPillarTab('all'); setSelectedCategory('all'); }}
+            className={`rounded-2xl border px-5 py-4 text-left transition-all ${
+              pillarTab === 'all'
+                ? 'border-[#0E745E] bg-[#0E745E] text-white shadow-lg shadow-[#0E745E]/25'
+                : 'border-[#E5E7EB] bg-white text-[#071A16] hover:border-[#0E745E]/50'
+            }`}
+          >
+            <span className="block font-display text-lg font-bold">All Programs</span>
+            <span className={`block text-xs mt-1 ${pillarTab === 'all' ? 'text-white/70' : 'text-[#071A16]/55'}`}>
+              Both tracks — {courses.length} courses
+            </span>
+          </button>
+          {PILLAR_TABS.map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={pillarTab === tab.id}
+              onClick={() => { setPillarTab(tab.id); setSelectedCategory('all'); }}
+              className={`rounded-2xl border px-5 py-4 text-left transition-all ${
+                pillarTab === tab.id
+                  ? 'border-[#0E745E] bg-[#0E745E] text-white shadow-lg shadow-[#0E745E]/25'
+                  : 'border-[#E5E7EB] bg-white text-[#071A16] hover:border-[#0E745E]/50'
+              }`}
+            >
+              <span className="block font-display text-lg font-bold">{tab.title}</span>
+              <span className={`block text-xs mt-1 ${pillarTab === tab.id ? 'text-white/70' : 'text-[#071A16]/55'}`}>
+                {courses.filter(c => c.pillar === tab.id).length} courses
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Filter pills */}
+        <div className="flex flex-wrap gap-2 mt-8 items-center">
+          <span className="text-sm font-semibold text-[#071A16]/60 mr-1">Filter:</span>
+          {FILTER_PILLS.map(pill => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setFilterPill(pill.id)}
+              aria-pressed={filterPill === pill.id}
+              className={`chip rounded-full border px-4 py-2 text-sm font-bold transition-all ${
+                filterPill === pill.id
+                  ? 'border-[#0E745E] bg-[#0E745E] text-white'
+                  : 'border-[#E5E7EB] bg-white text-[#071A16]/70 hover:border-[#0E745E]/50 hover:text-[#0E745E]'
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-12">
-        {/* Search Results Header */}
+      <main className="max-w-7xl mx-auto px-6 pb-20 pt-10 space-y-16">
         {searchTerm && (
-          <div className="bg-gradient-to-r from-primary-500/10 to-accent-500/10 border border-primary-500/30 rounded-xl p-6 mb-8">
-            <h2 className="text-2xl font-bold text-white mb-2">Search Results for "{searchTerm}"</h2>
-            <p className="text-slate-300">
+          <div className="bg-[#0E745E]/[0.06] border border-[#0E745E]/25 rounded-2xl p-6">
+            <h2 className="text-2xl font-bold font-display">Search Results for &quot;{searchTerm}&quot;</h2>
+            <p className="text-[#071A16]/65 mt-1">
               Found {filteredAutomatedCourses.length + filteredCourses.length} course{filteredAutomatedCourses.length + filteredCourses.length !== 1 ? 's' : ''} matching your search
             </p>
           </div>
         )}
-        
-        {/* No Results Message */}
+
         {searchTerm && filteredCourses.length === 0 && filteredAutomatedCourses.length === 0 && (
-          <div className="text-center py-20 bg-white/5 rounded-xl border border-white/10">
-            <div className="mb-4 text-5xl">🔍</div>
-            <p className="text-slate-300 text-lg font-semibold mb-2">
-              No courses found for "{searchTerm}"
-            </p>
-            <p className="text-slate-400 mb-6">
-              Try searching for: Quran, Arabic, Islamic Studies, AI, or other keywords
-            </p>
+          <div className="text-center py-20 bg-white rounded-3xl border border-[#E5E7EB]">
+            <p className="text-[#071A16] text-lg font-semibold mb-2">No courses found for &quot;{searchTerm}&quot;</p>
+            <p className="text-[#071A16]/55 mb-6">Try searching for: Quran, Arabic, Islamic Studies, AI, or other keywords</p>
             <button
               onClick={() => {
                 setSearchTerm('');
                 setSelectedCategory('all');
+                setPillarTab('all');
               }}
-              className="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors"
+              className="px-6 py-2.5 bg-[#0E745E] hover:bg-[#0A5948] text-white rounded-full text-sm font-bold transition-colors"
             >
               View All Courses
             </button>
           </div>
         )}
-        
-        {filteredAutomatedCourses.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-3xl font-bold text-white">Automated Premium Courses</h2>
-              <span className="text-sm text-slate-400">{filteredAutomatedCourses.length} courses</span>
+
+        {visiblePillars.map(tab => (
+          <section key={tab.id} id={tab.id === 'quran' ? 'pillar-quran' : 'pillar-skills'} aria-label={tab.title}>
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+              <h2 className="font-display text-3xl font-bold">{tab.title}</h2>
+              <span className="text-sm text-[#071A16]/55">{coursesForPillar(tab.id).length} courses</span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredAutomatedCourses.map(course => (
-                <div key={course.id} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden hover:border-primary-500/50 transition-all duration-300 group">
-                  <div className="bg-gradient-to-br from-primary-600 to-accent-600 p-6">
-                    <div className="flex justify-between items-start mb-3">
-                      <GraduationCap className="w-10 h-10 text-white" />
-                      <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm text-white">Automated</span>
-                    </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">{course.title}</h3>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <span className="px-2 py-1 text-xs bg-white/15 rounded-full text-white">{course.level}</span>
-                      <span className="px-2 py-1 text-xs bg-white/15 rounded-full text-white">{course.accessDurationDays} days</span>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <p className="text-slate-300 mb-4 line-clamp-3">{course.description}</p>
-                    <div className="space-y-2 mb-6">
-                      <div className="flex items-center gap-2 text-sm text-slate-400"><Users className="w-4 h-4" /><span>{course.ageRange || 'All ages'}</span></div>
-                      <div className="flex items-center gap-2 text-sm text-slate-400"><Clock className="w-4 h-4" /><span>Self-paced</span></div>
-                      <div className="flex items-center gap-2 text-sm text-slate-400"><BookOpen className="w-4 h-4" /><span>{course.language}</span></div>
-                    </div>
-                    <div className="mb-6 p-3 bg-slate-900/50 rounded-lg">
-                      <p className="text-sm text-slate-400 mb-1">Access</p>
-                      {course.priceType === 'free' ? (
-                        <p className="text-2xl font-bold text-primary-300">Free</p>
-                      ) : (
-                        <p className="text-2xl font-bold text-primary-300">${course.price}</p>
-                      )}
-                      <p className="text-xs text-slate-500">{course.accessDurationDays} days access</p>
-                    </div>
-                    <Link to={`/automated/${course.id}`} className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-primary-500 to-accent-500 rounded-lg hover:from-primary-600 hover:to-blue-600 transition-all">
-                      View Details <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {sectionedCourses.map(section => (
-          <div key={section.id} className="reveal" style={{ transitionDelay: '100ms' }}>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-3xl font-bold text-white">{section.title}</h2>
-              <span className="text-sm text-slate-400">{section.courses.length} courses</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 stagger-children">
-              {section.courses.map(course => (
-                <div key={course.id} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden hover:border-primary-400/50 transition-all duration-300 group depth-card reveal">
-                  <div className="bg-gradient-to-br from-primary-600 to-accent-600 p-6">
-                    <div className="flex justify-between items-start mb-3">
-                      <GraduationCap className="w-10 h-10 text-white" />
-                      <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm text-white">{course.level.charAt(0).toUpperCase() + course.level.slice(1)}</span>
-                    </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">{course.title}</h3>
-                    {course.titleArabic && <p className="text-primary-100 text-lg font-arabic">{course.titleArabic}</p>}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {course.ageGroup && (
-                        <span className="px-2 py-1 text-xs bg-white/15 rounded-full text-white">{course.ageGroup.toUpperCase()}</span>
-                      )}
-                      {course.lowBandwidthFriendly && (
-                        <span className="px-2 py-1 text-xs bg-white/15 rounded-full text-white">Low Bandwidth</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <p className="text-slate-300 mb-4 line-clamp-3">{course.description}</p>
-                    <div className="space-y-2 mb-6">
-                      <div className="flex items-center gap-2 text-sm text-slate-400"><Users className="w-4 h-4" /><span>{course.ageRange}</span></div>
-                      <div className="flex items-center gap-2 text-sm text-slate-400"><Clock className="w-4 h-4" /><span>{course.duration}</span></div>
-                      <div className="flex items-center gap-2 text-sm text-slate-400"><BookOpen className="w-4 h-4" /><span>{course.learningOutcomes.length} Learning Outcomes</span></div>
-                      {course.languages && course.languages.length > 0 && (
-                        <div className="flex items-center gap-2 text-sm text-slate-400"><span className="w-4 h-4">🌐</span><span>{course.languages.map(lang => lang.charAt(0).toUpperCase() + lang.slice(1)).join(', ')}</span></div>
-                      )}
-                    </div>
-                    <div className="mb-6 p-3 bg-slate-900/50 rounded-lg">
-                      <p className="text-sm text-slate-400 mb-1">Starting from</p>
-                      {course.priceType === 'free' || course.pricing[0].pricePerMonth === 0 ? (
-                        <p className="text-2xl font-bold text-primary-300">Free</p>
-                      ) : (
-                        <p className="text-2xl font-bold text-primary-300">${course.pricing[0].pricePerMonth}/month</p>
-                      )}
-                      <p className="text-xs text-slate-500">{course.pricing[0].label}</p>
-                    </div>
-                    <Link to={getCourseDetailPath(course.id)} className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-primary-500 to-accent-500 rounded-lg hover:from-primary-400 hover:to-accent-400 transition-all font-semibold">
-                      {t.form.viewDetails} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+            <p className="text-[#071A16]/65 max-w-3xl mb-8">{tab.description}</p>
+            {coursesForPillar(tab.id).length === 0 ? (
+              <p className="text-[#071A16]/55 py-10 text-center bg-white border border-[#E5E7EB] rounded-3xl">
+                No courses match your filters in this track. Try a different filter.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {coursesForPillar(tab.id).map(course => (
+                  <CourseCard key={course.id} course={course} />
+                ))}
+              </div>
+            )}
+          </section>
         ))}
-        {!searchTerm && filteredCourses.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-slate-400 text-lg">
-              No courses found matching your filters. Try adjusting your selection.
-            </p>
-          </div>
+
+        {filteredAutomatedCourses.length > 0 && (
+          <section>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-display text-3xl font-bold">Automated Premium Courses</h2>
+              <span className="text-sm text-[#071A16]/55">{filteredAutomatedCourses.length} courses</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredAutomatedCourses.map(course => (
+                <article key={course.id} className="flex flex-col rounded-3xl border border-[#E5E7EB] bg-white overflow-hidden transition-all hover:-translate-y-1 hover:shadow-xl">
+                  <div className="bg-[#0D2620] p-6">
+                    <div className="flex justify-between items-start mb-3">
+                      <GraduationCap className="w-10 h-10 text-[#E5B85B]" />
+                      <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-bold text-white">Automated</span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold text-white">{course.title}</h3>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <span className="px-2 py-1 text-xs bg-white/10 rounded-full text-white capitalize">{course.level}</span>
+                      <span className="px-2 py-1 text-xs bg-white/10 rounded-full text-white">{course.accessDurationDays} days</span>
+                    </div>
+                  </div>
+                  <div className="p-6 flex flex-col flex-1">
+                    <p className="text-sm text-[#071A16]/65 leading-relaxed mb-4 line-clamp-3 flex-1">{course.description}</p>
+                    <div className="space-y-2 mb-5 text-sm text-[#071A16]/60">
+                      <div className="flex items-center gap-2"><Users className="w-4 h-4 text-[#0E745E]" /><span>{course.ageRange || 'All ages'}</span></div>
+                      <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-[#0E745E]" /><span>Self-paced</span></div>
+                      <div className="flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#0E745E]" /><span>{course.language}</span></div>
+                    </div>
+                    <div className="mb-5 p-4 bg-[#FAF8F3] border border-[#E5E7EB] rounded-2xl">
+                      <p className="text-xs text-[#071A16]/55 mb-1">Access</p>
+                      {course.priceType === 'free' ? (
+                        <p className="text-2xl font-bold text-[#0E745E]">Free</p>
+                      ) : (
+                        <p className="text-2xl font-bold text-[#0E745E]">from ${course.pricing[0]?.pricePerMonth ?? 15}/mo</p>
+                      )}
+                      <p className="text-xs text-[#071A16]/55">{course.accessDurationDays} days access</p>
+                    </div>
+                    <Link to={`/automated/${course.id}`} className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-[#0E745E] hover:bg-[#0A5948] rounded-full text-sm font-bold text-white transition-colors">
+                      View Details <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
         )}
-      </section>
+      </main>
+
+      <PublicFooter />
     </div>
   );
 };

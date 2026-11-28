@@ -299,7 +299,7 @@ const AITutorPage: React.FC = () => {
         {/* Nav */}
         <nav className="fixed top-0 w-full z-50 bg-[#050a12]/80 backdrop-blur-2xl border-b border-white/10">
           <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <LogoLink />
+            <LogoLink dark />
             <div className="flex items-center gap-4">
               <LanguageSelector />
               <Link to="/courses" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">Courses</Link>

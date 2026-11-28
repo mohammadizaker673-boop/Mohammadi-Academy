@@ -21,12 +21,8 @@ const getInitialTheme = (): Theme => {
     // Ignore storage read failures
   }
 
-  try {
-    const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
-    return prefersLight ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
+  // No stored preference: the site defaults to the light (ivory) theme.
+  return 'light';
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

@@ -261,6 +261,7 @@ const App: React.FC = () => {
             <Route path="/progress" element={<StudentProgressPage />} />
             <Route path="/analytics" element={<AdminAnalyticsPage />} />
             <Route path="/start" element={<StartLearningPage />} />
+            <Route path="/start-learning" element={<Navigate to="/start" replace />} />
             <Route path="/parent" element={<ParentDashboard />} />
             <Route path="/store" element={<KnowledgeStoreHome />} />
             <Route path="/store/category/:categoryId" element={<KnowledgeStoreCategory />} />

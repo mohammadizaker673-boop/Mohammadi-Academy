@@ -1,11 +1,18 @@
 ﻿import { Course } from '../types/course.types';
 
+export const PLAN_TIERS = [
+  { id: 'starter', name: 'Starter', monthly: 15, yearly: 150, sessionsPerWeek: 2 },
+  { id: 'growth', name: 'Growth', monthly: 25, yearly: 250, sessionsPerWeek: 4 },
+  { id: 'advanced', name: 'Advanced', monthly: 40, yearly: 400, sessionsPerWeek: 6 },
+];
+
 export const courses: Course[] = [
   {
     id: 'noorani-qaida',
     title: 'Noorani Qaida - Learn to Read Quran',
     titleArabic: 'نورانی قاعدہ - قرآن پڑھنا سیکھیں',
     category: 'quran',
+    pillar: 'quran',
     level: 'beginner',
     ageGroup: 'all',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -35,9 +42,9 @@ export const courses: Course[] = [
     requirements: ['No prior knowledge required', 'Microphone for voice practice', 'Quiet learning environment', 'Commitment to daily 20-30 min practice'],
     teacherInfo: { qualification: 'Certified Quran teacher with Noorani Qaida specialization', experience: '5+ years teaching beginners of all ages', languages: ['Arabic', 'English', 'Urdu', 'Dari'], gender: 'both' },
     pricing: [
-      { sessions: 3, pricePerMonth: 35, label: '3 sessions/week' },
-      { sessions: 5, pricePerMonth: 55, label: '5 sessions/week (recommended)' },
-      { sessions: 7, pricePerMonth: 75, label: 'Daily sessions' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -57,6 +64,7 @@ export const courses: Course[] = [
     title: 'Quran with Tajweed',
     titleArabic: 'القرآن الكريم مع التجويد',
     category: 'quran',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'all',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -78,9 +86,9 @@ export const courses: Course[] = [
     requirements: ['Must be able to read Arabic script', 'Basic understanding of short Surahs recommended', 'Quiet learning environment', 'Headphones/microphone for clear audio'],
     teacherInfo: { qualification: 'Certified Qari with Ijazah in Tajweed', experience: '5+ years teaching Tajweed worldwide', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 50, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 70, label: '3 sessions/week' },
-      { sessions: 5, pricePerMonth: 120, label: '5 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -95,6 +103,7 @@ export const courses: Course[] = [
     title: 'Hifz-ul-Quran (Memorization)',
     titleArabic: 'حفظ القرآن الكريم',
     category: 'quran',
+    pillar: 'quran',
     level: 'intermediate',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -127,9 +136,9 @@ export const courses: Course[] = [
     requirements: ['Must have completed Noorani Qaida or equivalent', 'Good Tajweed foundation', 'Strong commitment and daily practice (45 min - 3+ hours)', 'Consistent attendance (4-6 days/week)', 'Stable learning environment', 'Access to digital device for course materials'],
     teacherInfo: { qualification: 'Hafiz-e-Quran with Ijazah in Qur\'anic Science', experience: '8+ years guiding students through complete Qur\'an memorization, multiple students have achieved Hifz', languages: ['Arabic', 'English', 'Urdu', 'Dari', 'Pashto'], gender: 'both' },
     pricing: [
-      { sessions: 3, pricePerMonth: 70, label: '3 sessions/week (Light Track)' },
-      { sessions: 5, pricePerMonth: 120, label: '5 sessions/week (Standard Track - recommended)' },
-      { sessions: 6, pricePerMonth: 150, label: '6 sessions/week (Intensive Track)' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -153,6 +162,7 @@ export const courses: Course[] = [
     title: 'Quran Translation & Tafsir',
     titleArabic: 'ترجمة القرآن والتفسير',
     category: 'quran',
+    pillar: 'quran',
     level: 'intermediate',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -171,9 +181,9 @@ export const courses: Course[] = [
     requirements: ['Basic Islamic knowledge recommended', 'Ability to read Quran', 'Interest in deep study', 'Note-taking skills'],
     teacherInfo: { qualification: 'Islamic scholar with degree in Quranic Studies and Tafsir', experience: '10+ years teaching Tafsir', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 55, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 80, label: '3 sessions/week' },
-      { sessions: 4, pricePerMonth: 125, label: '4 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true
@@ -183,6 +193,7 @@ export const courses: Course[] = [
     title: 'AI-Powered Arabic Language Learning',
     titleArabic: 'تعلم اللغة العربية بالذكاء الاصطناعي',
     category: 'language-learning',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'all',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -310,6 +321,7 @@ export const courses: Course[] = [
     title: 'Islamic Studies & Fiqh',
     titleArabic: 'الدراسات الإسلامية والفقه',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -328,9 +340,9 @@ export const courses: Course[] = [
     requirements: ['Basic knowledge of Islam helpful but not required', 'Open mind and willingness to learn', 'Ability to read and take notes'],
     teacherInfo: { qualification: 'Islamic scholar with degree from recognized Islamic university', experience: '9+ years teaching Islamic studies', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 45, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 65, label: '3 sessions/week' },
-      { sessions: 4, pricePerMonth: 110, label: '4 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true
@@ -339,6 +351,7 @@ export const courses: Course[] = [
     id: 'kids-general-knowledge',
     title: 'General Knowledge for Kids',
     category: 'general-knowledge',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'children',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -368,6 +381,7 @@ export const courses: Course[] = [
     id: 'kids-manners-character',
     title: 'Manners & Character (Kids)',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'children',
     languages: ['dari', 'persian', 'pashto'],
@@ -392,6 +406,7 @@ export const courses: Course[] = [
     id: 'preteens-math-for-life',
     title: 'Math for Life',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'preteens',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -416,6 +431,7 @@ export const courses: Course[] = [
     id: 'preteens-digital-basics',
     title: 'Digital Basics & Online Safety',
     category: 'digital-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'preteens',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -440,6 +456,7 @@ export const courses: Course[] = [
     id: 'youth-career-awareness',
     title: 'Career Awareness & CV Basics',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'youth',
     languages: ['dari', 'pashto', 'english'],
@@ -464,6 +481,7 @@ export const courses: Course[] = [
     id: 'youth-financial-literacy',
     title: 'Financial Literacy (Halal Income)',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'youth',
     languages: ['dari', 'persian', 'pashto'],
@@ -488,6 +506,7 @@ export const courses: Course[] = [
     id: 'adult-small-business',
     title: 'Small Business Basics',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'adults',
     languages: ['dari', 'persian', 'pashto'],
@@ -512,6 +531,7 @@ export const courses: Course[] = [
     id: 'adult-agriculture-basics',
     title: 'Agriculture & Livestock Basics',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'adults',
     languages: ['dari', 'persian', 'pashto'],
@@ -536,6 +556,7 @@ export const courses: Course[] = [
     id: 'adult-family-health',
     title: 'Family Health & First Aid',
     category: 'life-skills',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'adults',
     languages: ['dari', 'persian', 'pashto'],
@@ -560,6 +581,7 @@ export const courses: Course[] = [
     id: 'kids-science-explorers',
     title: 'Science Explorers (Kids)',
     category: 'science',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'children',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -584,6 +606,7 @@ export const courses: Course[] = [
     id: 'preteens-science-lab',
     title: 'Science Lab Basics',
     category: 'science',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'preteens',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -608,6 +631,7 @@ export const courses: Course[] = [
     id: 'youth-stem-lab',
     title: 'STEM Lab Foundations',
     category: 'science',
+    pillar: 'skills',
     level: 'intermediate',
     ageGroup: 'youth',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -632,6 +656,7 @@ export const courses: Course[] = [
     id: 'adult-environmental-science',
     title: 'Environmental Science for Everyday Life',
     category: 'science',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'adults',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -656,6 +681,7 @@ export const courses: Course[] = [
     id: 'kids-it-basics',
     title: 'Computers & Safe Tech (Kids)',
     category: 'information-technology',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'children',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -680,6 +706,7 @@ export const courses: Course[] = [
     id: 'preteens-coding-scratch',
     title: 'Creative Coding with Scratch',
     category: 'information-technology',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'preteens',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -704,6 +731,7 @@ export const courses: Course[] = [
     id: 'youth-it-foundations',
     title: 'IT Foundations',
     category: 'information-technology',
+    pillar: 'skills',
     level: 'intermediate',
     ageGroup: 'youth',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -728,6 +756,7 @@ export const courses: Course[] = [
     id: 'adult-digital-productivity',
     title: 'Digital Productivity for Adults',
     category: 'information-technology',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'adults',
     languages: ['dari', 'persian', 'pashto', 'english'],
@@ -752,6 +781,7 @@ export const courses: Course[] = [
     id: 'ai-foundations',
     title: 'Artificial Intelligence Foundations',
     category: 'artificial-intelligence',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'youth',
     languages: ['english', 'dari', 'persian', 'pashto'],
@@ -769,8 +799,9 @@ export const courses: Course[] = [
     requirements: ['Basic computer skills'],
     teacherInfo: { qualification: 'AI educator', experience: '3+ years', languages: ['English', 'Dari'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 30, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 45, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: false
@@ -779,6 +810,7 @@ export const courses: Course[] = [
     id: 'science-discovery',
     title: 'Science Discovery Lab',
     category: 'science',
+    pillar: 'skills',
     level: 'beginner',
     ageGroup: 'preteens',
     languages: ['english', 'dari', 'persian'],
@@ -803,6 +835,7 @@ export const courses: Course[] = [
     id: 'english-language',
     title: 'English Language',
     category: 'language-learning',
+    pillar: 'skills',
     level: 'all',
     ageGroup: 'all',
     languages: ['english', 'dari', 'persian', 'pashto'],
@@ -820,8 +853,9 @@ export const courses: Course[] = [
     requirements: ['Notebook and pen'],
     teacherInfo: { qualification: 'English teacher', experience: '6+ years', languages: ['English', 'Dari', 'Pashto'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 35, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 50, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true
@@ -830,6 +864,7 @@ export const courses: Course[] = [
     id: 'persian-language',
     title: 'Persian Language (Dari)',
     category: 'language-learning',
+    pillar: 'skills',
     level: 'all',
     ageGroup: 'all',
     languages: ['dari', 'english', 'pashto'],
@@ -847,8 +882,9 @@ export const courses: Course[] = [
     requirements: ['Notebook and pen'],
     teacherInfo: { qualification: 'Language instructor', experience: '5+ years', languages: ['Dari', 'English', 'Pashto'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 30, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 45, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true
@@ -857,6 +893,7 @@ export const courses: Course[] = [
     id: 'pashto-language',
     title: 'Pashto Language',
     category: 'language-learning',
+    pillar: 'skills',
     level: 'all',
     ageGroup: 'all',
     languages: ['pashto', 'english', 'dari'],
@@ -874,8 +911,9 @@ export const courses: Course[] = [
     requirements: ['Notebook and pen'],
     teacherInfo: { qualification: 'Pashto teacher', experience: '5+ years', languages: ['Pashto', 'English', 'Dari'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 30, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 45, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true
@@ -885,6 +923,7 @@ export const courses: Course[] = [
     title: 'Hadith & Sunnah Studies',
     titleArabic: 'دراسة الحديث والسنة',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -905,8 +944,9 @@ export const courses: Course[] = [
     requirements: ['Basic knowledge of Islamic beliefs', 'Ability to read Arabic script helpful but not required', 'Notebook for journaling'],
     teacherInfo: { qualification: 'Scholar with specialization in Hadith Sciences', experience: '7+ years teaching Hadith', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 45, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 65, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -922,6 +962,7 @@ export const courses: Course[] = [
     title: 'Seerah - Life of Prophet Muhammad ﷺ',
     titleArabic: 'السيرة النبوية',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'all',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -941,8 +982,9 @@ export const courses: Course[] = [
     requirements: ['No prior knowledge required', 'Interest in Islamic history'],
     teacherInfo: { qualification: 'Islamic scholar with specialization in Seerah', experience: '8+ years teaching Seerah', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 40, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 60, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -959,6 +1001,7 @@ export const courses: Course[] = [
     title: 'Aqeedah - Islamic Creed',
     titleArabic: 'العقيدة الإسلامية',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -978,8 +1021,9 @@ export const courses: Course[] = [
     requirements: ['Sincere desire to understand Islamic beliefs', 'Basic familiarity with Islam helpful'],
     teacherInfo: { qualification: 'Islamic scholar specializing in Aqeedah and Tawheed', experience: '10+ years teaching Islamic creed', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 40, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 60, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -995,6 +1039,7 @@ export const courses: Course[] = [
     title: 'Dua & Daily Adhkar',
     titleArabic: 'الدعاء والأذكار اليومية',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'beginner',
     ageGroup: 'all',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -1014,8 +1059,9 @@ export const courses: Course[] = [
     requirements: ['No prior knowledge required', 'Willingness to practice daily'],
     teacherInfo: { qualification: 'Quran and Hadith teacher with Dua specialization', experience: '5+ years', languages: ['Arabic', 'English', 'Urdu', 'Dari'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 25, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 40, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -1031,6 +1077,7 @@ export const courses: Course[] = [
     title: 'Islamic History & Civilization',
     titleArabic: 'التاريخ الإسلامي والحضارة',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'intermediate',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -1050,8 +1097,9 @@ export const courses: Course[] = [
     requirements: ['Basic knowledge of Islamic history helpful', 'Interest in history and civilization'],
     teacherInfo: { qualification: 'Historian with Islamic studies background', experience: '6+ years teaching Islamic history', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 40, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 60, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -1067,6 +1115,7 @@ export const courses: Course[] = [
     title: 'Islamic Ethics & Character (Akhlaq)',
     titleArabic: 'الأخلاق والآداب الإسلامية',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'beginner',
     ageGroup: 'all',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -1086,8 +1135,9 @@ export const courses: Course[] = [
     requirements: ['No prior knowledge required', 'Open heart and willingness to grow'],
     teacherInfo: { qualification: 'Islamic educator specializing in tarbiyah and character development', experience: '6+ years', languages: ['Arabic', 'English', 'Dari', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 30, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 45, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -1103,6 +1153,7 @@ export const courses: Course[] = [
     title: 'Fiqh of Worship (Ibadat)',
     titleArabic: 'فقه العبادات',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'all',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -1122,9 +1173,9 @@ export const courses: Course[] = [
     requirements: ['Shahada (testimony of faith)', 'Willingness to learn and practice'],
     teacherInfo: { qualification: 'Islamic scholar with specialization in Fiqh', experience: '8+ years teaching Fiqh', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 45, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 65, label: '3 sessions/week' },
-      { sessions: 4, pricePerMonth: 85, label: '4 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -1140,6 +1191,7 @@ export const courses: Course[] = [
     title: 'Kids Islamic Foundations',
     titleArabic: 'أساسيات الإسلام للأطفال',
     category: 'islamic-studies',
+    pillar: 'quran',
     level: 'beginner',
     ageGroup: 'children',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -1159,8 +1211,9 @@ export const courses: Course[] = [
     requirements: ['No prior knowledge required', 'Parent/guardian supervision recommended'],
     teacherInfo: { qualification: 'Islamic educator trained in early childhood development', experience: '5+ years teaching young children', languages: ['Arabic', 'English', 'Dari', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 25, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 40, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,
@@ -1175,6 +1228,7 @@ export const courses: Course[] = [
     title: 'Tafsir - Quran Commentary',
     titleArabic: 'تفسير القرآن الكريم',
     category: 'quran',
+    pillar: 'quran',
     level: 'intermediate',
     ageGroup: 'youth',
     languages: ['arabic', 'dari', 'persian', 'pashto', 'english', 'urdu'],
@@ -1194,8 +1248,9 @@ export const courses: Course[] = [
     requirements: ['Ability to read Arabic text', 'Basic understanding of Islamic terminology', 'Completion of Quran Translation course recommended'],
     teacherInfo: { qualification: 'Islamic scholar with specialization in Tafsir and Quranic Sciences', experience: '10+ years teaching Tafsir', languages: ['Arabic', 'English', 'Urdu'], gender: 'both' },
     pricing: [
-      { sessions: 2, pricePerMonth: 55, label: '2 sessions/week' },
-      { sessions: 3, pricePerMonth: 75, label: '3 sessions/week' }
+      { sessions: 2, pricePerMonth: 15, label: 'Starter — 2 sessions/week' },
+      { sessions: 4, pricePerMonth: 25, label: 'Growth — 4 sessions/week' },
+      { sessions: 7, pricePerMonth: 40, label: 'Advanced — daily sessions' }
     ],
     priceType: 'paid',
     lowBandwidthFriendly: true,

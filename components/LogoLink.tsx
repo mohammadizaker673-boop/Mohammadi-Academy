@@ -9,9 +9,11 @@ interface LogoLinkProps {
   showText?: boolean;
   compact?: boolean;
   className?: string;
+  /** Render the wordmark in white for dark backgrounds (sidebars, dark heroes). */
+  dark?: boolean;
 }
 
-const LogoLink: React.FC<LogoLinkProps> = ({ showText = true, compact = false, className = '' }) => {
+const LogoLink: React.FC<LogoLinkProps> = ({ showText = true, compact = false, className = '', dark = false }) => {
   const { language } = useLanguage();
   const t = TRANSLATIONS[language];
   const sizeClass = compact ? 'h-7' : 'h-9';
@@ -28,7 +30,7 @@ const LogoLink: React.FC<LogoLinkProps> = ({ showText = true, compact = false, c
       </div>
       {showText && (
         <div className="flex flex-col min-w-0">
-            <span className="font-display text-base font-bold tracking-[0.08em] leading-none uppercase text-white">{t.shortName}</span>
+            <span className={`font-display text-base font-bold tracking-[0.08em] leading-none uppercase ${dark ? 'text-white' : 'text-obsidian'}`}>{t.shortName}</span>
           <span className="text-[10px] text-accent-400 font-bold tracking-[0.28em] uppercase mt-1">Online Academy</span>
         </div>
       )}

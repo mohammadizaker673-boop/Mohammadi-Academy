@@ -35,10 +35,10 @@ import {
   Home
 } from 'lucide-react';
 
-// Academy brand tokens (same navy / gold as the Post Manager frame).
-const NAVY = '#0C0D30';
-const GOLD = '#C9A26B';
-const GOLD_SOFT = '#E9D5A7';
+// Academy brand tokens (same obsidian / gold as the new brand system).
+const NAVY = '#071A16';
+const GOLD = '#C89B3C';
+const GOLD_SOFT = '#E5B85B';
 
 const AdminLayout: React.FC = () => {
   const location = useLocation();
@@ -213,10 +213,10 @@ const AdminLayout: React.FC = () => {
   // Shared item shells — gold is the active accent, never a rainbow gradient.
   const linkBase =
     'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200';
-  const linkActive = 'bg-[#C9A26B]/15 text-[#E9D5A7]';
+  const linkActive = 'bg-[#C89B3C]/15 text-[#E5B85B]';
   const linkIdle = 'text-slate-300 hover:bg-white/5 hover:text-white';
   const goldBar = (
-    <span className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#C9A26B]" />
+    <span className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#C89B3C]" />
   );
 
   const renderChild = (child: { path: string; label: string }) => {
@@ -235,12 +235,12 @@ const AdminLayout: React.FC = () => {
         to={child.path}
         title={child.label}
         className={`group flex items-center justify-between gap-2 rounded-md px-3 py-2 text-[13px] font-medium transition-all ${
-          active ? 'bg-[#C9A26B]/10 text-[#E9D5A7]' : 'text-slate-400 hover:bg-white/5 hover:text-white'
+          active ? 'bg-[#C89B3C]/10 text-[#E5B85B]' : 'text-slate-400 hover:bg-white/5 hover:text-white'
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? 'bg-[#C9A26B]' : 'bg-slate-600 group-hover:bg-slate-400'}`}
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? 'bg-[#C89B3C]' : 'bg-slate-600 group-hover:bg-slate-400'}`}
           />
           <span className="truncate">{child.label}</span>
         </span>
@@ -263,7 +263,7 @@ const AdminLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-50 flex flex-col border-r border-[#C9A26B]/20 bg-[#0C0D30] transition-all duration-300 ${
+        className={`fixed top-0 left-0 z-50 flex flex-col border-r border-[#C89B3C]/20 bg-[#071A16] transition-all duration-300 ${
           sidebarOpen ? 'w-72' : 'w-[76px]'
         }`}
         style={{ marginTop: '64px', height: 'calc(100vh - 64px)' }}
@@ -280,14 +280,14 @@ const AdminLayout: React.FC = () => {
             <img
               src="/academy-logo.svg"
               alt="Mohammadi Academy"
-              className="h-11 w-11 shrink-0 rounded-full ring-1 ring-[#C9A26B]/50"
+              className="h-11 w-11 shrink-0 rounded-full ring-1 ring-[#C89B3C]/50"
             />
             {sidebarOpen && (
               <span className="min-w-0 leading-tight">
                 <span className="block truncate text-[13px] font-bold tracking-[0.14em] text-white">
                   MOHAMMADI ACADEMY
                 </span>
-                <span className="mt-1 block text-[10px] font-semibold tracking-[0.32em] text-[#C9A26B]">
+                <span className="mt-1 block text-[10px] font-semibold tracking-[0.32em] text-[#C89B3C]">
                   ADMIN PORTAL
                 </span>
               </span>
@@ -296,7 +296,7 @@ const AdminLayout: React.FC = () => {
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? 'Collapse menu' : 'Expand menu'}
-            className="shrink-0 rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-[#C9A26B]"
+            className="shrink-0 rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-[#C89B3C]"
           >
             {sidebarOpen ? <ChevronsLeft size={18} /> : <ChevronsRight size={18} />}
           </button>
@@ -307,7 +307,7 @@ const AdminLayout: React.FC = () => {
           className={`flex-1 space-y-1 overflow-y-auto px-3 py-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10`}
         >
           {sidebarOpen && (
-            <p className="px-3 pb-2 text-[10px] font-bold tracking-[0.28em] text-[#C9A26B]/70">
+            <p className="px-3 pb-2 text-[10px] font-bold tracking-[0.28em] text-[#C89B3C]/70">
               OVERVIEW
             </p>
           )}
@@ -326,14 +326,14 @@ const AdminLayout: React.FC = () => {
                 }`}
               >
                 {active && goldBar}
-                <Icon size={19} className={`shrink-0 ${active ? 'text-[#C9A26B]' : 'text-slate-400 group-hover:text-white'}`} />
+                <Icon size={19} className={`shrink-0 ${active ? 'text-[#C89B3C]' : 'text-slate-400 group-hover:text-white'}`} />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
 
           {sidebarOpen && (
-            <p className="px-3 pb-2 pt-5 text-[10px] font-bold tracking-[0.28em] text-[#C9A26B]/70">
+            <p className="px-3 pb-2 pt-5 text-[10px] font-bold tracking-[0.28em] text-[#C89B3C]/70">
               MANAGE
             </p>
           )}
@@ -365,7 +365,7 @@ const AdminLayout: React.FC = () => {
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                         hasActiveChild || isExpanded
-                          ? 'bg-[#C9A26B]/15 text-[#C9A26B]'
+                          ? 'bg-[#C89B3C]/15 text-[#C89B3C]'
                           : 'bg-white/5 text-slate-300 group-hover:bg-white/10 group-hover:text-white'
                       }`}
                     >
@@ -377,7 +377,7 @@ const AdminLayout: React.FC = () => {
                     <ChevronDown
                       size={16}
                       className={`shrink-0 text-slate-500 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180 text-[#C9A26B]' : ''
+                        isExpanded ? 'rotate-180 text-[#C89B3C]' : ''
                       }`}
                     />
                   )}
@@ -401,7 +401,7 @@ const AdminLayout: React.FC = () => {
             }`}
             title={sidebarOpen ? undefined : `${user?.displayName || 'Admin'} — ${user?.email || ''}`}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C9A26B] text-sm font-bold text-[#0C0D30]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C89B3C] text-sm font-bold text-[#071A16]">
               {initials}
             </span>
             {sidebarOpen && (
@@ -410,7 +410,7 @@ const AdminLayout: React.FC = () => {
                   {user?.displayName || 'Admin'}
                 </span>
                 <span className="block truncate text-xs text-slate-400">{user?.email}</span>
-                <span className="mt-0.5 block text-[10px] font-bold tracking-[0.22em] text-[#C9A26B]">
+                <span className="mt-0.5 block text-[10px] font-bold tracking-[0.22em] text-[#C89B3C]">
                   ADMINISTRATOR
                 </span>
               </span>
