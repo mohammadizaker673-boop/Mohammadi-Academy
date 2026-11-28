@@ -144,12 +144,26 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
     y += 30;
   }
 
-  // Header.
+  // Nothing may cross the gold frame: every line is measured and shrunk
+  // to fit inside the inner border (maxWidth), tracking included.
+  const maxWidth = S - 180;
+
+  // Header — wide tracking overflows the frame on long text, so shrink it.
   ctx.fillStyle = frame.accentColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = '14px';
-  ctx.font = '700 46px Georgia, serif';
+  let headerSize = 46;
+  let headerTracking = 14;
+  while (headerSize > 24) {
+    ctx.font = `700 ${headerSize}px Georgia, serif`;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = `${headerTracking}px`;
+    const w =
+      ctx.measureText(frame.headerText).width +
+      headerTracking * Math.max(0, frame.headerText.length - 1);
+    if (w <= maxWidth) break;
+    headerSize -= 2;
+    headerTracking = Math.max(6, headerTracking - 1);
+  }
   ctx.fillText(frame.headerText, S / 2, y + 24);
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
   y += 86;
@@ -164,7 +178,6 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
   y += 64;
 
   // Title (if any) + body text, auto-fit so nothing overflows the frame.
-  const maxWidth = S - 180;
   const bodyTop = y;
   const bodyBottom = 920;
   const maxHeight = bodyBottom - bodyTop;
@@ -209,10 +222,20 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
     }
   }
 
-  // Footer.
+  // Footer — same guard as the header.
   ctx.fillStyle = frame.accentColor;
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = '10px';
-  ctx.font = '700 30px Georgia, serif';
+  let footerSize = 30;
+  let footerTracking = 10;
+  while (footerSize > 18) {
+    ctx.font = `700 ${footerSize}px Georgia, serif`;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = `${footerTracking}px`;
+    const w =
+      ctx.measureText(frame.footerText).width +
+      footerTracking * Math.max(0, frame.footerText.length - 1);
+    if (w <= maxWidth) break;
+    footerSize -= 2;
+    footerTracking = Math.max(4, footerTracking - 1);
+  }
   ctx.fillText(frame.footerText, S / 2, 990);
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
 
@@ -482,7 +505,13 @@ async function renderVideoFramePng(opts: {
     const nameW = ctx.measureText(opts.creditText).width;
     ctx.fillText(opts.creditText, 132, brandMid - 20);
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '3px';
-    ctx.font = `700 24px Georgia, serif`;
+    // Tagline, shrunk to fit if the user types a long one.
+    let taglineSize = 24;
+    while (taglineSize > 16) {
+      ctx.font = `700 ${taglineSize}px Georgia, serif`;
+      if (ctx.measureText(opts.footerText).width <= 860 - 132) break;
+      taglineSize -= 2;
+    }
     ctx.fillText(opts.footerText, 132, brandMid + 22);
     // Source credit, right-aligned to x=860, shrunk if it would crowd the name.
     const credit = SOURCE_CREDIT[opts.source];
@@ -515,7 +544,13 @@ async function renderVideoFramePng(opts: {
       creditSize -= 2;
     }
     ctx.fillText(opts.creditText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
-    ctx.font = `700 ${g.taglineSize}px Georgia, serif`;
+    // Bottom tagline, shrunk to fit if the user types a long one.
+    let taglineSize = g.taglineSize;
+    while (taglineSize > 18) {
+      ctx.font = `700 ${taglineSize}px Georgia, serif`;
+      if (ctx.measureText(opts.footerText).width <= maxCreditW) break;
+      taglineSize -= 2;
+    }
     ctx.fillText(opts.footerText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 + 36);
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
   }
@@ -1526,17 +1561,23 @@ export default function PostManagerCMS() {
                       borderBottom: `2px solid ${frame.accentColor}`,
                     }}
                   >
-                    <span
-                      className="absolute left-0 right-0 flex items-center justify-center px-3 font-serif font-bold text-center leading-tight line-clamp-3"
+                    <div
+                      className="absolute left-0 right-0 flex items-center justify-center px-3"
                       style={{
-                        color: frame.accentColor,
-                        fontSize: `${Math.max(13, Math.round(g.titleSize * scale))}px`,
                         top: vfFormat === 'vertical' ? `${(300 / g.h) * 100}%` : '0%',
                         height: vfFormat === 'vertical' ? `${(290 / g.h) * 100}%` : '100%',
                       }}
                     >
-                      {vfTitle || 'Video title'}
-                    </span>
+                      <span
+                        className="font-serif font-bold text-center leading-tight line-clamp-3"
+                        style={{
+                          color: frame.accentColor,
+                          fontSize: `${Math.max(13, Math.round(g.titleSize * scale))}px`,
+                        }}
+                      >
+                        {vfTitle || 'Video title'}
+                      </span>
+                    </div>
                   </div>
                   <div
                     className="absolute bottom-0 left-0 right-0"
