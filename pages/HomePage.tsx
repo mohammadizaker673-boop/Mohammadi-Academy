@@ -460,7 +460,7 @@ const HomePage: React.FC = () => {
             <div className="absolute -inset-8 bg-gradient-to-br from-primary-400/10 to-accent-500/10 blur-3xl rounded-full"></div>
             <div className="relative rounded-[3rem] overflow-hidden shadow-2xl border-2 border-white/10 bg-black">
               <div className="w-full h-[340px] sm:h-[420px] p-6 sm:p-8 flex items-center justify-center">
-                <img src="/academy-logo.png" alt={t.name} className="w-full h-full object-contain" style={{ filter: 'brightness(1.08) contrast(1.02) drop-shadow(0 12px 26px rgba(15, 23, 42, 0.28))' }} />
+                <img src="/academy-logo.svg" alt={t.name} className="w-full h-full object-contain" style={{ filter: 'brightness(1.08) contrast(1.02) drop-shadow(0 12px 26px rgba(15, 23, 42, 0.28))' }} />
               </div>
               <div className="border-t border-white/10 bg-gradient-to-b from-black/70 to-black/90 p-6">
                 <h3 className="text-lg font-black text-white mb-3">{heroSearchTitle}</h3>
@@ -581,7 +581,7 @@ const HomePage: React.FC = () => {
           aria-label="Mohammadi Academy on Facebook"
         >
           <img
-            src="/academy-banner.png"
+            src="/academy-banner.svg"
             alt="Mohammadi Academy — Authentic Islamic Knowledge, Quranic Teachings, Beneficial Reminders and Islamic History. Learn · Reflect · Grow."
             className="w-full h-auto rounded-2xl border border-accent-500/40 shadow-2xl"
             loading="lazy"
