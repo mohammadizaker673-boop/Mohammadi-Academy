@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import { Link } from 'react-router-dom';
-import logoImage from '../Photos/ChatGPT Image May 15, 2026, 02_50_54 PM.png';
+// The Mohammadi Academy logo, as on its Facebook page
+// (public/academy-logo.png — the same emblem, full quality).
 import { useLanguage } from '../contexts/LanguageContext';
 import { TRANSLATIONS } from '../constants';
 
@@ -19,7 +20,7 @@ const LogoLink: React.FC<LogoLinkProps> = ({ showText = true, compact = false, c
     <Link to="/" className={`flex items-center gap-3 ${className}`} aria-label="Go to home">
       <div className="relative flex items-center justify-center bg-transparent flex-shrink-0 py-1">
         <img
-          src={logoImage}
+          src="/academy-logo.png"
           alt="Mohammadi Academy logo"
           className={`${sizeClass} w-auto object-contain bg-transparent`}
           style={{ filter: 'brightness(1.05) contrast(1.02) drop-shadow(0 8px 16px rgba(15, 23, 42, 0.24))' }}

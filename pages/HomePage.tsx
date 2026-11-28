@@ -4,11 +4,10 @@ import { useLanguage } from '../contexts/LanguageContext';
 import LanguageSelector from '../components/LanguageSelector';
 import LogoLink from '../components/LogoLink';
 import ThemeToggle from '../components/ThemeToggle';
-import { LatestFacebookSection } from '../components/FacebookVideos';
+import { LatestFacebookSection, ACADEMY_POSTS, ACADEMY_PAGE_URL } from '../components/FacebookVideos';
 import { FooterSocialLinks } from '../components/FooterSocialLinks';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import backgroundImage from '../Photos/ChatGPT Image May 15, 2026, 02_50_54 PM.png';
 import { Search, Menu, X, Sparkles, Loader2, ArrowRight } from 'lucide-react';
 import { courses } from '../data/courses';
 import { getCourseDetailPath } from '../utils/courseRouting';
@@ -461,7 +460,7 @@ const HomePage: React.FC = () => {
             <div className="absolute -inset-8 bg-gradient-to-br from-primary-400/10 to-accent-500/10 blur-3xl rounded-full"></div>
             <div className="relative rounded-[3rem] overflow-hidden shadow-2xl border-2 border-white/10 bg-black">
               <div className="w-full h-[340px] sm:h-[420px] p-6 sm:p-8 flex items-center justify-center">
-                <img src={backgroundImage} alt={t.name} className="w-full h-full object-contain" style={{ filter: 'brightness(1.08) contrast(1.02) drop-shadow(0 12px 26px rgba(15, 23, 42, 0.28))' }} />
+                <img src="/academy-logo.png" alt={t.name} className="w-full h-full object-contain" style={{ filter: 'brightness(1.08) contrast(1.02) drop-shadow(0 12px 26px rgba(15, 23, 42, 0.28))' }} />
               </div>
               <div className="border-t border-white/10 bg-gradient-to-b from-black/70 to-black/90 p-6">
                 <h3 className="text-lg font-black text-white mb-3">{heroSearchTitle}</h3>
@@ -573,6 +572,22 @@ const HomePage: React.FC = () => {
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-400/10 blur-[120px] rounded-full"></div>
       </header>
 
+      {/* The Mohammadi Academy Facebook cover banner. */}
+      <section className="max-w-7xl mx-auto px-6 -mt-2 relative z-10">
+        <a
+          href={ACADEMY_PAGE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Mohammadi Academy on Facebook"
+        >
+          <img
+            src="/academy-banner.png"
+            alt="Mohammadi Academy — Authentic Islamic Knowledge, Quranic Teachings, Beneficial Reminders and Islamic History. Learn · Reflect · Grow."
+            className="w-full h-auto rounded-2xl border border-accent-500/40 shadow-2xl"
+            loading="lazy"
+          />
+        </a>
+      </section>
 
       {/* Student Journey */}
       <section className="py-20 bg-[#0b1231]/80 relative overflow-hidden">
@@ -638,6 +653,15 @@ const HomePage: React.FC = () => {
       </section>
       {/* Latest videos from our Facebook page */}
       <LatestFacebookSection />
+
+      {/* Latest posts from the Mohammadi Academy Facebook page */}
+      <LatestFacebookSection
+        posts={ACADEMY_POSTS}
+        pageUrl={ACADEMY_PAGE_URL}
+        pageName="Mohammadi Academy"
+        heading="Latest from Mohammadi Academy"
+        description="The newest reminders from the Mohammadi Academy page — the same videos we post on Facebook, right here on the academy website."
+      />
 
       {/* Footer */}
       <footer className="bg-[#0e1436]/80 border-t border-white/5 py-12">

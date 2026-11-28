@@ -148,6 +148,7 @@ const Messages = React.lazy(() => import('./pages/admin/communication/Messages')
 const HomePageCMS = React.lazy(() => import('./pages/admin/cms/HomePageCMS'));
 const CoursesPageCMS = React.lazy(() => import('./pages/admin/cms/CoursesPageCMS'));
 const MediaBannersCMS = React.lazy(() => import('./pages/admin/cms/MediaBannersCMS'));
+const PostManagerCMS = React.lazy(() => import('./pages/admin/cms/PostManagerCMS'));
 const AdminManagement = React.lazy(() => import('./pages/admin/settings/AdminManagement'));
 const PricingPackages = React.lazy(() => import('./pages/admin/packages/PackageManagement'));
 const AdminFeaturesPage = React.lazy(() => import('./pages/admin/AdminFeaturesPage'));
@@ -333,6 +334,7 @@ const App: React.FC = () => {
               <Route path="cms/home" element={<HomePageCMS />} />
               <Route path="cms/courses" element={<CoursesPageCMS />} />
               <Route path="cms/media" element={<MediaBannersCMS />} />
+              <Route path="cms/posts" element={<PostManagerCMS />} />
               {/* Features Routes */}
               <Route path="features" element={<AdminFeaturesPage />} />
               {/* Settings Routes */}

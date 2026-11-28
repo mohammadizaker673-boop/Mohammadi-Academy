@@ -7,8 +7,9 @@ import LogoLink from '../components/LogoLink';
 import { useLanguage } from '../contexts/LanguageContext';
 import { TRANSLATIONS } from '../constants';
 import {
-  FACEBOOK_POSTS,
+  ALL_FACEBOOK_POSTS,
   FACEBOOK_PAGE_URL,
+  ACADEMY_PAGE_URL,
   formatPostDate,
   type FacebookPost,
 } from '../components/FacebookVideos';
@@ -31,7 +32,7 @@ const VideoDetailPage: React.FC = () => {
     t = TRANSLATIONS['en'];
   }
 
-  const post: FacebookPost | undefined = FACEBOOK_POSTS.find(p => p.id === videoId);
+  const post: FacebookPost | undefined = ALL_FACEBOOK_POSTS.find(p => p.id === videoId);
 
   useEffect(() => {
     if (t && t.dir) {
@@ -133,7 +134,12 @@ const VideoDetailPage: React.FC = () => {
     },
   };
 
-  const related = FACEBOOK_POSTS.filter(p => p.id !== post.id).slice(0, 3);
+  const related = ALL_FACEBOOK_POSTS.filter(p => p.id !== post.id).slice(0, 3);
+
+  // Which Facebook Page this post came from (older synced posts have no
+  // page_name stored and belong to Quran The Ultimate Truth).
+  const postPageName = post.page_name || 'Quran The Ultimate Truth';
+  const postPageUrl = postPageName === 'Mohammadi Academy' ? ACADEMY_PAGE_URL : FACEBOOK_PAGE_URL;
 
   return (
     <div className="min-h-screen bg-[#050a12] text-white">
@@ -163,7 +169,7 @@ const VideoDetailPage: React.FC = () => {
           <Calendar size={14} />
           {formatPostDate(post.created_at)}
           <span aria-hidden="true">·</span>
-          Quran The Ultimate Truth
+          {postPageName}
         </p>
 
         {/* The posts are Reels — tall vertical 9:16 videos. The player is
@@ -281,12 +287,12 @@ const VideoDetailPage: React.FC = () => {
         <p className="text-center text-slate-500 text-sm mt-12">
           This video is from our Facebook page,{' '}
           <a
-            href={FACEBOOK_PAGE_URL}
+            href={postPageUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary-300 font-bold hover:text-white"
           >
-            Quran The Ultimate Truth
+            {postPageName}
           </a>
           .
         </p>

@@ -1,7 +1,9 @@
 /**
- * Sync the latest posts from the "Quran The Ultimate Truth" Facebook Page
- * into data/facebookPosts.json, which the website renders as its Videos page
- * and the "Latest from Facebook" section on the homepage.
+ * Sync the latest posts from the two Facebook Pages into JSON files the
+ * website renders as its Videos page and the "Latest from Facebook"
+ * sections on the homepage:
+ *  - "Quran The Ultimate Truth" -> data/facebookPosts.json
+ *  - "Mohammadi Academy"        -> data/academyPosts.json
  *
  * How it works:
  *  1. `facebook-cli pages posts list` gives the recent post IDs + captions.
@@ -22,11 +24,25 @@ const fs = require('fs');
 const path = require('path');
 
 const FB_CLI = '/opt/hatch/bin/facebook-cli';
-const PAGE_ID = '102223505933258';
-const PAGE_NAME = 'Quran The Ultimate Truth';
-const PAGE_URL = 'https://facebook.com/Quranultimatetruth';
 const MAX_POSTS = 12;
-const OUT_PATH = path.join(__dirname, '..', 'data', 'facebookPosts.json');
+
+// Both Facebook Pages the site shows. Each page syncs into its own JSON
+// file, so the site can show two feeds: the Quran The Ultimate Truth
+// videos and the Mohammadi Academy page's posts.
+const PAGES = [
+  {
+    id: '102223505933258',
+    name: 'Quran The Ultimate Truth',
+    url: 'https://facebook.com/Quranultimatetruth',
+    out: path.join(__dirname, '..', 'data', 'facebookPosts.json'),
+  },
+  {
+    id: '1392269273975805',
+    name: 'Mohammadi Academy',
+    url: 'https://www.facebook.com/profile.php?id=61596443247421',
+    out: path.join(__dirname, '..', 'data', 'academyPosts.json'),
+  },
+];
 
 function runCli(args) {
   const out = execFileSync(FB_CLI, args, { encoding: 'utf-8', timeout: 120000 });
@@ -150,7 +166,11 @@ function verifyPost(id) {
   }
 }
 
-async function main() {
+async function syncPage(page) {
+  const PAGE_ID = page.id;
+  const PAGE_NAME = page.name;
+  const PAGE_URL = page.url;
+  const OUT_PATH = page.out;
   const list = runCli(['pages', 'posts', 'list', '--page-id', PAGE_ID, '--limit', '10']);
   const results = list.results || [];
   const posts = [];
@@ -187,6 +207,7 @@ async function main() {
       : uploadThumbnailToDrive(id, fbThumb);
     posts.push({
       id,
+      page_name: PAGE_NAME,
       title: firstLine(caption),
       caption: caption.trim(),
       created_at: created,
@@ -230,7 +251,17 @@ async function main() {
   };
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
-  console.log(`Synced ${trimmed.length} posts -> ${OUT_PATH}`);
+  console.log(`[${PAGE_NAME}] Synced ${trimmed.length} posts -> ${OUT_PATH}`);
+}
+
+async function main() {
+  for (const page of PAGES) {
+    try {
+      await syncPage(page);
+    } catch (e) {
+      console.error(`[${page.name}] sync failed: ${e.message}`);
+    }
+  }
 }
 
 main();
