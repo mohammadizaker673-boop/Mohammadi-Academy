@@ -452,6 +452,7 @@ async function renderVideoFramePng(opts: {
 
 export default function PostManagerCMS() {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [frame, setFrame] = useState<PostFrame>(DEFAULT_FRAME);
   const [posts, setPosts] = useState<PlannedPost[]>([]);
@@ -489,10 +490,23 @@ export default function PostManagerCMS() {
     scale: number;
   }>(null);
 
+  // The page must never sit on "Loading…" forever: if the database read
+  // does not finish in 8 seconds (slow or blocked connection to Firestore),
+  // show the manager with the defaults and say so plainly.
   useEffect(() => {
+    let cancelled = false;
+    const timeout = setTimeout(() => {
+      if (!cancelled) {
+        setLoadError(true);
+        setLoading(false);
+      }
+    }, 8000);
     (async () => {
       try {
         const snap = await getDoc(doc(db, 'cms', 'postManager'));
+        if (cancelled) return;
+        clearTimeout(timeout);
+        setLoadError(false);
         if (snap.exists()) {
           const data = snap.data() as { frame?: PostFrame; posts?: PlannedPost[] };
           if (data.frame) setFrame({ ...DEFAULT_FRAME, ...data.frame });
@@ -503,10 +517,18 @@ export default function PostManagerCMS() {
         }
       } catch (e) {
         console.error('Failed to load post manager', e);
+        if (!cancelled) setLoadError(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          clearTimeout(timeout);
+          setLoading(false);
+        }
       }
     })();
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, []);
 
   const persist = async (nextPosts: PlannedPost[], nextFrame: PostFrame) => {
@@ -715,6 +737,17 @@ export default function PostManagerCMS() {
 
   return (
     <div className="space-y-6">
+      {loadError && (
+        <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+          Couldn't reach the database, so your saved frame and planned posts
+          didn't load — you're seeing the defaults. Check your connection,
+          then{' '}
+          <button type="button" onClick={() => window.location.reload()} className="underline font-bold">
+            tap here to try again
+          </button>
+          . Anything you save while it's disconnected may not stick.
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2">
