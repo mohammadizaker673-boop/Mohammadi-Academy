@@ -62,6 +62,8 @@ interface PostBrandConfig {
   label: string;
   pageName: string;
   bg: string;
+  /** The post image background: the brand's own logo colour. */
+  postBg: string;
   accent: string;
   text: string;
   headerText: string;
@@ -76,6 +78,7 @@ const POST_BRANDS: Record<PostBrand, PostBrandConfig> = {
     label: 'Mohammadi Academy',
     pageName: 'Mohammadi Academy',
     bg: '#071A16',
+    postBg: '#071A16',
     accent: '#C89B3C',
     text: '#FAF8F3',
     headerText: 'MOHAMMADI ACADEMY',
@@ -87,6 +90,8 @@ const POST_BRANDS: Record<PostBrand, PostBrandConfig> = {
     label: 'Quran The Ultimate Truth',
     pageName: 'Quran The Ultimate Truth',
     bg: '#0C0D30',
+    // Sampled from the actual QTUT Facebook logo: solid #081C27 (RGB 8,28,39).
+    postBg: '#081C27',
     accent: '#C89B3C',
     text: '#FFFFFF',
     headerText: 'QURAN THE ULTIMATE TRUTH',
@@ -169,10 +174,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Render one planned post inside the exact shared frame as a 1080x1080
- * PNG — the same frame the preview shows, so what you download is what
- * you post. Logo from the selected brand (Academy logo, or the QTUT
- * gold diamond mark — that page has no logo file).
+ * Render one planned post as a 1080x1080 PNG — the same minimal frame
+ * the preview shows, so what you download is what you post.
+ * Minimal frame: solid brand-logo-colour background (Academy #071A16,
+ * QTUT #081C27) + the double gold border, the post title + text centred
+ * in the middle, and only the brand name — small, bottom-left, text-only —
+ * besides the title. No logo, no header, no footer tagline, no kicker.
  */
 async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBrand): Promise<Blob> {
   const S = 1080;
@@ -183,8 +190,8 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBra
   if (!ctx) throw new Error('Canvas not available');
   const brandCfg = POST_BRANDS[brand];
 
-  // Background + double gold border.
-  ctx.fillStyle = frame.backgroundColor;
+  // Background in the brand's own logo colour + double gold border.
+  ctx.fillStyle = brandCfg.postBg;
   ctx.fillRect(0, 0, S, S);
   ctx.strokeStyle = frame.accentColor;
   ctx.lineWidth = 10;
@@ -192,72 +199,12 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBra
   ctx.lineWidth = 2;
   ctx.strokeRect(38, 38, S - 76, S - 76);
 
-  let y = 78;
-
-  // Brand mark, smaller than before (200px, was 300) so the title stays
-  // the dominant element. Brands without a logo file get a small gold
-  // diamond above the wordmark header instead.
-  if (frame.showLogo) {
-    if (brandCfg.logoUrl) {
-      try {
-        const logo = await loadImage(brandCfg.logoUrl);
-        const size = 200;
-        ctx.drawImage(logo, (S - size) / 2, y, size, size);
-        y += size + 28;
-      } catch (e) { /* logo missing — frame still renders */ }
-    } else {
-      const d = 22;
-      const cx = S / 2;
-      const cy = y + d + 6;
-      ctx.fillStyle = frame.accentColor;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - d);
-      ctx.lineTo(cx + d, cy);
-      ctx.lineTo(cx, cy + d);
-      ctx.lineTo(cx - d, cy);
-      ctx.closePath();
-      ctx.fill();
-      y += 78;
-    }
-  } else {
-    y += 30;
-  }
-
   // Nothing may cross the gold frame: every line is measured and shrunk
   // to fit inside the inner border (maxWidth), tracking included.
   const maxWidth = S - 180;
 
-  // Header — wide tracking overflows the frame on long text, so shrink it.
-  ctx.fillStyle = frame.accentColor;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  let headerSize = 38;
-  let headerTracking = 10;
-  while (headerSize > 24) {
-    ctx.font = `700 ${headerSize}px ${brandCfg.titleFont}`;
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = `${headerTracking}px`;
-    const w =
-      ctx.measureText(frame.headerText).width +
-      headerTracking * Math.max(0, frame.headerText.length - 1);
-    if (w <= maxWidth) break;
-    headerSize -= 2;
-    headerTracking = Math.max(6, headerTracking - 1);
-  }
-  ctx.fillText(frame.headerText, S / 2, y + 24);
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
-  y += 86;
-
-  // Gold rule under the header.
-  ctx.strokeStyle = frame.accentColor;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(S / 2 - 130, y);
-  ctx.lineTo(S / 2 + 130, y);
-  ctx.stroke();
-  y += 64;
-
-  // Title (if any) + body text, auto-fit so nothing overflows the frame.
-  const bodyTop = y;
+  // Title + body text, auto-fit so nothing overflows the frame.
+  const bodyTop = 76;
   const bodyBottom = 920;
   const maxHeight = bodyBottom - bodyTop;
   let bodySize = 62;
@@ -274,8 +221,16 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBra
     if (titleH + gap + bodyH <= maxHeight) break;
     bodySize -= 4;
   }
+  // Vertically centre the title + text block in the frame, so the title
+  // stays in the middle band (y 300-590) however long the post is.
+  const titleH = titleLines.length * bodySize * 0.92 * 1.3;
+  const bodyH = bodyLines.length * bodySize * 1.35;
+  const videoH = post.type === 'video' ? bodySize * 0.9 : 0;
+  const blockH = titleH + (titleLines.length > 0 ? 28 : 0) + videoH + bodyH;
   ctx.fillStyle = brandCfg.text;
-  let ty = bodyTop;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let ty = bodyTop + Math.max(0, (maxHeight - blockH) / 2);
   if (titleLines.length > 0) {
     ctx.font = `700 ${Math.round(bodySize * 0.92)}px ${brandCfg.titleFont}`;
     for (const line of titleLines) {
@@ -301,21 +256,23 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBra
     }
   }
 
-  // Footer — same guard as the header.
+  // Brand name only — small (12px, half the old 24px footer), bottom-left,
+  // text-only: no logo, no diamond mark, no tagline.
   ctx.fillStyle = frame.accentColor;
-  let footerSize = 24;
-  let footerTracking = 8;
-  while (footerSize > 18) {
-    ctx.font = `700 ${footerSize}px ${brandCfg.titleFont}`;
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = `${footerTracking}px`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const brandName = brandCfg.headerText;
+  let brandSize = 12;
+  while (brandSize > 8) {
+    ctx.font = `700 ${brandSize}px ${brandCfg.titleFont}`;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '4px';
     const w =
-      ctx.measureText(frame.footerText).width +
-      footerTracking * Math.max(0, frame.footerText.length - 1);
+      ctx.measureText(brandName).width +
+      4 * Math.max(0, brandName.length - 1);
     if (w <= maxWidth) break;
-    footerSize -= 2;
-    footerTracking = Math.max(4, footerTracking - 1);
+    brandSize -= 1;
   }
-  ctx.fillText(frame.footerText, S / 2, 990);
+  ctx.fillText(brandName, 76, 990);
   (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
 
   return new Promise<Blob>((resolve, reject) => {
@@ -1423,7 +1380,7 @@ export default function PostManagerCMS() {
       `Text: ${post.text}`,
       post.mediaUrl ? `Media: ${post.mediaUrl}` : '',
       post.date ? `Scheduled: ${post.date}${post.time ? ` ${post.time}` : ''}` : '',
-      `Frame: ${postBrand === 'academy' ? 'emerald #071A16' : 'navy #0C0D30'}, gold #C89B3C, ${postBrand === 'academy' ? 'Mohammadi Academy logo' : 'Quran The Ultimate Truth wordmark'}`,
+      `Frame: ${postBrand === 'academy' ? 'emerald #071A16' : '#081C27'} background, gold #C89B3C, small brand name bottom-left only, no logo, no other text`,
     ].filter(Boolean).join('\n');
     try {
       await navigator.clipboard.writeText(msg);
@@ -1600,37 +1557,25 @@ export default function PostManagerCMS() {
             {selected ? `Showing: ${selected.title || 'Untitled post'}` : 'Plan a post and it will appear here in the exact frame.'}
           </p>
           <div className="mx-auto w-full max-w-[440px] aspect-square relative overflow-hidden"
-            style={{ backgroundColor: frame.backgroundColor, border: `5px solid ${frame.accentColor}` }}>
+            style={{ backgroundColor: POST_BRANDS[postBrand].postBg, border: `5px solid ${frame.accentColor}` }}>
             <div className="absolute inset-[10px] border border-white/25 pointer-events-none" style={{ borderColor: `${frame.accentColor}66` }} />
-            <div className="absolute inset-0 flex flex-col items-center justify-between py-8 px-8 text-center">
-              {frame.showLogo ? (
-                POST_BRANDS[postBrand].logoUrl ? (
-                  <img src={POST_BRANDS[postBrand].logoUrl!} alt={`${POST_BRANDS[postBrand].label} logo`} className="w-[80px] h-[80px] object-contain" />
-                ) : (
-                  <span className="w-[36px] h-[36px] shrink-0" style={{ backgroundColor: frame.accentColor, transform: 'rotate(45deg)' }} />
-                )
-              ) : (
-                <span className="h-[80px]" />
-              )}
-              <p className="font-serif font-bold tracking-[0.25em] text-[13px]" style={{ color: frame.accentColor }}>
-                {frame.headerText}
-              </p>
-              <div className="w-24 h-px mx-auto" style={{ backgroundColor: frame.accentColor }} />
-              <div className="flex-1 flex flex-col items-center justify-center gap-2 min-h-0 overflow-hidden">
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+              <div className="flex flex-col items-center justify-center gap-2 min-h-0 overflow-hidden">
                 {selected?.title && (
-                  <p className="text-white font-serif font-bold text-[19px] leading-snug">{selected.title}</p>
+                  <p className="text-white font-serif font-bold text-[22px] leading-snug">{selected.title}</p>
                 )}
                 {selected?.type === 'video' && (
                   <p className="text-[11px] font-bold tracking-[0.3em]" style={{ color: frame.accentColor }}>▶&nbsp; VIDEO</p>
                 )}
-                <p className="text-white/90 text-[15px] leading-relaxed whitespace-pre-line">
+                <p className="text-white/90 text-[16px] leading-relaxed whitespace-pre-line">
                   {selected?.text || 'Your post text will appear here.'}
                 </p>
               </div>
-              <p className="font-serif font-bold tracking-[0.2em] text-[11px]" style={{ color: frame.accentColor }}>
-                {frame.footerText}
-              </p>
             </div>
+            {/* Brand name only — small, bottom-left, text-only. */}
+            <p className="absolute left-8 bottom-9 font-serif font-bold tracking-[0.3em] text-[5px]" style={{ color: frame.accentColor }}>
+              {POST_BRANDS[postBrand].headerText}
+            </p>
           </div>
           {selected && (
             <div className="flex justify-center gap-3 mt-5">
