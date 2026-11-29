@@ -13,6 +13,8 @@ type PostStatus = 'draft' | 'scheduled' | 'posted';
 interface PlannedPost {
   id: string;
   type: PostType;
+  /** Which page the post is for. Optional so posts saved before brands still load — they fall back to the current brand. */
+  brand?: PostBrand;
   title: string;
   text: string;
   mediaUrl: string;
@@ -134,6 +136,7 @@ const STATUS_CLASS: Record<PostStatus, string> = {
 function emptyForm(): Omit<PlannedPost, 'id' | 'createdAt' | 'updatedAt'> {
   return {
     type: 'reminder',
+    brand: 'academy',
     title: '',
     text: '',
     mediaUrl: '',
@@ -278,6 +281,40 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBra
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
   });
+}
+
+// ---------------------------------------------------------------------------
+// Caption generator — template-based, no network, no AI. The site's
+// OpenRouter key is still the old unrecovered value, so no AI call is wired
+// here. A caption reads like his usual posts: the title as the hook line,
+// one short line from the post text, the brand tagline, and a few hashtags.
+// Kept under Facebook's 1,024-character post text limit.
+// ---------------------------------------------------------------------------
+
+const CAPTION_HASHTAGS: Record<PostBrand, string> = {
+  academy: '#MohammadiAcademy #Quran #IslamicReminders',
+  qtut: '#QuranTheUltimateTruth #Quran #Islam',
+};
+
+function buildCaption(post: PlannedPost, brand: PostBrand): string {
+  const cfg = POST_BRANDS[brand];
+  const hook = post.title.trim();
+  // One short line from the post text: the first sentence of the first
+  // non-empty line (a quote or a reflection), never more than ~200 chars.
+  const firstLine = post.text.split('\n').map(s => s.trim()).find(Boolean) ?? '';
+  let line = firstLine;
+  const sentenceEnd = firstLine.search(/[.!?]\s/);
+  if (sentenceEnd > 20) line = firstLine.slice(0, sentenceEnd + 1);
+  if (line.length > 200) line = `${line.slice(0, 197).trimEnd()}…`;
+  const parts: string[] = [];
+  if (hook) parts.push(hook);
+  if (line) parts.push(line);
+  if (post.type === 'video') parts.push('Watch the full video.');
+  parts.push(cfg.footerText);
+  parts.push(CAPTION_HASHTAGS[brand]);
+  let caption = parts.join('\n');
+  if (caption.length > 1000) caption = `${caption.slice(0, 997)}…`;
+  return caption;
 }
 
 // ---------------------------------------------------------------------------
@@ -995,6 +1032,8 @@ export default function PostManagerCMS() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [captionOpenId, setCaptionOpenId] = useState<string | null>(null);
+  const [captionCopiedId, setCaptionCopiedId] = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
   // Video frame generator (RationalBeliever / Merciful Servant re-cuts).
@@ -1032,7 +1071,11 @@ export default function PostManagerCMS() {
     setPostBrand(b);
     setFrame(brandFrame(b));
     setVfCreditText(POST_BRANDS[b].headerText);
+    // A post being planned follows the brand switch; one being edited keeps its own brand.
+    if (!editingId) setForm(f => ({ ...f, brand: b }));
   };
+  /** The brand a post belongs to — its own saved brand, else the current global brand (for posts saved before brands existed). */
+  const postBrandOf = (p: PlannedPost): PostBrand => p.brand ?? postBrand;
   // Reference image uploaded to place the logo patch exactly (preview only).
   const [vfRefImage, setVfRefImage] = useState<string | null>(null);
   const [vfRefName, setVfRefName] = useState('');
@@ -1117,13 +1160,14 @@ export default function PostManagerCMS() {
     }
     setPosts(next);
     await persist(next, frame);
-    setForm(emptyForm());
+    setForm({ ...emptyForm(), brand: postBrand });
     setEditingId(null);
   };
 
   const startEdit = (post: PlannedPost) => {
     setForm({
       type: post.type,
+      brand: post.brand ?? postBrand,
       title: post.title,
       text: post.text,
       mediaUrl: post.mediaUrl,
@@ -1153,11 +1197,14 @@ export default function PostManagerCMS() {
   const downloadPng = async (post: PlannedPost) => {
     setDownloadingId(post.id);
     try {
-      const blob = await renderPostPng(post, frame, postBrand);
+      // The post's own brand — not the global switch — so a QTUT post
+      // downloads in QTUT colours even while Academy is selected.
+      const b = postBrandOf(post);
+      const blob = await renderPostPng(post, frame, b);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `post-${postBrand}-1080x1080-${post.id}.png`;
+      a.download = `post-${b}-1080x1080-${post.id}.png`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -1372,7 +1419,8 @@ export default function PostManagerCMS() {
   };
 
   const copyForMuse = async (post: PlannedPost) => {
-    const brandCfg = POST_BRANDS[postBrand];
+    const b = postBrandOf(post);
+    const brandCfg = POST_BRANDS[b];
     const msg = [
       `Post this on the ${brandCfg.pageName} Facebook page:`,
       `Type: ${TYPE_META[post.type].label}`,
@@ -1380,12 +1428,24 @@ export default function PostManagerCMS() {
       `Text: ${post.text}`,
       post.mediaUrl ? `Media: ${post.mediaUrl}` : '',
       post.date ? `Scheduled: ${post.date}${post.time ? ` ${post.time}` : ''}` : '',
-      `Frame: ${postBrand === 'academy' ? 'emerald #071A16' : '#081C27'} background, gold #C89B3C, small brand name bottom-left only, no logo, no other text`,
+      `Frame: ${b === 'academy' ? 'emerald #071A16' : '#081C27'} background, gold #C89B3C, small brand name bottom-left only, no logo, no other text`,
+      `Caption:\n${buildCaption(post, b)}`,
     ].filter(Boolean).join('\n');
     try {
       await navigator.clipboard.writeText(msg);
       setCopiedId(post.id);
       setTimeout(() => setCopiedId(null), 2500);
+    } catch (e) {
+      alert('Copy did not work in this browser — select the text manually.');
+    }
+  };
+
+  /** Copy just the generated caption for one post. */
+  const copyCaption = async (post: PlannedPost) => {
+    try {
+      await navigator.clipboard.writeText(buildCaption(post, postBrandOf(post)));
+      setCaptionCopiedId(post.id);
+      setTimeout(() => setCaptionCopiedId(null), 2500);
     } catch (e) {
       alert('Copy did not work in this browser — select the text manually.');
     }
@@ -1404,6 +1464,8 @@ export default function PostManagerCMS() {
     posted: posts.filter(p => p.status === 'posted').length,
   };
   const selected = posts.find(p => p.id === selectedId) ?? sorted[0] ?? null;
+  // The preview follows the selected post's own brand, not the global switch.
+  const previewBrand: PostBrand = selected ? postBrandOf(selected) : postBrand;
 
   if (loading) {
     return <div className="p-8 text-slate-400">Loading post manager…</div>;
@@ -1557,7 +1619,7 @@ export default function PostManagerCMS() {
             {selected ? `Showing: ${selected.title || 'Untitled post'}` : 'Plan a post and it will appear here in the exact frame.'}
           </p>
           <div className="mx-auto w-full max-w-[440px] aspect-square relative overflow-hidden"
-            style={{ backgroundColor: POST_BRANDS[postBrand].postBg, border: `5px solid ${frame.accentColor}` }}>
+            style={{ backgroundColor: POST_BRANDS[previewBrand].postBg, border: `5px solid ${frame.accentColor}` }}>
             <div className="absolute inset-[10px] border border-white/25 pointer-events-none" style={{ borderColor: `${frame.accentColor}66` }} />
             <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
               <div className="flex flex-col items-center justify-center gap-2 min-h-0 overflow-hidden">
@@ -1574,7 +1636,7 @@ export default function PostManagerCMS() {
             </div>
             {/* Brand name only — small, bottom-left, text-only. */}
             <p className="absolute left-8 bottom-9 font-serif font-bold tracking-[0.3em] text-[5px]" style={{ color: frame.accentColor }}>
-              {POST_BRANDS[postBrand].headerText}
+              {POST_BRANDS[previewBrand].headerText}
             </p>
           </div>
           {selected && (
@@ -1621,6 +1683,26 @@ export default function PostManagerCMS() {
               {TYPE_META[t].label}
             </button>
           ))}
+        </div>
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Page</span>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {(Object.keys(POST_BRANDS) as PostBrand[]).map(b => (
+              <button
+                key={b}
+                type="button"
+                onClick={() => setForm({ ...form, brand: b })}
+                className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                  form.brand === b
+                    ? 'bg-white/10 border-amber-400 text-white'
+                    : 'border-white/15 text-slate-300 hover:bg-white/5'
+                }`}
+              >
+                {POST_BRANDS[b].label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500 mt-1">The page this post is for — its image downloads in that page's colours and its caption uses that page's tagline and hashtags.</p>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           <label className="block">
@@ -1697,7 +1779,7 @@ export default function PostManagerCMS() {
           </button>
           {editingId && (
             <button
-              onClick={() => { setForm(emptyForm()); setEditingId(null); }}
+              onClick={() => { setForm({ ...emptyForm(), brand: postBrand }); setEditingId(null); }}
               className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/15 text-white rounded-full text-sm font-bold hover:bg-white/5 transition-colors"
             >
               <X size={16} />
@@ -1744,6 +1826,9 @@ export default function PostManagerCMS() {
                       {TYPE_META[post.type].icon}
                       {TYPE_META[post.type].label}
                     </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 ml-2">
+                      {POST_BRANDS[postBrandOf(post)].label}
+                    </span>
                     <span className="block text-white font-bold mt-1 truncate">
                       {post.title || '(No title)'}
                     </span>
@@ -1779,6 +1864,13 @@ export default function PostManagerCMS() {
                     {copiedId === post.id ? 'Copied!' : 'Copy for Muse'}
                   </button>
                   <button
+                    onClick={() => setCaptionOpenId(captionOpenId === post.id ? null : post.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/10 transition-colors"
+                  >
+                    <Type size={13} />
+                    {captionOpenId === post.id ? 'Hide caption' : 'Caption'}
+                  </button>
+                  <button
                     onClick={() => startEdit(post)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/10 transition-colors"
                   >
@@ -1802,6 +1894,19 @@ export default function PostManagerCMS() {
                     Delete
                   </button>
                 </div>
+                {captionOpenId === post.id && (
+                  <div className="mt-3 rounded-xl border border-white/10 bg-slate-900/60 p-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Caption — ready to post</p>
+                    <p className="text-sm text-slate-200 whitespace-pre-line">{buildCaption(post, postBrandOf(post))}</p>
+                    <button
+                      onClick={() => copyCaption(post)}
+                      className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/15 text-white rounded-full text-xs font-bold hover:bg-white/10 transition-colors"
+                    >
+                      <Copy size={13} />
+                      {captionCopiedId === post.id ? 'Copied!' : 'Copy caption'}
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
