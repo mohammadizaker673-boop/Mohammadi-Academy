@@ -45,8 +45,68 @@ const DEFAULT_FRAME: PostFrame = {
 const FRAME_PRESETS = [
   { name: 'Emerald & Gold', bg: '#071A16', accent: '#C89B3C' },
   { name: 'Deep Emerald & Gold', bg: '#0D2620', accent: '#E5B85B' },
+  { name: 'Navy & Gold', bg: '#0C0D30', accent: '#C89B3C' },
   { name: 'Black & Gold', bg: '#0A0A0A', accent: '#D4AF37' },
 ];
+
+// ---------------------------------------------------------------------------
+// Post brands — the same locked frame for two Facebook pages. Switching a
+// brand only changes the colours, header/footer text, logo and tagline;
+// the frame geometry and safe zones never change. Mirrors the
+// THUMB_BRANDS config used by the thumbnail generator.
+// ---------------------------------------------------------------------------
+
+type PostBrand = 'academy' | 'qtut';
+
+interface PostBrandConfig {
+  label: string;
+  pageName: string;
+  bg: string;
+  accent: string;
+  text: string;
+  headerText: string;
+  footerText: string;
+  titleFont: string;
+  /** null → no logo file: the wordmark stands alone with a gold mark. */
+  logoUrl: string | null;
+}
+
+const POST_BRANDS: Record<PostBrand, PostBrandConfig> = {
+  academy: {
+    label: 'Mohammadi Academy',
+    pageName: 'Mohammadi Academy',
+    bg: '#071A16',
+    accent: '#C89B3C',
+    text: '#FAF8F3',
+    headerText: 'MOHAMMADI ACADEMY',
+    footerText: 'Learn · Reflect · Grow',
+    titleFont: "'Playfair Display', Georgia, serif",
+    logoUrl: '/academy-logo.svg',
+  },
+  qtut: {
+    label: 'Quran The Ultimate Truth',
+    pageName: 'Quran The Ultimate Truth',
+    bg: '#0C0D30',
+    accent: '#C89B3C',
+    text: '#FFFFFF',
+    headerText: 'QURAN THE ULTIMATE TRUTH',
+    footerText: 'Quran · Truth · Guidance',
+    titleFont: "'Cinzel', 'Playfair Display', Georgia, serif",
+    logoUrl: null, // no QTUT logo file in the repo — text wordmark only
+  },
+};
+
+/** The shared frame defaults for a brand. */
+function brandFrame(brand: PostBrand): PostFrame {
+  const b = POST_BRANDS[brand];
+  return {
+    headerText: b.headerText,
+    footerText: b.footerText,
+    showLogo: true,
+    backgroundColor: b.bg,
+    accentColor: b.accent,
+  };
+}
 
 const TYPE_META: Record<PostType, { label: string; icon: React.ReactNode }> = {
   video: { label: 'Video', icon: <Video size={15} /> },
@@ -111,15 +171,17 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 /**
  * Render one planned post inside the exact shared frame as a 1080x1080
  * PNG — the same frame the preview shows, so what you download is what
- * you post. Logo from /academy-logo.svg (the Facebook page logo).
+ * you post. Logo from the selected brand (Academy logo, or the QTUT
+ * gold diamond mark — that page has no logo file).
  */
-async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob> {
+async function renderPostPng(post: PlannedPost, frame: PostFrame, brand: PostBrand): Promise<Blob> {
   const S = 1080;
   const canvas = document.createElement('canvas');
   canvas.width = S;
   canvas.height = S;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas not available');
+  const brandCfg = POST_BRANDS[brand];
 
   // Background + double gold border.
   ctx.fillStyle = frame.backgroundColor;
@@ -132,14 +194,31 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
 
   let y = 78;
 
-  // Logo.
+  // Brand mark, smaller than before (200px, was 300) so the title stays
+  // the dominant element. Brands without a logo file get a small gold
+  // diamond above the wordmark header instead.
   if (frame.showLogo) {
-    try {
-      const logo = await loadImage('/academy-logo.svg');
-      const size = 300;
-      ctx.drawImage(logo, (S - size) / 2, y, size, size);
-      y += size + 36;
-    } catch (e) { /* logo missing — frame still renders */ }
+    if (brandCfg.logoUrl) {
+      try {
+        const logo = await loadImage(brandCfg.logoUrl);
+        const size = 200;
+        ctx.drawImage(logo, (S - size) / 2, y, size, size);
+        y += size + 28;
+      } catch (e) { /* logo missing — frame still renders */ }
+    } else {
+      const d = 22;
+      const cx = S / 2;
+      const cy = y + d + 6;
+      ctx.fillStyle = frame.accentColor;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - d);
+      ctx.lineTo(cx + d, cy);
+      ctx.lineTo(cx, cy + d);
+      ctx.lineTo(cx - d, cy);
+      ctx.closePath();
+      ctx.fill();
+      y += 78;
+    }
   } else {
     y += 30;
   }
@@ -152,10 +231,10 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
   ctx.fillStyle = frame.accentColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  let headerSize = 46;
-  let headerTracking = 14;
+  let headerSize = 38;
+  let headerTracking = 10;
   while (headerSize > 24) {
-    ctx.font = `700 ${headerSize}px Georgia, serif`;
+    ctx.font = `700 ${headerSize}px ${brandCfg.titleFont}`;
     (ctx as unknown as { letterSpacing: string }).letterSpacing = `${headerTracking}px`;
     const w =
       ctx.measureText(frame.headerText).width +
@@ -185,7 +264,7 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
   let titleLines: string[] = [];
   let bodyLines: string[] = [];
   while (bodySize >= 28) {
-    ctx.font = `700 ${Math.round(bodySize * 0.92)}px Georgia, serif`;
+    ctx.font = `700 ${Math.round(bodySize * 0.92)}px ${brandCfg.titleFont}`;
     titleLines = post.title ? wrapText(ctx, post.title, maxWidth) : [];
     ctx.font = `${bodySize}px Arial, sans-serif`;
     bodyLines = post.text ? wrapText(ctx, post.text, maxWidth) : [];
@@ -195,10 +274,10 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
     if (titleH + gap + bodyH <= maxHeight) break;
     bodySize -= 4;
   }
-  ctx.fillStyle = '#FAF8F3';
+  ctx.fillStyle = brandCfg.text;
   let ty = bodyTop;
   if (titleLines.length > 0) {
-    ctx.font = `700 ${Math.round(bodySize * 0.92)}px Georgia, serif`;
+    ctx.font = `700 ${Math.round(bodySize * 0.92)}px ${brandCfg.titleFont}`;
     for (const line of titleLines) {
       ctx.fillText(line, S / 2, ty + (bodySize * 0.92 * 1.3) / 2);
       ty += bodySize * 0.92 * 1.3;
@@ -214,7 +293,7 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
     ty += bodySize * 0.9;
   }
   if (bodyLines.length > 0) {
-    ctx.fillStyle = '#FAF8F3';
+    ctx.fillStyle = brandCfg.text;
     ctx.font = `${bodySize}px Arial, sans-serif`;
     for (const line of bodyLines) {
       ctx.fillText(line, S / 2, ty + (bodySize * 1.35) / 2);
@@ -224,10 +303,10 @@ async function renderPostPng(post: PlannedPost, frame: PostFrame): Promise<Blob>
 
   // Footer — same guard as the header.
   ctx.fillStyle = frame.accentColor;
-  let footerSize = 30;
-  let footerTracking = 10;
+  let footerSize = 24;
+  let footerTracking = 8;
   while (footerSize > 18) {
-    ctx.font = `700 ${footerSize}px Georgia, serif`;
+    ctx.font = `700 ${footerSize}px ${brandCfg.titleFont}`;
     (ctx as unknown as { letterSpacing: string }).letterSpacing = `${footerTracking}px`;
     const w =
       ctx.measureText(frame.footerText).width +
@@ -406,6 +485,7 @@ async function renderVideoFramePng(opts: {
   title: string;
   footerText: string;
   creditText: string;
+  brand: PostBrand;
   backgroundColor: string;
   accentColor: string;
   corners: CoverCorner[];
@@ -437,10 +517,13 @@ async function renderVideoFramePng(opts: {
   ctx.fillStyle = opts.accentColor;
   ctx.fillRect(0, H - g.bottomBar - 3, W, 3);
 
+  const brandCfg = POST_BRANDS[opts.brand];
   let logo: HTMLImageElement | null = null;
-  try {
-    logo = await loadImage('/academy-logo.svg');
-  } catch (e) { /* logo missing — frame still renders */ }
+  if (brandCfg.logoUrl) {
+    try {
+      logo = await loadImage(brandCfg.logoUrl);
+    } catch (e) { /* logo missing — frame still renders */ }
+  }
 
   // Title in the top bar: big, bold, gold, up to 3 lines, auto-fit.
   // Vertical frames keep the title inside the Facebook safe zone
@@ -460,7 +543,7 @@ async function renderVideoFramePng(opts: {
   let titleSize = g.titleSize;
   let titleLines: string[] = [];
   while (titleSize >= 30) {
-    ctx.font = `700 ${titleSize}px Georgia, serif`;
+    ctx.font = `700 ${titleSize}px ${brandCfg.titleFont}`;
     titleLines = wrapText(ctx, opts.title, maxTitleW);
     const blockH = titleLines.length * titleSize * 1.18;
     if (titleLines.length <= 3 && blockH <= titleZoneH) break;
@@ -486,68 +569,95 @@ async function renderVideoFramePng(opts: {
     const brandTop = Math.max(VERTICAL_BRAND_ZONE.top, H - g.bottomBar);
     const brandBottom = VERTICAL_BRAND_ZONE.bottom;
     const brandMid = (brandTop + brandBottom) / 2;
-    const brandLogo = 72;
+    // Small lockup logo (48px, was 72) so the title stays dominant.
+    const brandLogo = 48;
+    const textX = logo ? 104 : 88;
     if (logo) {
       ctx.drawImage(logo, 40, brandMid - brandLogo / 2, brandLogo, brandLogo);
+    } else {
+      // No logo file for this brand: a small gold diamond marks the wordmark.
+      const d = 14;
+      const cx = 56;
+      ctx.fillStyle = opts.accentColor;
+      ctx.beginPath();
+      ctx.moveTo(cx, brandMid - d);
+      ctx.lineTo(cx + d, brandMid);
+      ctx.lineTo(cx, brandMid + d);
+      ctx.lineTo(cx - d, brandMid);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.fillStyle = opts.accentColor;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     // Name, shrunk to fit if the user types a long one.
-    let nameSize = 32;
-    const maxNameW = 860 - 132 - 280;
+    let nameSize = 26;
+    const maxNameW = 860 - textX - 280;
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '4px';
-    while (nameSize > 20) {
-      ctx.font = `700 ${nameSize}px Georgia, serif`;
+    while (nameSize > 18) {
+      ctx.font = `700 ${nameSize}px ${brandCfg.titleFont}`;
       if (ctx.measureText(opts.creditText).width <= maxNameW) break;
       nameSize -= 2;
     }
     const nameW = ctx.measureText(opts.creditText).width;
-    ctx.fillText(opts.creditText, 132, brandMid - 20);
+    ctx.fillText(opts.creditText, textX, brandMid - 15);
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '3px';
     // Tagline, shrunk to fit if the user types a long one.
-    let taglineSize = 24;
-    while (taglineSize > 16) {
-      ctx.font = `700 ${taglineSize}px Georgia, serif`;
-      if (ctx.measureText(opts.footerText).width <= 860 - 132) break;
+    let taglineSize = 19;
+    while (taglineSize > 14) {
+      ctx.font = `700 ${taglineSize}px ${brandCfg.titleFont}`;
+      if (ctx.measureText(opts.footerText).width <= 860 - textX) break;
       taglineSize -= 2;
     }
-    ctx.fillText(opts.footerText, 132, brandMid + 22);
+    ctx.fillText(opts.footerText, textX, brandMid + 17);
     // Source credit, right-aligned to x=860, shrunk if it would crowd the name.
     const credit = SOURCE_CREDIT[opts.source];
-    let creditSize = 22;
+    let creditSize = 17;
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '2px';
-    ctx.font = `700 ${creditSize}px Georgia, serif`;
-    while (creditSize > 16 && 860 - ctx.measureText(credit).width < 132 + nameW + 24) {
+    ctx.font = `700 ${creditSize}px ${brandCfg.titleFont}`;
+    while (creditSize > 13 && 860 - ctx.measureText(credit).width < textX + nameW + 24) {
       creditSize -= 2;
-      ctx.font = `700 ${creditSize}px Georgia, serif`;
+      ctx.font = `700 ${creditSize}px ${brandCfg.titleFont}`;
     }
     ctx.textAlign = 'right';
     ctx.fillText(credit, 860, brandMid);
     ctx.textAlign = 'center';
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
   } else {
-    // Bottom bar: academy logo at the left, name + tagline centred as one
-    // block in the middle of the bar.
-    const logoSize = Math.min(g.bottomBar - 90, 200);
+    // Bottom bar: brand logo at the left (72px, smaller so the title stays
+    // dominant), name + tagline centred as one block in the middle.
+    const logoSize = 72;
     if (logo) {
       ctx.drawImage(logo, 40, H - g.bottomBar + (g.bottomBar - logoSize) / 2, logoSize, logoSize);
+    } else {
+      // No logo file for this brand: a small gold diamond instead.
+      const d = 16;
+      const cx = 40 + logoSize / 2;
+      const cy = H - g.bottomBar + g.bottomBar / 2;
+      ctx.fillStyle = opts.accentColor;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - d);
+      ctx.lineTo(cx + d, cy);
+      ctx.lineTo(cx, cy + d);
+      ctx.lineTo(cx - d, cy);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.fillStyle = opts.accentColor;
     (ctx as unknown as { letterSpacing: string }).letterSpacing = '6px';
     // Bottom name, shrunk to fit if the user types a long one.
-    let creditSize = g.creditSize;
+    let creditSize = Math.min(g.creditSize - 6, 30);
     const maxCreditW = W - 320;
     while (creditSize > 20) {
-      ctx.font = `700 ${creditSize}px Georgia, serif`;
+      ctx.font = `700 ${creditSize}px ${brandCfg.titleFont}`;
       if (ctx.measureText(opts.creditText).width <= maxCreditW) break;
       creditSize -= 2;
     }
     ctx.fillText(opts.creditText, W / 2 + 40, H - g.bottomBar + g.bottomBar / 2 - 26);
     // Bottom tagline, shrunk to fit if the user types a long one.
-    let taglineSize = g.taglineSize;
+    let taglineSize = Math.min(g.taglineSize - 5, 21);
     while (taglineSize > 18) {
-      ctx.font = `700 ${taglineSize}px Georgia, serif`;
+      ctx.font = `700 ${taglineSize}px ${brandCfg.titleFont}`;
       if (ctx.measureText(opts.footerText).width <= maxCreditW) break;
       taglineSize -= 2;
     }
@@ -567,6 +677,18 @@ async function renderVideoFramePng(opts: {
       const pad = 22;
       const s = Math.min(r.w, r.h) - pad * 2;
       ctx.drawImage(logo, r.x + (r.w - s) / 2, r.y + (r.h - s) / 2, s, s);
+    } else {
+      const d = Math.min(r.w, r.h) / 5;
+      const cx = r.x + r.w / 2;
+      const cy = r.y + r.h / 2;
+      ctx.fillStyle = opts.accentColor;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - d);
+      ctx.lineTo(cx + d, cy);
+      ctx.lineTo(cx, cy + d);
+      ctx.lineTo(cx - d, cy);
+      ctx.closePath();
+      ctx.fill();
     }
   }
 
@@ -945,6 +1067,15 @@ export default function PostManagerCMS() {
   }>(null);
   // Bottom-bar text for the video frame (editable below).
   const [vfCreditText, setVfCreditText] = useState('MOHAMMADI ACADEMY');
+  // Post brand for the shared frame, the post images and the video frames.
+  // Switching a brand resets the frame to that brand's colours, header,
+  // footer and logo. Local state only — the frame itself is what gets saved.
+  const [postBrand, setPostBrand] = useState<PostBrand>('academy');
+  const switchPostBrand = (b: PostBrand) => {
+    setPostBrand(b);
+    setFrame(brandFrame(b));
+    setVfCreditText(POST_BRANDS[b].headerText);
+  };
   // Reference image uploaded to place the logo patch exactly (preview only).
   const [vfRefImage, setVfRefImage] = useState<string | null>(null);
   const [vfRefName, setVfRefName] = useState('');
@@ -1065,11 +1196,11 @@ export default function PostManagerCMS() {
   const downloadPng = async (post: PlannedPost) => {
     setDownloadingId(post.id);
     try {
-      const blob = await renderPostPng(post, frame);
+      const blob = await renderPostPng(post, frame, postBrand);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mohammadi-academy-post-${post.id}.png`;
+      a.download = `post-${postBrand}-1080x1080-${post.id}.png`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -1190,7 +1321,8 @@ export default function PostManagerCMS() {
       const blob = await renderVideoFramePng({
         title: vfTitle.trim(),
         footerText: frame.footerText,
-        creditText: vfCreditText.trim() || 'MOHAMMADI ACADEMY',
+        creditText: vfCreditText.trim() || POST_BRANDS[postBrand].headerText,
+        brand: postBrand,
         backgroundColor: frame.backgroundColor,
         accentColor: frame.accentColor,
         corners: vfCorners,
@@ -1202,7 +1334,7 @@ export default function PostManagerCMS() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mohammadi-academy-video-frame-${vfSource}-${vfFormat === 'vertical' ? '9x16' : '16x9'}.png`;
+      a.download = `frame-${postBrand}-${vfSource}-${vfFormat === 'vertical' ? '9x16' : '16x9'}.png`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -1283,14 +1415,15 @@ export default function PostManagerCMS() {
   };
 
   const copyForMuse = async (post: PlannedPost) => {
+    const brandCfg = POST_BRANDS[postBrand];
     const msg = [
-      'Post this on the Mohammadi Academy Facebook page:',
+      `Post this on the ${brandCfg.pageName} Facebook page:`,
       `Type: ${TYPE_META[post.type].label}`,
       `Title: ${post.title}`,
       `Text: ${post.text}`,
       post.mediaUrl ? `Media: ${post.mediaUrl}` : '',
       post.date ? `Scheduled: ${post.date}${post.time ? ` ${post.time}` : ''}` : '',
-      'Frame: emerald #071A16, gold #C89B3C, Mohammadi Academy logo',
+      `Frame: ${postBrand === 'academy' ? 'emerald #071A16' : 'navy #0C0D30'}, gold #C89B3C, ${postBrand === 'academy' ? 'Mohammadi Academy logo' : 'Quran The Ultimate Truth wordmark'}`,
     ].filter(Boolean).join('\n');
     try {
       await navigator.clipboard.writeText(msg);
@@ -1340,8 +1473,9 @@ export default function PostManagerCMS() {
           </h1>
           <p className="text-slate-400 mt-1 max-w-2xl">
             Plan every post — videos, text images and Islamic reminders — in one
-            place. Every post uses the same Mohammadi Academy frame, so the
-            page always looks consistent.
+            place. Every post uses the same frame for its page — Mohammadi
+            Academy or Quran The Ultimate Truth — so each page always looks
+            consistent.
           </p>
         </div>
         <button
@@ -1359,10 +1493,30 @@ export default function PostManagerCMS() {
         <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
           <h2 className="text-lg font-bold text-white mb-1">The shared frame</h2>
           <p className="text-slate-400 text-sm mb-5">
-            One frame for every post — the academy logo colours, emerald and gold.
-            Change it once here and every preview and download follows.
+            One frame for every post — switch the brand and the colours, header,
+            footer and logo follow. Change it once here and every preview and
+            download follows.
           </p>
           <div className="space-y-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Brand</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {(Object.keys(POST_BRANDS) as PostBrand[]).map(b => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => switchPostBrand(b)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      postBrand === b
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {POST_BRANDS[b].label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Header text</span>
               <input
@@ -1386,7 +1540,7 @@ export default function PostManagerCMS() {
                 onChange={e => setFrame({ ...frame, showLogo: e.target.checked })}
                 className="w-4 h-4 accent-amber-500"
               />
-              Show the academy logo in the frame
+              Show the brand logo / wordmark in the frame
             </label>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Colours</span>
@@ -1432,8 +1586,9 @@ export default function PostManagerCMS() {
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
               To post one of these on Facebook, send its text or image to Muse in
-              chat — Muse generates the framed image and posts it on the
-              Mohammadi Academy page, or schedules it for the date you picked.
+              chat — Muse generates the framed image and posts it on the{' '}
+              {POST_BRANDS[postBrand].pageName} page, or schedules it for the
+              date you picked.
             </p>
           </div>
         </section>
@@ -1449,11 +1604,15 @@ export default function PostManagerCMS() {
             <div className="absolute inset-[10px] border border-white/25 pointer-events-none" style={{ borderColor: `${frame.accentColor}66` }} />
             <div className="absolute inset-0 flex flex-col items-center justify-between py-8 px-8 text-center">
               {frame.showLogo ? (
-                <img src="/academy-logo.svg" alt="Mohammadi Academy logo" className="w-[104px] h-[104px] object-contain" />
+                POST_BRANDS[postBrand].logoUrl ? (
+                  <img src={POST_BRANDS[postBrand].logoUrl!} alt={`${POST_BRANDS[postBrand].label} logo`} className="w-[80px] h-[80px] object-contain" />
+                ) : (
+                  <span className="w-[36px] h-[36px] shrink-0" style={{ backgroundColor: frame.accentColor, transform: 'rotate(45deg)' }} />
+                )
               ) : (
-                <span className="h-[104px]" />
+                <span className="h-[80px]" />
               )}
-              <p className="font-serif font-bold tracking-[0.25em] text-[15px]" style={{ color: frame.accentColor }}>
+              <p className="font-serif font-bold tracking-[0.25em] text-[13px]" style={{ color: frame.accentColor }}>
                 {frame.headerText}
               </p>
               <div className="w-24 h-px mx-auto" style={{ backgroundColor: frame.accentColor }} />
@@ -1468,7 +1627,7 @@ export default function PostManagerCMS() {
                   {selected?.text || 'Your post text will appear here.'}
                 </p>
               </div>
-              <p className="font-serif font-bold tracking-[0.2em] text-[12px]" style={{ color: frame.accentColor }}>
+              <p className="font-serif font-bold tracking-[0.2em] text-[11px]" style={{ color: frame.accentColor }}>
                 {frame.footerText}
               </p>
             </div>
@@ -1709,8 +1868,8 @@ export default function PostManagerCMS() {
         <h2 className="text-lg font-bold text-white mb-1">Video frame generator</h2>
         <p className="text-slate-400 text-sm mb-5 max-w-2xl">
           For RationalBeliever and Merciful Servant videos: the same frame every
-          time — a solid emerald title bar on top, a solid emerald credit bar at the
-          bottom, in the academy colours. The bars are measured for each channel,
+          time — a solid title bar on top, a solid credit bar at the bottom, in
+          the selected brand's colours. The bars are measured for each channel,
           so they fill only the top and bottom areas and never cover the
           subtitles at the edges of the video. Upload a screenshot of your video
           to place the logo patch exactly over the real logo, then download the
@@ -1786,7 +1945,7 @@ export default function PostManagerCMS() {
                 <input
                   value={vfCreditText}
                   onChange={e => setVfCreditText(e.target.value)}
-                  placeholder="MOHAMMADI ACADEMY"
+                  placeholder={POST_BRANDS[postBrand].headerText}
                   className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
                 />
               </label>
@@ -1994,51 +2153,65 @@ export default function PostManagerCMS() {
                           height: `${((1370 - Math.max(1270, g.h - g.bottomBar)) / g.bottomBar) * 100}%`,
                         }}
                       >
-                        <img
-                          src="/academy-logo.svg"
-                          alt=""
-                          className="w-auto shrink-0"
-                          style={{ height: '72%' }}
-                        />
+                        {POST_BRANDS[postBrand].logoUrl ? (
+                          <img
+                            src={POST_BRANDS[postBrand].logoUrl!}
+                            alt=""
+                            className="w-auto shrink-0"
+                            style={{ height: '48%' }}
+                          />
+                        ) : (
+                          <span
+                            className="shrink-0"
+                            style={{ height: '48%', aspectRatio: '1', backgroundColor: frame.accentColor, transform: 'rotate(45deg)' }}
+                          />
+                        )}
                         <span className="min-w-0">
                           <span
                             className="block font-serif font-bold tracking-[0.15em] truncate"
-                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(32 * scale))}px` }}
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(26 * scale))}px` }}
                           >
-                            {vfCreditText || 'MOHAMMADI ACADEMY'}
+                            {vfCreditText || POST_BRANDS[postBrand].headerText}
                           </span>
                           <span
                             className="block font-serif font-bold tracking-[0.15em] truncate"
-                            style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(24 * scale))}px` }}
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(19 * scale))}px` }}
                           >
                             {frame.footerText}
                           </span>
                         </span>
                         <span
                           className="ml-auto shrink-0 font-serif font-bold truncate"
-                          style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(22 * scale))}px` }}
+                          style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(17 * scale))}px` }}
                         >
                           {vfSource === 'rationalbeliever' ? 'Clip: RationalBeliever' : 'Clip: Merciful Servant'}
                         </span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 px-3 h-full">
-                        <img
-                          src="/academy-logo.svg"
-                          alt=""
-                          className="w-auto shrink-0"
-                          style={{ height: `${(Math.min(g.bottomBar - 90, 200) / g.bottomBar) * 100}%` }}
-                        />
+                        {POST_BRANDS[postBrand].logoUrl ? (
+                          <img
+                            src={POST_BRANDS[postBrand].logoUrl!}
+                            alt=""
+                            className="w-auto shrink-0"
+                            style={{ height: `${(72 / g.bottomBar) * 100}%` }}
+                          />
+                        ) : (
+                          <span
+                            className="shrink-0"
+                            style={{ height: `${(72 / g.bottomBar) * 100}%`, aspectRatio: '1', backgroundColor: frame.accentColor, transform: 'rotate(45deg)' }}
+                          />
+                        )}
                         <span className="flex-1 text-center min-w-0">
                           <span
                             className="block font-serif font-bold tracking-[0.2em] truncate"
-                            style={{ color: frame.accentColor, fontSize: `${Math.max(10, Math.round(g.creditSize * scale))}px` }}
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(10, Math.round(Math.min(g.creditSize - 6, 30) * scale))}px` }}
                           >
-                            {vfCreditText || 'MOHAMMADI ACADEMY'}
+                            {vfCreditText || POST_BRANDS[postBrand].headerText}
                           </span>
                           <span
                             className="block font-serif font-bold tracking-[0.2em] truncate"
-                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(g.taglineSize * scale))}px` }}
+                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(Math.min(g.taglineSize - 5, 21) * scale))}px` }}
                           >
                             {frame.footerText}
                           </span>
@@ -2063,7 +2236,11 @@ export default function PostManagerCMS() {
                         onPointerDown={e => startPatchDrag(e, corner, 'move')}
                         title="Drag to move · drag the gold corner to resize"
                       >
-                        <img src="/academy-logo.svg" alt="Mohammadi Academy logo covering the original logo" className="w-[62%] h-[62%] object-contain pointer-events-none" />
+                        {POST_BRANDS[postBrand].logoUrl ? (
+                          <img src={POST_BRANDS[postBrand].logoUrl!} alt="Brand logo covering the original logo" className="w-[62%] h-[62%] object-contain pointer-events-none" />
+                        ) : (
+                          <span className="pointer-events-none" style={{ width: '40%', aspectRatio: '1', backgroundColor: frame.accentColor, transform: 'rotate(45deg)' }} />
+                        )}
                         <span className="absolute left-1 top-0.5 text-[9px] font-bold text-white/70 pointer-events-none">
                           {r.w} × {r.h}
                         </span>
