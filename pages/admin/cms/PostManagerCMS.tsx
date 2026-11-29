@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../../services/firebase';
 import {
   CalendarDays, Video, Type, Sparkles, Save, Plus, Pencil, Trash2,
   CheckCircle2, Download, Copy, X, Clock, Megaphone,
-  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Upload,
+  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Upload, Image as ImageIcon,
 } from 'lucide-react';
 
 type PostType = 'video' | 'text' | 'reminder';
@@ -575,6 +575,335 @@ async function renderVideoFramePng(opts: {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Thumbnail generator — YouTube 16:9 thumbnails and Reels 9:16 covers.
+// The SAME locked structure for both brands (Mohammadi Academy and Quran
+// The Ultimate Truth): full-bleed background → dark gradient overlay for
+// legibility → kicker line at the top → one big auto-fit title → brand
+// lockup (logo + name, tagline underneath) in the bottom-left corner.
+// Only the colours, name, logo and tagline change between brands.
+// Everything renders client-side on canvas — no API keys, no external
+// generation, no database. Text is measured and shrunk to fit, like the
+// other renderers in this file, so nothing ever overflows the frame.
+// ---------------------------------------------------------------------------
+
+type ThumbBrand = 'academy' | 'qtut';
+type ThumbFormat = 'wide' | 'tall';
+
+interface ThumbPreset {
+  name: string;
+  /** Base background colour. */
+  bg: string;
+  /** Radial glow colour, top right. */
+  glow: string;
+  /** Deep colour the gradient fades to at the bottom. */
+  deep: string;
+}
+
+interface ThumbBrandConfig {
+  label: string;
+  bg: string;
+  accent: string;
+  accentLight: string;
+  text: string;
+  name: string;
+  tagline: string;
+  titleFont: string;
+  /** null → no logo file: the wordmark stands alone with a gold mark. */
+  logoUrl: string | null;
+  presets: ThumbPreset[];
+}
+
+const THUMB_BRANDS: Record<ThumbBrand, ThumbBrandConfig> = {
+  academy: {
+    label: 'Mohammadi Academy',
+    bg: '#071A16',
+    accent: '#C89B3C',
+    accentLight: '#E5B85B',
+    text: '#FAF8F3',
+    name: 'MOHAMMADI ACADEMY',
+    tagline: 'Learn · Reflect · Grow',
+    titleFont: "'Playfair Display', Georgia, serif",
+    logoUrl: '/academy-logo.svg',
+    presets: [
+      { name: 'Emerald Night', bg: '#071A16', glow: '#0E745E', deep: '#04100D' },
+      { name: 'Deep Emerald', bg: '#0D2620', glow: '#0A5948', deep: '#071A16' },
+      { name: 'Obsidian Gold', bg: '#04100D', glow: '#C89B3C', deep: '#000000' },
+    ],
+  },
+  qtut: {
+    label: 'Quran The Ultimate Truth',
+    bg: '#0C0D30',
+    accent: '#C89B3C',
+    accentLight: '#E5B85B',
+    text: '#FFFFFF',
+    name: 'QURAN THE ULTIMATE TRUTH',
+    tagline: 'Quran · Truth · Guidance',
+    titleFont: "'Cinzel', 'Playfair Display', Georgia, serif",
+    logoUrl: null, // no QTUT logo file in the repo — text wordmark only
+    presets: [
+      { name: 'Midnight Navy', bg: '#0C0D30', glow: '#1B2A6B', deep: '#060714' },
+      { name: 'Deep Navy', bg: '#131B41', glow: '#2A3A8C', deep: '#0A0F2B' },
+      { name: 'Navy Gold', bg: '#0A0F2B', glow: '#C89B3C', deep: '#05070F' },
+    ],
+  },
+};
+
+interface ThumbGeom {
+  w: number;
+  h: number;
+  margin: number;
+  kickerSize: number;
+  kickerTracking: number;
+  kickerY: number;
+  titleSize: number;
+  titleTop: number;
+  titleBottom: number;
+  titleMaxLines: number;
+  logoSize: number;
+  nameSize: number;
+  nameTracking: number;
+  taglineSize: number;
+  taglineTracking: number;
+  lockupBottom: number;
+  ruleW: number;
+}
+
+// Same structure, different canvas size. The tall (Reels) geometry keeps
+// the kicker below the top ~269px Reels UI and the title in the upper
+// middle, clear of the bottom UI — only the bottom-left lockup sits
+// where Facebook's buttons can overlap it, as on any Reels cover.
+const THUMB_GEOM: Record<ThumbFormat, ThumbGeom> = {
+  wide: {
+    w: 1280, h: 720, margin: 64,
+    kickerSize: 30, kickerTracking: 9, kickerY: 64,
+    titleSize: 96, titleTop: 190, titleBottom: 480, titleMaxLines: 3,
+    logoSize: 76, nameSize: 30, nameTracking: 5,
+    taglineSize: 24, taglineTracking: 4,
+    lockupBottom: 630, ruleW: 120,
+  },
+  tall: {
+    w: 1080, h: 1920, margin: 72,
+    kickerSize: 34, kickerTracking: 9, kickerY: 320,
+    titleSize: 112, titleTop: 560, titleBottom: 1180, titleMaxLines: 3,
+    logoSize: 88, nameSize: 34, nameTracking: 5,
+    taglineSize: 26, taglineTracking: 4,
+    lockupBottom: 1760, ruleW: 130,
+  },
+};
+
+interface ThumbLayout {
+  kickerText: string;
+  kickerSize: number;
+  kickerTracking: number;
+  titleSize: number;
+  titleLines: string[];
+  nameSize: number;
+  nameTracking: number;
+  taglineSize: number;
+  taglineTracking: number;
+}
+
+/** X position of the lockup text (after the logo, or the gold mark). */
+function thumbLockupTextX(brand: ThumbBrandConfig, geom: ThumbGeom, showLogo: boolean): number {
+  if (!showLogo) return geom.margin;
+  if (brand.logoUrl) return geom.margin + geom.logoSize + 20;
+  return geom.margin + 44; // gold diamond + gap
+}
+
+/** Fit every line of the locked thumbnail structure inside the frame.
+ *  Used by both the PNG renderer and the live preview, so what you see
+ *  is exactly what you download. */
+function measureThumbnailLayout(
+  ctx: CanvasRenderingContext2D,
+  brand: ThumbBrandConfig,
+  geom: ThumbGeom,
+  title: string,
+  kicker: string,
+  showLogo: boolean,
+): ThumbLayout {
+  const maxW = geom.w - geom.margin * 2;
+  const textX = thumbLockupTextX(brand, geom, showLogo);
+  const lockupMaxW = geom.w - geom.margin - textX;
+
+  // Kicker: shrink, tighten tracking, then shorten with an ellipsis.
+  let kickerText = kicker.trim().toUpperCase();
+  let kickerSize = geom.kickerSize;
+  let kickerTracking = geom.kickerTracking;
+  const kickerW = (s: number, t: number) => {
+    ctx.font = `700 ${s}px 'Plus Jakarta Sans', Arial, sans-serif`;
+    return ctx.measureText(kickerText).width + t * Math.max(0, kickerText.length - 1);
+  };
+  while (kickerSize > 18 && kickerW(kickerSize, kickerTracking) > maxW) {
+    kickerSize -= 2;
+    kickerTracking = Math.max(3, kickerTracking - 1);
+  }
+  while (kickerText.length > 1 && kickerW(kickerSize, kickerTracking) > maxW) {
+    kickerText = kickerText.slice(0, -2) + '…';
+  }
+
+  // Title: shrink until it fits in at most 3 lines inside its zone,
+  // and no single line is wider than the frame.
+  let titleSize = geom.titleSize;
+  let titleLines: string[] = [];
+  const zoneH = geom.titleBottom - geom.titleTop;
+  while (titleSize >= 28) {
+    ctx.font = `800 ${titleSize}px ${brand.titleFont}`;
+    titleLines = title ? wrapText(ctx, title, maxW) : [];
+    const blockH = titleLines.length * titleSize * 1.15;
+    const widest = titleLines.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
+    if (titleLines.length <= geom.titleMaxLines && blockH <= zoneH && widest <= maxW) break;
+    titleSize -= 4;
+  }
+
+  // Brand name: shrink + tighten tracking until it fits the lockup.
+  let nameSize = geom.nameSize;
+  let nameTracking = geom.nameTracking;
+  while (nameSize > 18) {
+    ctx.font = `700 ${nameSize}px ${brand.titleFont}`;
+    const w = ctx.measureText(brand.name).width + nameTracking * Math.max(0, brand.name.length - 1);
+    if (w <= lockupMaxW) break;
+    nameSize -= 2;
+    nameTracking = Math.max(2, nameTracking - 1);
+  }
+
+  // Tagline: same guard as the name.
+  let taglineSize = geom.taglineSize;
+  let taglineTracking = geom.taglineTracking;
+  while (taglineSize > 16) {
+    ctx.font = `700 ${taglineSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+    const w = ctx.measureText(brand.tagline).width + taglineTracking * Math.max(0, brand.tagline.length - 1);
+    if (w <= lockupMaxW) break;
+    taglineSize -= 2;
+    taglineTracking = Math.max(2, taglineTracking - 1);
+  }
+
+  return { kickerText, kickerSize, kickerTracking, titleSize, titleLines, nameSize, nameTracking, taglineSize, taglineTracking };
+}
+
+async function renderThumbnailPng(opts: {
+  brand: ThumbBrand;
+  format: ThumbFormat;
+  preset: number;
+  title: string;
+  kicker: string;
+  bgImage: HTMLImageElement | null;
+  showLogo: boolean;
+}): Promise<Blob> {
+  const brand = THUMB_BRANDS[opts.brand];
+  const geom = THUMB_GEOM[opts.format];
+  const preset = brand.presets[opts.preset] ?? brand.presets[0];
+  const W = geom.w;
+  const H = geom.h;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not available');
+
+  // 1. Full-bleed background: uploaded photo (cover-fit) or gradient preset.
+  if (opts.bgImage) {
+    const iw = opts.bgImage.naturalWidth;
+    const ih = opts.bgImage.naturalHeight;
+    const scale = Math.max(W / iw, H / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(opts.bgImage, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else {
+    ctx.fillStyle = preset.bg;
+    ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W * 0.78, H * 0.12, 0, W * 0.78, H * 0.12, W * 0.75);
+    glow.addColorStop(0, preset.glow);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+    const deep = ctx.createLinearGradient(0, H * 0.4, 0, H);
+    deep.addColorStop(0, 'rgba(0,0,0,0)');
+    deep.addColorStop(1, preset.deep);
+    ctx.fillStyle = deep;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 2. Dark gradient overlay for legibility, heavier at the bottom.
+  const shade = ctx.createLinearGradient(0, 0, 0, H);
+  shade.addColorStop(0, 'rgba(0,0,0,0.35)');
+  shade.addColorStop(0.45, 'rgba(0,0,0,0.25)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.72)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, H);
+
+  const layout = measureThumbnailLayout(ctx, brand, geom, opts.title, opts.kicker, opts.showLogo);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  // 3. Kicker at the top + gold rule under it.
+  if (layout.kickerText) {
+    ctx.fillStyle = brand.accentLight;
+    ctx.font = `700 ${layout.kickerSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = `${layout.kickerTracking}px`;
+    ctx.fillText(layout.kickerText, geom.margin, geom.kickerY + layout.kickerSize);
+    (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+    ctx.fillStyle = brand.accent;
+    ctx.fillRect(geom.margin, geom.kickerY + layout.kickerSize + 22, geom.ruleW, 4);
+  }
+
+  // 4. Big title, auto-fit, max 3 lines, centred in its zone.
+  const titleLineH = layout.titleSize * 1.15;
+  const titleBlockH = layout.titleLines.length * titleLineH;
+  let ty = geom.titleTop + (geom.titleBottom - geom.titleTop - titleBlockH) / 2 + titleLineH * 0.82;
+  ctx.fillStyle = brand.text;
+  ctx.font = `800 ${layout.titleSize}px ${brand.titleFont}`;
+  for (const line of layout.titleLines) {
+    ctx.fillText(line, geom.margin, ty);
+    ty += titleLineH;
+  }
+
+  // 5. Brand lockup, bottom left: logo + name, tagline underneath.
+  const nameBaseline = geom.lockupBottom;
+  const taglineBaseline = geom.lockupBottom + layout.taglineSize + 14;
+  const textX = thumbLockupTextX(brand, geom, opts.showLogo);
+  if (opts.showLogo && brand.logoUrl) {
+    try {
+      const logo = await loadImage(brand.logoUrl);
+      const blockTop = nameBaseline - layout.nameSize * 0.8;
+      const blockBottom = taglineBaseline;
+      const logoY = (blockTop + blockBottom) / 2 - geom.logoSize / 2;
+      ctx.drawImage(logo, geom.margin, logoY, geom.logoSize, geom.logoSize);
+    } catch (e) { /* logo missing — wordmark still renders */ }
+  } else if (opts.showLogo) {
+    // QTUT has no logo file: a small gold diamond marks the wordmark.
+    const d = 14;
+    const cx = geom.margin + d;
+    const cy = nameBaseline - layout.nameSize / 2;
+    ctx.fillStyle = brand.accent;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - d);
+    ctx.lineTo(cx + d, cy);
+    ctx.lineTo(cx, cy + d);
+    ctx.lineTo(cx - d, cy);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = brand.accent;
+  ctx.font = `700 ${layout.nameSize}px ${brand.titleFont}`;
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = `${layout.nameTracking}px`;
+  ctx.fillText(brand.name, textX, nameBaseline);
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+  ctx.fillStyle = brand.text;
+  ctx.globalAlpha = 0.9;
+  ctx.font = `700 ${layout.taglineSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = `${layout.taglineTracking}px`;
+  ctx.fillText(brand.tagline, textX, taglineBaseline);
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+  ctx.globalAlpha = 1;
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
+  });
+}
+
 export default function PostManagerCMS() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -880,6 +1209,76 @@ export default function PostManagerCMS() {
       alert('Could not make the frame. Please try again.');
     } finally {
       setVfDownloading(false);
+    }
+  };
+
+  // Thumbnail generator (YouTube 16:9 + Reels 9:16 covers). Local state
+  // only — nothing is saved to the database, no API keys.
+  const [tgBrand, setTgBrand] = useState<ThumbBrand>('academy');
+  const [tgFormat, setTgFormat] = useState<ThumbFormat>('wide');
+  const [tgTitle, setTgTitle] = useState('');
+  const [tgKicker, setTgKicker] = useState('');
+  const [tgPreset, setTgPreset] = useState(0);
+  const [tgBgImage, setTgBgImage] = useState<string | null>(null);
+  const [tgBgName, setTgBgName] = useState('');
+  const [tgBgImgEl, setTgBgImgEl] = useState<HTMLImageElement | null>(null);
+  const [tgShowLogo, setTgShowLogo] = useState(true);
+  const [tgDownloading, setTgDownloading] = useState(false);
+  // The live preview measures with the same layout function as the PNG
+  // renderer, so what you see is exactly what you download.
+  const tgPreviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tgLayout = useMemo(() => {
+    if (!tgPreviewCanvasRef.current) tgPreviewCanvasRef.current = document.createElement('canvas');
+    const c = tgPreviewCanvasRef.current.getContext('2d');
+    if (!c) return null;
+    return measureThumbnailLayout(c, THUMB_BRANDS[tgBrand], THUMB_GEOM[tgFormat], tgTitle, tgKicker, tgShowLogo);
+  }, [tgBrand, tgFormat, tgTitle, tgKicker, tgShowLogo]);
+
+  const onTgBgImage = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result);
+      setTgBgImage(url);
+      setTgBgName(file.name);
+      loadImage(url).then(setTgBgImgEl).catch(() => setTgBgImgEl(null));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearTgBgImage = () => {
+    setTgBgImage(null);
+    setTgBgName('');
+    setTgBgImgEl(null);
+  };
+
+  const downloadThumbnail = async () => {
+    if (!tgTitle.trim() && !tgKicker.trim()) {
+      alert('Add a title or a kicker first — the thumbnail needs words on it.');
+      return;
+    }
+    setTgDownloading(true);
+    try {
+      const blob = await renderThumbnailPng({
+        brand: tgBrand,
+        format: tgFormat,
+        preset: tgPreset,
+        title: tgTitle.trim(),
+        kicker: tgKicker.trim(),
+        bgImage: tgBgImgEl,
+        showLogo: tgShowLogo,
+      });
+      const geom = THUMB_GEOM[tgFormat];
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `thumbnail-${tgBrand}-${geom.w}x${geom.h}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('Could not make the thumbnail. Please try again.');
+    } finally {
+      setTgDownloading(false);
     }
   };
 
@@ -1686,6 +2085,311 @@ export default function PostManagerCMS() {
               y 1270–1370, and y 1450–1920 is left blank for Facebook's buttons
               and caption. Put your subtitles in CapCut at y 1265–1430. Cover
               patches are off by default — turn one on above only if you need it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Thumbnail generator — YouTube 16:9 thumbnails + Reels 9:16 covers */}
+      <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 className="text-lg font-bold text-white mb-1 flex items-center gap-2">
+          <ImageIcon size={18} />
+          Thumbnail generator
+        </h2>
+        <p className="text-slate-400 text-sm mb-5 max-w-2xl">
+          High-quality thumbnails in the same locked structure every time —
+          background, kicker, one big title, brand lockup in the bottom-left
+          corner. Switch the brand and only the colours, name and logo change,
+          so the Academy and Quran The Ultimate Truth pages always look like
+          themselves. Made entirely in your browser — no AI, no uploads, no
+          extra cost. Type the title, add a background photo if you have one,
+          and download the PNG.
+        </p>
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Brand</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {(Object.keys(THUMB_BRANDS) as ThumbBrand[]).map(b => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => { setTgBrand(b); setTgPreset(0); }}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      tgBrand === b
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {THUMB_BRANDS[b].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Size</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {([
+                  { id: 'wide', label: 'YouTube thumbnail 16:9 — 1280 × 720' },
+                  { id: 'tall', label: 'Reels cover 9:16 — 1080 × 1920' },
+                ] as const).map(f => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setTgFormat(f.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      tgFormat === f.id
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Title (big, up to 3 lines)</span>
+              <input
+                value={tgTitle}
+                onChange={e => setTgTitle(e.target.value)}
+                placeholder="e.g. What Does Islam Say About Jesus?"
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Kicker / series line (top)</span>
+              <input
+                value={tgKicker}
+                onChange={e => setTgKicker(e.target.value)}
+                placeholder="e.g. Who Is Allah? · Part 3"
+                className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none"
+              />
+            </label>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Background</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {THUMB_BRANDS[tgBrand].presets.map((p, i) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => setTgPreset(i)}
+                    className={`px-3 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      tgPreset === i && !tgBgImage
+                        ? 'border-amber-400 text-white bg-white/10'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    <span
+                      className="inline-block w-3 h-3 rounded-full mr-2 align-middle"
+                      style={{ background: `linear-gradient(135deg, ${p.bg}, ${p.glow})` }}
+                    />
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                {tgBgImage ? 'Your photo is the background — the gradient is off until you remove it.' : 'Gradient background. Upload a photo below to use it instead.'}
+              </p>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Background photo (optional)</span>
+              <p className="text-xs text-slate-500 mt-1">A photo fills the whole thumbnail behind the title. It never leaves your browser.</p>
+              <div className="flex items-center gap-2 mt-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5 cursor-pointer">
+                  <Upload size={14} />
+                  Upload photo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={e => {
+                      onTgBgImage(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {tgBgImage && (
+                  <>
+                    <span className="text-xs text-slate-400 truncate max-w-[160px]">{tgBgName}</span>
+                    <button type="button" onClick={clearTgBgImage} className="px-3 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5">
+                      Remove
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={tgShowLogo}
+                onChange={e => setTgShowLogo(e.target.checked)}
+                className="w-4 h-4 accent-amber-500"
+              />
+              Show the brand logo / wordmark in the corner
+              {tgBrand === 'qtut' && <span className="text-xs text-slate-500">(gold mark + wordmark — no logo file exists for this page)</span>}
+            </label>
+            <button
+              onClick={downloadThumbnail}
+              disabled={tgDownloading}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full text-sm font-bold hover:from-primary-400 hover:to-accent-400 transition-all disabled:opacity-50"
+            >
+              <Download size={16} />
+              {tgDownloading
+                ? 'Making thumbnail…'
+                : `Download thumbnail (${THUMB_GEOM[tgFormat].w} × ${THUMB_GEOM[tgFormat].h})`}
+            </button>
+          </div>
+
+          {/* Live preview — same layout math as the PNG download */}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Preview</p>
+            {(() => {
+              const brand = THUMB_BRANDS[tgBrand];
+              const geom = THUMB_GEOM[tgFormat];
+              const preset = brand.presets[tgPreset] ?? brand.presets[0];
+              const previewW = tgFormat === 'wide' ? 520 : 300;
+              const scale = previewW / geom.w;
+              const L = tgLayout;
+              const marginPct = (geom.margin / geom.w) * 100;
+              const titleTopPct = (geom.titleTop / geom.h) * 100;
+              const titleZoneHPct = ((geom.titleBottom - geom.titleTop) / geom.h) * 100;
+              const taglineBaseline = geom.lockupBottom + (L?.taglineSize ?? geom.taglineSize) + 14;
+              const lockupBottomPct = ((geom.h - taglineBaseline) / geom.h) * 100;
+              const titleSize = (L?.titleSize ?? geom.titleSize) * scale;
+              return (
+                <div
+                  className={`relative overflow-hidden rounded-xl border border-white/10 mx-auto w-full ${
+                    tgFormat === 'wide' ? 'aspect-video max-w-[520px]' : 'aspect-[9/16] max-w-[300px]'
+                  }`}
+                >
+                  {tgBgImage ? (
+                    <img src={tgBgImage} alt="Thumbnail background" className="absolute inset-0 w-full h-full object-cover" />
+                  ) : (
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background: `radial-gradient(ellipse 90% 70% at 78% 12%, ${preset.glow} 0%, transparent 60%), linear-gradient(180deg, ${preset.bg} 0%, ${preset.deep} 100%)`,
+                      }}
+                    />
+                  )}
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.72) 100%)' }}
+                  />
+                  {(L?.kickerText ?? tgKicker.trim()) && (
+                    <div
+                      className="absolute"
+                      style={{ left: `${marginPct}%`, top: `${(geom.kickerY / geom.h) * 100}%` }}
+                    >
+                      <span
+                        className="block font-bold uppercase"
+                        style={{
+                          color: brand.accentLight,
+                          fontSize: `${Math.max(8, (L?.kickerSize ?? geom.kickerSize) * scale)}px`,
+                          letterSpacing: `${Math.max(1, (L?.kickerTracking ?? geom.kickerTracking) * scale)}px`,
+                          fontFamily: "'Plus Jakarta Sans', Arial, sans-serif",
+                        }}
+                      >
+                        {L?.kickerText ?? tgKicker.trim().toUpperCase()}
+                      </span>
+                      <span
+                        className="block mt-2"
+                        style={{ width: `${geom.ruleW * scale}px`, height: `${Math.max(2, 4 * scale)}px`, backgroundColor: brand.accent }}
+                      />
+                    </div>
+                  )}
+                  <div
+                    className="absolute flex flex-col justify-center"
+                    style={{
+                      left: `${marginPct}%`,
+                      width: `${((geom.w - geom.margin * 2) / geom.w) * 100}%`,
+                      top: `${titleTopPct}%`,
+                      height: `${titleZoneHPct}%`,
+                    }}
+                  >
+                    {(L?.titleLines?.length ?? 0) > 0 ? (
+                      L!.titleLines.map((line, i) => (
+                        <span
+                          key={i}
+                          className="block font-extrabold"
+                          style={{
+                            color: brand.text,
+                            fontSize: `${titleSize}px`,
+                            lineHeight: 1.15,
+                            fontFamily: brand.titleFont,
+                          }}
+                        >
+                          {line}
+                        </span>
+                      ))
+                    ) : (
+                      <span
+                        className="block font-extrabold text-white/40"
+                        style={{ fontSize: `${titleSize}px`, lineHeight: 1.15, fontFamily: brand.titleFont }}
+                      >
+                        Your title
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    className="absolute flex items-center"
+                    style={{ left: `${marginPct}%`, bottom: `${lockupBottomPct}%`, gap: `${20 * scale}px` }}
+                  >
+                    {tgShowLogo && brand.logoUrl && (
+                      <img
+                        src={brand.logoUrl}
+                        alt=""
+                        style={{ height: `${geom.logoSize * scale}px`, width: `${geom.logoSize * scale}px` }}
+                        className="shrink-0 object-contain"
+                      />
+                    )}
+                    {tgShowLogo && !brand.logoUrl && (
+                      <span
+                        className="shrink-0"
+                        style={{
+                          width: `${28 * scale}px`,
+                          height: `${28 * scale}px`,
+                          backgroundColor: brand.accent,
+                          transform: 'rotate(45deg)',
+                        }}
+                      />
+                    )}
+                    <span className="min-w-0">
+                      <span
+                        className="block font-bold truncate"
+                        style={{
+                          color: brand.accent,
+                          fontSize: `${Math.max(9, (L?.nameSize ?? geom.nameSize) * scale)}px`,
+                          letterSpacing: `${Math.max(1, (L?.nameTracking ?? geom.nameTracking) * scale)}px`,
+                          fontFamily: brand.titleFont,
+                        }}
+                      >
+                        {brand.name}
+                      </span>
+                      <span
+                        className="block font-bold truncate"
+                        style={{
+                          color: brand.text,
+                          opacity: 0.9,
+                          fontSize: `${Math.max(8, (L?.taglineSize ?? geom.taglineSize) * scale)}px`,
+                          letterSpacing: `${Math.max(1, (L?.taglineTracking ?? geom.taglineTracking) * scale)}px`,
+                          fontFamily: "'Plus Jakarta Sans', Arial, sans-serif",
+                          marginTop: `${6 * scale}px`,
+                        }}
+                      >
+                        {brand.tagline}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+            <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+              The download is the exact preview, at full size. On a Reels cover
+              the bottom of the image sits under Facebook's buttons, so keep the
+              title in the upper half — the kicker and title already are. The
+              lockup never moves: bottom left, on both brands and both sizes.
             </p>
           </div>
         </div>
