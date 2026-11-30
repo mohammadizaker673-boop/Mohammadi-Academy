@@ -340,8 +340,8 @@ type VideoFormat = 'vertical' | 'horizontal';
 // lockup at y 1270-1370 (left of x=880), y 1265-1430 is kept free for the
 // subtitles added in CapCut, and y 1450-1920 stays blank emerald.
 // Logo-cover patches are OFF by default: hiding a channel's logo
-// downranks reach under Meta's unoriginal-content rules, so the frame
-// credits the source channel instead (see SOURCE_CREDIT).
+// downranks reach under Meta's unoriginal-content rules, so patches stay
+// off unless you turn one on.
 interface FrameGeom {
   w: number;
   h: number;
@@ -359,9 +359,8 @@ type VideoSource = 'rationalbeliever' | 'mercifulservant';
 
 // Logo-cover patches are OFF by default (since 2026-11-29, per Gemini's
 // Facebook analysis: hiding a channel's logo downranks reach under Meta's
-// unoriginal-content rules — the frame credits the source instead, see
-// SOURCE_CREDIT below). The corner toggles below still let the user turn
-// a patch on for a specific frame; the usual corners are documented here.
+// unoriginal-content rules). The corner toggles below still let the user
+// turn a patch on for a specific frame; the usual corners are documented here.
 const SOURCE_DEFAULT_CORNERS: Record<VideoSource, CoverCorner[]> = {
   rationalbeliever: [],
   mercifulservant: [],
@@ -420,16 +419,11 @@ function getFrameGeom(format: VideoFormat, source: VideoSource): FrameGeom {
 
 // Facebook safe zones for vertical 9:16 frames (Gemini analysis
 // 2026-11-29): title strictly y 300-590 (y 0-290 stays empty solid bar),
-// compact branding lockup y 1270-1370 left of x=880, y 1265-1430 kept
-// free for CapCut subtitles, y 1450-1920 blank for Facebook's UI.
+// small logo only y 1270-1370 left of x=880 (no name, tagline or source
+// credit text), y 1265-1430 kept free for CapCut subtitles, y 1450-1920
+// blank for Facebook's UI.
 const VERTICAL_TITLE_ZONE = { top: 300, bottom: 590 };
 const VERTICAL_BRAND_ZONE = { top: 1270, bottom: 1370 };
-
-// Source credit printed in the branding lockup instead of a cover patch.
-const SOURCE_CREDIT: Record<VideoSource, string> = {
-  rationalbeliever: 'Clip: RationalBeliever',
-  mercifulservant: 'Clip: Merciful Servant',
-};
 
 type CoverCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
@@ -552,24 +546,23 @@ async function renderVideoFramePng(opts: {
     ty += lineH;
   }
 
-  // Branding. Vertical frames use a compact lockup in the Facebook safe
-  // zone y 1270-1370, left of x=880 (clear of the right-hand action
-  // buttons): small logo + name + tagline in one row, with a small
-  // "Clip: <channel>" credit at the right. y 1450-1920 stays blank emerald
-  // for Facebook's UI, and y 1265-1430 is kept free for the subtitles
-  // added in CapCut. The lockup starts at the top of the bottom bar so
-  // it never overlaps the video band.
+  // Branding. Vertical frames show only the small logo in the Facebook
+  // safe zone y 1270-1370, left of x=880 (clear of the right-hand action
+  // buttons) — no brand name, tagline or source credit text. y 1450-1920
+  // stays blank emerald for Facebook's UI, and y 1265-1430 is kept free
+  // for the subtitles added in CapCut. The logo starts at the top of the
+  // bottom bar so it never overlaps the video band. (The horizontal frame
+  // still shows the name + tagline in its bottom bar — see below.)
   if (opts.format === 'vertical') {
     const brandTop = Math.max(VERTICAL_BRAND_ZONE.top, H - g.bottomBar);
     const brandBottom = VERTICAL_BRAND_ZONE.bottom;
     const brandMid = (brandTop + brandBottom) / 2;
-    // Small lockup logo (48px, was 72) so the title stays dominant.
+    // Small logo (48px, was 72) so the title stays dominant.
     const brandLogo = 48;
-    const textX = logo ? 104 : 88;
     if (logo) {
       ctx.drawImage(logo, 40, brandMid - brandLogo / 2, brandLogo, brandLogo);
     } else {
-      // No logo file for this brand: a small gold diamond marks the wordmark.
+      // No logo file for this brand: a small gold diamond in its place.
       const d = 14;
       const cx = 56;
       ctx.fillStyle = opts.accentColor;
@@ -581,42 +574,6 @@ async function renderVideoFramePng(opts: {
       ctx.closePath();
       ctx.fill();
     }
-    ctx.fillStyle = opts.accentColor;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    // Name, shrunk to fit if the user types a long one.
-    let nameSize = 26;
-    const maxNameW = 860 - textX - 280;
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = '4px';
-    while (nameSize > 18) {
-      ctx.font = `700 ${nameSize}px ${brandCfg.titleFont}`;
-      if (ctx.measureText(opts.creditText).width <= maxNameW) break;
-      nameSize -= 2;
-    }
-    const nameW = ctx.measureText(opts.creditText).width;
-    ctx.fillText(opts.creditText, textX, brandMid - 15);
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = '3px';
-    // Tagline, shrunk to fit if the user types a long one.
-    let taglineSize = 19;
-    while (taglineSize > 14) {
-      ctx.font = `700 ${taglineSize}px ${brandCfg.titleFont}`;
-      if (ctx.measureText(opts.footerText).width <= 860 - textX) break;
-      taglineSize -= 2;
-    }
-    ctx.fillText(opts.footerText, textX, brandMid + 17);
-    // Source credit, right-aligned to x=860, shrunk if it would crowd the name.
-    const credit = SOURCE_CREDIT[opts.source];
-    let creditSize = 17;
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = '2px';
-    ctx.font = `700 ${creditSize}px ${brandCfg.titleFont}`;
-    while (creditSize > 13 && 860 - ctx.measureText(credit).width < textX + nameW + 24) {
-      creditSize -= 2;
-      ctx.font = `700 ${creditSize}px ${brandCfg.titleFont}`;
-    }
-    ctx.textAlign = 'right';
-    ctx.fillText(credit, 860, brandMid);
-    ctx.textAlign = 'center';
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
   } else {
     // Bottom bar: brand logo at the left (72px, smaller so the title stays
     // dominant), name + tagline centred as one block in the middle.
@@ -1040,9 +997,9 @@ export default function PostManagerCMS() {
   const [vfTitle, setVfTitle] = useState('');
   const [vfSource, setVfSource] = useState<'rationalbeliever' | 'mercifulservant'>('rationalbeliever');
   const [vfFormat, setVfFormat] = useState<VideoFormat>('vertical');
-  // Corners to cover: none by default (see SOURCE_DEFAULT_CORNERS) — the
-  // frame credits the source channel instead of hiding its logo. The
-  // toggles below still let the user turn a patch on for a frame.
+  // Corners to cover: none by default (see SOURCE_DEFAULT_CORNERS) — hiding
+  // the original logo downranks reach, so patches stay off unless needed.
+  // The toggles below still let the user turn a patch on for a frame.
   const [vfCorners, setVfCorners] = useState<CoverCorner[]>([]);
   const [vfCoverSize, setVfCoverSize] = useState<keyof FrameGeom['cover']>('medium');
   const [vfDownloading, setVfDownloading] = useState(false);
@@ -1061,7 +1018,8 @@ export default function PostManagerCMS() {
     rect: PatchRect;
     scale: number;
   }>(null);
-  // Bottom-bar text for the video frame (editable below).
+  // Bottom-bar text for the video frame (editable below) — shown on the
+  // horizontal frame only; the vertical frame shows just the small logo.
   const [vfCreditText, setVfCreditText] = useState('MOHAMMADI ACADEMY');
   // Post brand for the shared frame, the post images and the video frames.
   // Switching a brand resets the frame to that brand's colours, header,
@@ -1079,6 +1037,28 @@ export default function PostManagerCMS() {
   // Reference image uploaded to place the logo patch exactly (preview only).
   const [vfRefImage, setVfRefImage] = useState<string | null>(null);
   const [vfRefName, setVfRefName] = useState('');
+  // "From sample image" frame mode: upload a finished 9:16 design, cut
+  // the middle video band to transparent, lay the PNG over the video in
+  // CapCut. The sample carries its own design — brand colours do not
+  // apply to it. Client-side only, nothing is sent to a server.
+  const [vfMode, setVfMode] = useState<'standard' | 'sample'>('standard');
+  const [vfSampleImage, setVfSampleImage] = useState<string | null>(null);
+  const [vfSampleName, setVfSampleName] = useState('');
+  const [vfSampleImgEl, setVfSampleImgEl] = useState<HTMLImageElement | null>(null);
+  // Transparent window as fractions of the image height. Defaults
+  // 30%–62% — the middle band of a 9:16 design (for the user's sample:
+  // y 510–1042 of 1672).
+  const [vfSampleTop, setVfSampleTop] = useState(0.30);
+  const [vfSampleBottom, setVfSampleBottom] = useState(0.62);
+  const [vfSampleDownloading, setVfSampleDownloading] = useState(false);
+  const vfSamplePreviewRef = useRef<HTMLDivElement | null>(null);
+  const vfSampleDragRef = useRef<null | {
+    edge: 'top' | 'bottom';
+    startY: number;
+    startTop: number;
+    startBottom: number;
+    scale: number;
+  }>(null);
 
   // The page must never sit on "Loading…" forever: if the database read
   // does not finish in 8 seconds (slow or blocked connection to Firestore),
@@ -1313,6 +1293,91 @@ export default function PostManagerCMS() {
     if (vfRefImage) URL.revokeObjectURL(vfRefImage);
     setVfRefImage(null);
     setVfRefName('');
+  };
+
+  const onSampleImage = (file: File | undefined) => {
+    if (!file) return;
+    if (vfSampleImage) URL.revokeObjectURL(vfSampleImage);
+    const url = URL.createObjectURL(file);
+    setVfSampleImage(url);
+    setVfSampleName(file.name);
+    // Reset the window to the default middle band for the new image.
+    setVfSampleTop(0.30);
+    setVfSampleBottom(0.62);
+    loadImage(url).then(setVfSampleImgEl).catch(() => setVfSampleImgEl(null));
+  };
+
+  const clearSampleImage = () => {
+    if (vfSampleImage) URL.revokeObjectURL(vfSampleImage);
+    setVfSampleImage(null);
+    setVfSampleName('');
+    setVfSampleImgEl(null);
+  };
+
+  // Drag a top/bottom edge of the transparent window in the sample
+  // preview. Same window pointermove / pointerup pattern as the
+  // logo-patch drag above; the window always stays at least 5% tall.
+  const startSampleDrag = (e: React.PointerEvent, edge: 'top' | 'bottom') => {
+    e.preventDefault();
+    e.stopPropagation();
+    const host = vfSamplePreviewRef.current;
+    const img = vfSampleImgEl;
+    if (!host || !img) return;
+    const scale = host.getBoundingClientRect().height / img.naturalHeight;
+    vfSampleDragRef.current = { edge, startY: e.clientY, startTop: vfSampleTop, startBottom: vfSampleBottom, scale };
+    const onMove = (ev: PointerEvent) => {
+      const d = vfSampleDragRef.current;
+      if (!d) return;
+      const dy = (ev.clientY - d.startY) / d.scale / img.naturalHeight;
+      if (d.edge === 'top') {
+        setVfSampleTop(Math.min(Math.max(0, d.startTop + dy), d.startBottom - 0.05));
+      } else {
+        setVfSampleBottom(Math.min(Math.max(d.startTop + 0.05, d.startBottom + dy), 1));
+      }
+    };
+    const onUp = () => {
+      vfSampleDragRef.current = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  // Download the sample with its video band cut to fully transparent.
+  // Output size = the upload's size; everything outside the window is
+  // pixel-identical to the upload (drawImage + clearRect, lossless PNG).
+  const downloadSampleFrame = async () => {
+    const img = vfSampleImgEl;
+    if (!img) {
+      alert('Upload a sample image first.');
+      return;
+    }
+    setVfSampleDownloading(true);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('No canvas context');
+      ctx.drawImage(img, 0, 0);
+      const top = Math.round(vfSampleTop * img.naturalHeight);
+      const bottom = Math.round(vfSampleBottom * img.naturalHeight);
+      ctx.clearRect(0, top, img.naturalWidth, bottom - top);
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `frame-sample-${img.naturalWidth}x${img.naturalHeight}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('Could not make the frame. Please try again.');
+    } finally {
+      setVfSampleDownloading(false);
+    }
   };
 
   const downloadVideoFrame = async () => {
@@ -1925,10 +1990,57 @@ export default function PostManagerCMS() {
           to place the logo patch exactly over the real logo, then download the
           frame and lay it on the track above the video in CapCut. Your video
           shows through the middle, and the solid patch covers the original
-          channel logo in the corner you pick.
+          channel logo in the corner you pick. Or switch to 'From sample image'
+          below to cut the video band out of a finished 9:16 design instead.
         </p>
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="space-y-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Brand</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {(Object.keys(POST_BRANDS) as PostBrand[]).map(b => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => switchPostBrand(b)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      postBrand === b
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {POST_BRANDS[b].label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">Switches the frame colours, logo and bottom name — the same brand switch as “The shared frame” above.</p>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Frame mode</span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {([
+                  { id: 'standard', label: 'Standard frame' },
+                  { id: 'sample', label: 'From sample image' },
+                ] as const).map(m => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setVfMode(m.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      vfMode === m.id
+                        ? 'bg-white/10 border-amber-400 text-white'
+                        : 'border-white/15 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              {vfMode === 'sample' && (
+                <p className="text-xs text-slate-500 mt-1">The sample carries its own design — the brand above does not change the sample cut.</p>
+              )}
+            </div>
+            {vfMode === 'standard' && <>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Source video</span>
               <div className="flex flex-wrap gap-2 mt-2">
@@ -2009,9 +2121,10 @@ export default function PostManagerCMS() {
                 />
               </label>
             </div>
+            <p className="text-xs text-slate-500 -mt-1">Shown on the horizontal frame only — the vertical (Reels) frame shows just the small logo, no text.</p>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Where is the original logo? (pick all that apply)</span>
-              <p className="text-xs text-slate-500 mt-1">Cover patches are off by default — Facebook downranks clips whose original logo is hidden, so the frame credits the source channel instead (RationalBeliever: bottom right, Merciful Servant: top left). Turn a patch on only if you need it, then drag it in the preview to move it, or its gold corner to resize it.</p>
+              <p className="text-xs text-slate-500 mt-1">Cover patches are off by default — Facebook downranks clips whose original logo is hidden (RationalBeliever: bottom right, Merciful Servant: top left). Turn a patch on only if you need it, then drag it in the preview to move it, or its gold corner to resize it.</p>
               <div className="flex flex-wrap gap-2 mt-2">
                 {COVER_CORNERS.map(c => {
                   const on = vfCorners.includes(c.id);
@@ -2134,12 +2247,101 @@ export default function PostManagerCMS() {
                 ? 'Making frame…'
                 : `Download frame (${vfFormat === 'vertical' ? '1080 × 1920' : '1920 × 1080'}, transparent)`}
             </button>
+            </>}
+            {vfMode === 'sample' && (
+              <>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Sample image (9:16)</span>
+                  <p className="text-xs text-slate-500 mt-1">Upload a finished 9:16 design — the top and bottom panels stay exactly as uploaded, and the middle video band is cut out to transparent. Preview only until you download; nothing is sent to a server.</p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5 cursor-pointer">
+                      <Upload size={14} />
+                      Upload image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={e => {
+                          onSampleImage(e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {vfSampleImage && (
+                      <>
+                        <span className="text-xs text-slate-400 truncate max-w-[160px]">{vfSampleName}</span>
+                        <button type="button" onClick={clearSampleImage} className="px-3 py-2 rounded-full text-xs font-bold border border-white/15 text-slate-300 hover:bg-white/5">
+                          Remove
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Transparent window (video area)</span>
+                  <p className="text-xs text-slate-500 mt-1">Drag the gold edges in the preview, or type the exact y values in the uploaded image's pixels. The window always stays at least 5% of the height tall.</p>
+                  <div className="grid grid-cols-2 gap-3 mt-2">
+                    <label className="block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Window top (px)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={vfSampleImgEl ? vfSampleImgEl.naturalHeight : 0}
+                        value={vfSampleImgEl ? Math.round(vfSampleTop * vfSampleImgEl.naturalHeight) : ''}
+                        disabled={!vfSampleImgEl}
+                        onChange={e => {
+                          const px = parseInt(e.target.value, 10);
+                          const h = vfSampleImgEl?.naturalHeight;
+                          if (Number.isNaN(px) || !h) return;
+                          setVfSampleTop(Math.min(Math.max(0, px / h), vfSampleBottom - 0.05));
+                        }}
+                        className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none disabled:opacity-50"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Window bottom (px)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={vfSampleImgEl ? vfSampleImgEl.naturalHeight : 0}
+                        value={vfSampleImgEl ? Math.round(vfSampleBottom * vfSampleImgEl.naturalHeight) : ''}
+                        disabled={!vfSampleImgEl}
+                        onChange={e => {
+                          const px = parseInt(e.target.value, 10);
+                          const h = vfSampleImgEl?.naturalHeight;
+                          if (Number.isNaN(px) || !h) return;
+                          setVfSampleBottom(Math.min(Math.max(vfSampleTop + 0.05, px / h), 1));
+                        }}
+                        className="mt-1 w-full px-3 py-2 bg-slate-900 border border-white/15 rounded-lg text-white text-sm focus:border-primary-400 focus:outline-none disabled:opacity-50"
+                      />
+                    </label>
+                  </div>
+                  {vfSampleImgEl && (
+                    <p className="text-xs text-slate-500 mt-1">
+                      {vfSampleImgEl.naturalWidth} × {vfSampleImgEl.naturalHeight} · window {Math.round(vfSampleTop * vfSampleImgEl.naturalHeight)}–{Math.round(vfSampleBottom * vfSampleImgEl.naturalHeight)} ({Math.round((vfSampleBottom - vfSampleTop) * vfSampleImgEl.naturalHeight)} px tall)
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={downloadSampleFrame}
+                  disabled={vfSampleDownloading || !vfSampleImgEl}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full text-sm font-bold hover:from-primary-400 hover:to-accent-400 transition-all disabled:opacity-50"
+                >
+                  <Download size={16} />
+                  {vfSampleDownloading
+                    ? 'Making frame…'
+                    : vfSampleImgEl
+                      ? `Download sample frame (${vfSampleImgEl.naturalWidth} × ${vfSampleImgEl.naturalHeight}, middle transparent)`
+                      : 'Download sample frame'}
+                </button>
+              </>
+            )}
           </div>
 
           {/* Preview over a stand-in video background */}
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Preview</p>
-            {(() => {
+            {vfMode === 'standard' ? (() => {
               const g = getFrameGeom(vfFormat, vfSource);
               const previewW = vfFormat === 'vertical' ? 300 : 520;
               const scale = previewW / g.w;
@@ -2216,26 +2418,6 @@ export default function PostManagerCMS() {
                             style={{ height: '48%', aspectRatio: '1', backgroundColor: frame.accentColor, transform: 'rotate(45deg)' }}
                           />
                         )}
-                        <span className="min-w-0">
-                          <span
-                            className="block font-serif font-bold tracking-[0.15em] truncate"
-                            style={{ color: frame.accentColor, fontSize: `${Math.max(9, Math.round(26 * scale))}px` }}
-                          >
-                            {vfCreditText || POST_BRANDS[postBrand].headerText}
-                          </span>
-                          <span
-                            className="block font-serif font-bold tracking-[0.15em] truncate"
-                            style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(19 * scale))}px` }}
-                          >
-                            {frame.footerText}
-                          </span>
-                        </span>
-                        <span
-                          className="ml-auto shrink-0 font-serif font-bold truncate"
-                          style={{ color: frame.accentColor, fontSize: `${Math.max(8, Math.round(17 * scale))}px` }}
-                        >
-                          {vfSource === 'rationalbeliever' ? 'Clip: RationalBeliever' : 'Clip: Merciful Servant'}
-                        </span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 px-3 h-full">
@@ -2304,14 +2486,70 @@ export default function PostManagerCMS() {
                   })}
                 </div>
               );
-            })()}
+            })() : (
+              <div
+                ref={vfSamplePreviewRef}
+                className="relative overflow-hidden rounded-xl border border-white/10 mx-auto w-full aspect-[9/16] max-w-[300px]"
+              >
+                {vfSampleImage ? (
+                  <img src={vfSampleImage} alt="Sample frame" className="absolute inset-0 w-full h-full object-fill" />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #0D2620 0%, #071A16 55%, #04100D 100%)' }}>
+                    <span className="text-white/40 text-[11px] font-bold tracking-[0.3em] uppercase px-4 text-center">
+                      Upload a sample image to start
+                    </span>
+                  </div>
+                )}
+                {vfSampleImage && (
+                  <>
+                    <div
+                      className="absolute left-0 right-0"
+                      style={{
+                        top: `${vfSampleTop * 100}%`,
+                        height: `${(vfSampleBottom - vfSampleTop) * 100}%`,
+                        backgroundImage: 'conic-gradient(rgba(255,255,255,0.16) 25%, transparent 0 50%, rgba(255,255,255,0.16) 0 75%, transparent 0)',
+                        backgroundSize: '16px 16px',
+                      }}
+                    >
+                      <span className="absolute inset-0 flex items-center justify-center text-white text-[11px] font-bold tracking-[0.3em] uppercase px-4 text-center drop-shadow">
+                        Video shows through here
+                      </span>
+                    </div>
+                    <div
+                      className="absolute left-0 right-0 cursor-ns-resize touch-none select-none"
+                      style={{ top: `${vfSampleTop * 100}%`, height: '16px', transform: 'translateY(-50%)' }}
+                      onPointerDown={e => startSampleDrag(e, 'top')}
+                      title="Drag to move the top edge"
+                    >
+                      <div className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2" style={{ backgroundColor: '#C89B3C' }} />
+                    </div>
+                    <div
+                      className="absolute left-0 right-0 cursor-ns-resize touch-none select-none"
+                      style={{ top: `${vfSampleBottom * 100}%`, height: '16px', transform: 'translateY(-50%)' }}
+                      onPointerDown={e => startSampleDrag(e, 'bottom')}
+                      title="Drag to move the bottom edge"
+                    >
+                      <div className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2" style={{ backgroundColor: '#C89B3C' }} />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             <p className="text-xs text-slate-500 mt-3 leading-relaxed">
-              In CapCut, put this PNG on the track above the video and stretch it
+              {vfMode === 'standard' ? (
+                <>In CapCut, put this PNG on the track above the video and stretch it
               to the full video length. The middle is transparent — only the bars
               show. Facebook-safe: the title sits at y 300–590, the branding at
               y 1270–1370, and y 1450–1920 is left blank for Facebook's buttons
               and caption. Put your subtitles in CapCut at y 1265–1430. Cover
-              patches are off by default — turn one on above only if you need it.
+              patches are off by default — turn one on above only if you need it.</>
+              ) : (
+                <>In CapCut, put this PNG on the track above the video and stretch it
+              to the full video length. The middle is transparent — your video
+              shows through the cut-out window, and the top and bottom panels
+              stay exactly as uploaded. Drag the gold edges (or type the y
+              values) to fit the video band of each new sample.</>
+              )}
             </p>
           </div>
         </div>
