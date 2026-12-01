@@ -23,10 +23,29 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const SITE_URL = 'https://mohammadiacademy.org';
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'public', 'sitemap.xml');
+
+// Real lastmod dates come from git: the last commit that touched the file
+// a page's content lives in. Cached per file (114 surah pages share one
+// lookup). When git is unavailable — or a file has no history yet — this
+// returns undefined and the URL simply omits <lastmod>: a missing date is
+// honest, a made-up one misleads crawlers. On Vercel the checkout is a
+// real git repo, so deploy builds get the dates.
+const lastModCache = new Map();
+function gitLastMod(file) {
+  if (lastModCache.has(file)) return lastModCache.get(file);
+  let date;
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { encoding: 'utf-8', timeout: 15000, cwd: ROOT }).trim();
+    date = /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : undefined;
+  } catch (e) { date = undefined; }
+  lastModCache.set(file, date);
+  return date;
+}
 
 // Dead Facebook post IDs that must never appear in the sitemap again.
 // These posts were deleted from Facebook; their /videos/<id> pages 404.
@@ -43,25 +62,26 @@ const DEAD_FACEBOOK_IDS = [
 // sitemap, never the /courses/<id> URL that just redirects.
 const REDIRECTED_COURSE_IDS = new Set(['quran-translation', 'islamic-studies']);
 
-// path, changefreq, priority, lastmod (optional — omitted unless a real
-// date is known; a made-up lastmod misleads crawlers).
+// path, changefreq, priority, source file — lastmod is that file's last
+// commit date (see gitLastMod above). Fallback is App.tsx (routes change
+// there), and a URL with no known date omits <lastmod> entirely.
 const STATIC_ROUTES = [
-  ['/', 'weekly', '1.0'],
-  ['/courses', 'weekly', '0.9'],
-  ['/quran-tajweed', 'monthly', '0.8'],
-  ['/quran-translation', 'monthly', '0.8'],
-  ['/islamic-studies', 'monthly', '0.8'],
-  ['/learn-arabic', 'monthly', '0.8'],
-  ['/hifz', 'monthly', '0.8'],
-  ['/articles', 'weekly', '0.7'],
-  ['/videos', 'daily', '0.8'],
-  ['/quran', 'weekly', '0.9'],
-  ['/store', 'monthly', '0.6'],
-  ['/about', 'monthly', '0.7'],
-  ['/faq', 'monthly', '0.7'],
-  ['/admissions', 'monthly', '0.8'],
-  ['/contact', 'monthly', '0.7'],
-  ['/start', 'monthly', '0.8'],
+  ['/', 'weekly', '1.0', 'pages/HomePage.tsx'],
+  ['/courses', 'weekly', '0.9', 'pages/CoursesPage.tsx'],
+  ['/quran-tajweed', 'monthly', '0.8', 'pages/student/QuranTajweedPlatform.tsx'],
+  ['/quran-translation', 'monthly', '0.8', 'pages/student/QuranTranslationCoursePage.tsx'],
+  ['/islamic-studies', 'monthly', '0.8', 'pages/student/IslamicStudiesCoursePage.tsx'],
+  ['/learn-arabic', 'monthly', '0.8', 'pages/student/ArabicLearningPlatform.tsx'],
+  ['/hifz', 'monthly', '0.8', 'pages/HifzCoursePage.tsx'],
+  ['/articles', 'weekly', '0.7', 'pages/ArticlesPage.tsx'],
+  ['/videos', 'daily', '0.8', 'pages/VideosPage.tsx'],
+  ['/quran', 'weekly', '0.9', 'pages/QuranPage.tsx'],
+  ['/store', 'monthly', '0.6', 'pages/store/KnowledgeStoreHome.tsx'],
+  ['/about', 'monthly', '0.7', 'pages/AboutUs.tsx'],
+  ['/faq', 'monthly', '0.7', 'pages/FAQPage.tsx'],
+  ['/admissions', 'monthly', '0.8', 'pages/AdmissionsPage.tsx'],
+  ['/contact', 'monthly', '0.7', 'pages/ContactUs.tsx'],
+  ['/start', 'monthly', '0.8', 'pages/StartLearningPage.tsx'],
 ];
 
 function extractIds(file, regex) {
@@ -101,12 +121,13 @@ function escapeXml(s) {
 }
 
 function main() {
-  const urls = [...STATIC_ROUTES];
+  const urls = STATIC_ROUTES.map(([p, f, pr, src]) => [p, f, pr, gitLastMod(src) || gitLastMod('App.tsx')]);
   const staticPaths = new Set(STATIC_ROUTES.map(r => r[0]));
   // Quran reader — every surah gets its own crawlable page.
+  const quranLastMod = gitLastMod('pages/QuranSurahPage.tsx') || gitLastMod('App.tsx');
   for (let n = 1; n <= 114; n += 1) {
     const p = `/quran/${n}`;
-    if (!staticPaths.has(p)) urls.push([p, 'monthly', '0.7']);
+    if (!staticPaths.has(p)) urls.push([p, 'monthly', '0.7', quranLastMod]);
   }
   // Video sitemap data keyed by page path, for <video:video> blocks.
   // Google discovers videos (and their thumbnails) from these entries,
@@ -119,10 +140,11 @@ function main() {
   // the syllabus level ids (level-a1, level-b1, …) nested 8 spaces deep,
   // producing bogus /courses/level-* URLs that soft-404 — never again.
   const courseIds = extractIds('data/courses.ts', /^    id: '([^']+)'/);
+  const coursesLastMod = gitLastMod('data/courses.ts');
   for (const id of courseIds) {
     if (REDIRECTED_COURSE_IDS.has(id)) continue; // canonical page only
     const p = `/courses/${id}`;
-    if (!staticPaths.has(p)) urls.push([p, 'monthly', '0.7']);
+    if (!staticPaths.has(p)) urls.push([p, 'monthly', '0.7', coursesLastMod]);
   }
 
   // Facebook videos -> /videos/<post id>, with the post's real publish
@@ -151,8 +173,9 @@ function main() {
 
   // Articles -> /articles/<id>
   const articleIds = extractIds('pages/ArticlesPage.tsx', /^\s*id: '([^']+)'/);
+  const articlesLastMod = gitLastMod('pages/ArticlesPage.tsx');
   for (const id of articleIds) {
-    urls.push([`/articles/${id}`, 'monthly', '0.6']);
+    urls.push([`/articles/${id}`, 'monthly', '0.6', articlesLastMod]);
   }
 
   // Knowledge store -> /store/category/<id> and /store/product/<id>.
@@ -163,8 +186,9 @@ function main() {
     'export const STORE_CATEGORIES',
     /^\s*id: '([^']+)'/
   );
+  const storeLastMod = gitLastMod('data/knowledgeStore.ts');
   for (const id of categoryIds) {
-    urls.push([`/store/category/${id}`, 'monthly', '0.6']);
+    urls.push([`/store/category/${id}`, 'monthly', '0.6', storeLastMod]);
   }
   const productIds = extractSectionIds(
     'data/knowledgeStore.ts',
@@ -172,7 +196,7 @@ function main() {
     /^\s*id: '([^']+)'/
   );
   for (const id of productIds) {
-    urls.push([`/store/product/${id}`, 'monthly', '0.6']);
+    urls.push([`/store/product/${id}`, 'monthly', '0.6', storeLastMod]);
   }
 
   const lines = [
