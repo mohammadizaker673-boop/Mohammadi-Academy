@@ -63,7 +63,9 @@ export const Seo: React.FC<SeoProps> = ({
   noindex = false,
 }) => {
   const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
-  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+  // No suffix when the title already carries the site name (the homepage
+  // title starts with it) — otherwise the brand appears twice.
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 
   React.useEffect(() => {
     document.title = fullTitle;
@@ -131,7 +133,7 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
       'Read articles on the Quran, Tajweed, Hifz, Arabic and Islamic Studies from Mohammadi Online Quran Academy.',
   },
   '/videos': {
-    title: 'Videos & Reminders — Mohammadi Academy | Mohammadi Academy',
+    title: 'Videos & Reminders',
     description:
       'Watch the latest Islamic reminders and lessons from our Facebook page, Mohammadi Academy — short videos on Allah, the Quran, the Last Day and more.',
   },
