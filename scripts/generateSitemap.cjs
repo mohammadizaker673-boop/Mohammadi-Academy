@@ -55,6 +55,7 @@ const STATIC_ROUTES = [
   ['/hifz', 'monthly', '0.8'],
   ['/articles', 'weekly', '0.7'],
   ['/videos', 'daily', '0.8'],
+  ['/quran', 'weekly', '0.9'],
   ['/store', 'monthly', '0.6'],
   ['/about', 'monthly', '0.7'],
   ['/faq', 'monthly', '0.7'],
@@ -102,6 +103,11 @@ function escapeXml(s) {
 function main() {
   const urls = [...STATIC_ROUTES];
   const staticPaths = new Set(STATIC_ROUTES.map(r => r[0]));
+  // Quran reader — every surah gets its own crawlable page.
+  for (let n = 1; n <= 114; n += 1) {
+    const p = `/quran/${n}`;
+    if (!staticPaths.has(p)) urls.push([p, 'monthly', '0.7']);
+  }
   // Video sitemap data keyed by page path, for <video:video> blocks.
   // Google discovers videos (and their thumbnails) from these entries,
   // which the plain <url> list alone does not give it.

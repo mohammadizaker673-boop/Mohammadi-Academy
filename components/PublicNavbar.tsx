@@ -94,6 +94,9 @@ const PublicNavbar: React.FC = () => {
             <Link to="/videos" className={linkClass}>
               Reminders
             </Link>
+            <Link to="/quran" className={linkClass}>
+              Quran
+            </Link>
             <Link to="/start" className={linkClass}>
               Pricing
             </Link>
@@ -188,6 +191,13 @@ const PublicNavbar: React.FC = () => {
               className="block rounded-xl px-3 py-3 text-sm font-bold text-obsidian hover:bg-white"
             >
               Reminders
+            </Link>
+            <Link
+              to="/quran"
+              onClick={closeMobile}
+              className="block rounded-xl px-3 py-3 text-sm font-bold text-obsidian hover:bg-white"
+            >
+              Quran
             </Link>
             <Link
               to="/start"
