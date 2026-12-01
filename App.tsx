@@ -76,6 +76,8 @@ const AboutUs = React.lazy(() => import('./pages/AboutUs'));
 const ContactUs = React.lazy(() => import('./pages/ContactUs'));
 const ArticlesPage = React.lazy(() => import('./pages/ArticlesPage'));
 const VideosPage = React.lazy(() => import('./pages/VideosPage'));
+const QuranPage = React.lazy(() => import('./pages/QuranPage'));
+const QuranSurahPage = React.lazy(() => import('./pages/QuranSurahPage'));
 const VideoDetailPage = React.lazy(() => import('./pages/VideoDetailPage'));
 const ArticleDetailPage = React.lazy(() => import('./pages/ArticleDetailPage'));
 const FAQPage = React.lazy(() => import('./pages/FAQPage'));
@@ -256,6 +258,8 @@ const App: React.FC = () => {
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/articles" element={<ArticlesPage />} />
             <Route path="/videos" element={<VideosPage />} />
+            <Route path="/quran" element={<QuranPage />} />
+            <Route path="/quran/:surahNumber" element={<QuranSurahPage />} />
             <Route path="/videos/:videoId" element={<VideoDetailPage />} />
             <Route path="/articles/:id" element={<ArticleDetailPage />} />
             <Route path="/progress" element={<StudentProgressPage />} />

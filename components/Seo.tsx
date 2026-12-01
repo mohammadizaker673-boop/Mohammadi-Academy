@@ -135,6 +135,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Watch the latest Islamic reminders and lessons from our Facebook page, Mohammadi Academy — short videos on Allah, the Quran, the Last Day and more.',
   },
+  '/quran': {
+    title: 'Read the Holy Quran — Free Quran Reader',
+    description:
+      'Read the complete Holy Quran online for free — Arabic text, English translation, transliteration and audio recitation by Mishary Rashid Alafasy. 114 surahs and 30 juz.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:
@@ -177,6 +182,16 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
 export const RouteSeo: React.FC = () => {
   const { pathname } = useLocation();
   if (pathname.startsWith('/videos/')) return null; // detail page sets its own SEO
+  if (pathname.startsWith('/quran/')) {
+    // Reader page sets its own surah-specific title once loaded.
+    return (
+      <Seo
+        title="Read the Quran — Free Quran Reader"
+        description="Read the Holy Quran online for free — Arabic text, English translation, transliteration and audio recitation by Mishary Rashid Alafasy."
+        path={pathname}
+      />
+    );
+  }
 
   const meta = ROUTE_SEO[pathname];
   if (meta) {
