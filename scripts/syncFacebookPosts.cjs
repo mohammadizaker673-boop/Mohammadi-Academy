@@ -17,6 +17,10 @@
  *     data/academyPosts.json. The file is committed to git, so the site
  *     needs no Facebook credentials in the browser and no backend.
  *
+ * VIDEOS ONLY (owner's word 2026-12-01): the website shows only VIDEO
+ * posts from the Facebook Page. Photo and text posts are never added,
+ * and previously synced photo/text posts are dropped on the next run.
+ *
  * Run it manually:  node scripts/syncFacebookPosts.cjs
  * It is also run on a schedule (see the cron job) so new posts appear on
  * the site automatically. After the JSON changes, commit + push to `main`
@@ -192,6 +196,14 @@ async function syncPage(page) {
     }
     if (!detail) continue;
 
+    // VIDEOS ONLY (owner's word 2026-12-01): skip photo/text posts —
+    // the website shows videos from the Page and nothing else.
+    const kind = mediaKind(detail.media_type);
+    if (kind !== 'video') {
+      console.log(`Skipping non-video post ${id} (${detail.media_type}) — website shows videos only`);
+      continue;
+    }
+
     const caption = detail.post_caption || (r.metadata && r.metadata.caption_excerpt) || '';
     const url = detail.url || `https://www.facebook.com/${PAGE_ID}/posts/${id}`;
     const created = (detail.post_created_at && detail.post_created_at.utc)
@@ -229,6 +241,12 @@ async function syncPage(page) {
   for (const p of previous) {
     if (seen.has(p.id)) continue;
     seen.add(p.id);
+    // VIDEOS ONLY (owner's word 2026-12-01): drop previously synced
+    // photo/text posts instead of keeping them.
+    if (p.media_type !== 'video') {
+      console.log(`Dropping non-video post ${p.id} (${p.title || 'no title'}) — website shows videos only`);
+      continue;
+    }
     if (verifyPost(p.id)) {
       ensureDriveThumbnail(p);
       posts.push(p);
