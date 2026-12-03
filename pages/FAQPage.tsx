@@ -46,8 +46,8 @@ const FAQPage: React.FC = () => {
             <Link to="/" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
               Home
             </Link>
-            <Link to="/courses" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
-              Courses
+            <Link to="/tools" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
+              Free Tools
             </Link>
             <Link 
               to="/login"

@@ -6,6 +6,10 @@ import LogoLink from './LogoLink';
 /**
  * PublicFooter — the shared footer for the public site.
  * Obsidian background, white/gold text.
+ *
+ * No courses anywhere (ruling 2026-12-03): the academy is not teaching
+ * yet. The old Programs column (all links to /courses) is replaced by
+ * a Free Tools column; Pricing and Book Free Trial are removed.
  */
 const PublicFooter: React.FC = () => {
   const headingClass =
@@ -34,8 +38,8 @@ const PublicFooter: React.FC = () => {
               </div>
             </div>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
-              Live one-to-one Quran, Tajweed, Hifz and Arabic classes with
-              qualified teachers — for kids and adults, worldwide.
+              Free Islamic tools, Quran reading, and practical learning
+              guides — for Muslims everywhere. Free forever, no sign-up.
             </p>
             <p className="mt-4 font-display text-sm font-semibold tracking-[0.18em] text-accent-300">
               Learn · Reflect · Grow
@@ -51,24 +55,24 @@ const PublicFooter: React.FC = () => {
             </a>
           </div>
 
-          {/* Programs */}
+          {/* Free Tools */}
           <div>
-            <h3 className={headingClass}>Programs</h3>
+            <h3 className={headingClass}>Free Tools</h3>
             <div className="mt-4 space-y-2.5">
-              <Link to="/courses" className={linkClass}>
-                Noorani Qaida
+              <Link to="/tools/prayer-times" className={linkClass}>
+                Prayer Times
               </Link>
-              <Link to="/courses" className={linkClass}>
-                Tajweed
+              <Link to="/tools/qibla-direction" className={linkClass}>
+                Qibla Direction
               </Link>
-              <Link to="/courses" className={linkClass}>
-                Hifz
+              <Link to="/tools/zakat-calculator" className={linkClass}>
+                Zakat Calculator
               </Link>
-              <Link to="/courses" className={linkClass}>
-                Tafsir
+              <Link to="/tools/tasbih-counter" className={linkClass}>
+                Tasbih Counter
               </Link>
-              <Link to="/courses" className={linkClass}>
-                Arabic
+              <Link to="/tools/daily-hadith" className={linkClass}>
+                Daily Hadith
               </Link>
             </div>
           </div>
@@ -80,11 +84,14 @@ const PublicFooter: React.FC = () => {
               <Link to="/about" className={linkClass}>
                 About
               </Link>
+              <Link to="/quran" className={linkClass}>
+                Read the Quran
+              </Link>
+              <Link to="/articles" className={linkClass}>
+                Articles
+              </Link>
               <Link to="/tools" className={linkClass}>
                 Free Tools
-              </Link>
-              <Link to="/start" className={linkClass}>
-                Pricing
               </Link>
               <Link to="/store" className={linkClass}>
                 Knowledge Store
@@ -104,9 +111,6 @@ const PublicFooter: React.FC = () => {
               </Link>
               <Link to="/login" className={linkClass}>
                 Login
-              </Link>
-              <Link to="/start" className={linkClass}>
-                Book Free Trial
               </Link>
             </div>
           </div>

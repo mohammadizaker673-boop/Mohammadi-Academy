@@ -6,40 +6,34 @@ import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Loader2, ArrowRight, BookOpen, Users, Award, Sparkles, Globe, ShieldCheck, CalendarClock, Clock } from 'lucide-react';
-import { courses } from '../data/courses';
-import { getCourseDetailPath } from '../utils/courseRouting';
+import { ArrowRight, BookOpen, Clock, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { TOOLS } from './tools/toolsData';
-import { FEATURED_ARTICLES } from '../data/articles';
-import { generateAIText, hasOpenRouterApiKey } from '../services/aiService';
+import { ARTICLES, FEATURED_ARTICLES } from '../data/articles';
 
 const HomePage: React.FC = () => {
   const { language } = useLanguage();
   const t = TRANSLATIONS[language];
   const { user } = useAuth();
 
-  // Hero AI search state
+  // Hero search — searches the free tools, the Quran reader and the
+  // articles. No courses: the academy is not teaching yet.
+  type HeroResult = { kind: 'tool' | 'article'; title: string; sub: string; path: string };
   const [heroSearch, setHeroSearch] = useState('');
-  const [heroResults, setHeroResults] = useState<typeof courses>([]);
-  const [aiCourse, setAiCourse] = useState<{ title: string; description: string; modules: string[]; duration: string; level: string } | null>(null);
-  const [heroSearching, setHeroSearching] = useState(false);
+  const [heroResults, setHeroResults] = useState<HeroResult[]>([]);
   const [heroSearched, setHeroSearched] = useState(false);
 
-  const heroSearchPlaceholder = t?.nav.searchPlaceholder || 'What do you want to learn? (e.g., Quran, Arabic)';
-  const heroSearchTitle = heroSearchPlaceholder.includes('(')
-    ? heroSearchPlaceholder.split('(')[0].trim()
-    : heroSearchPlaceholder;
+  const heroSearchPlaceholder = t?.nav.searchPlaceholder || 'Search free tools & articles (e.g. Prayer Times, Tajweed)';
 
-  const heroTopicSuggestions = useMemo(() => {
-    const localizedTopics: Record<string, string[]> = {
-      en: ['Quran', 'Arabic', 'Tajweed', 'Python', 'Islamic Studies', 'English'],
-      ar: ['القرآن', 'العربية', 'التجويد', 'بايثون', 'الدراسات الإسلامية', 'الإنجليزية'],
-      fa: ['قرآن', 'عربی', 'تجوید', 'پایتون', 'مطالعات اسلامی', 'انگلیسی'],
-      ps: ['قرآن', 'عربي', 'تجوید', 'پایتون', 'اسلامي زده کړې', 'انګلیسي']
-    };
+  const heroSearchIndex = useMemo<HeroResult[]>(
+    () => [
+      ...TOOLS.map((tool) => ({ kind: 'tool' as const, title: tool.title, sub: tool.short, path: tool.path })),
+      { kind: 'tool' as const, title: 'Read the Quran', sub: 'All 114 surahs with Arabic, translation and audio', path: '/quran' },
+      ...ARTICLES.map((a) => ({ kind: 'article' as const, title: a.title, sub: a.excerpt, path: `/articles/${a.id}` })),
+    ],
+    []
+  );
 
-    return localizedTopics[language] || localizedTopics.en;
-  }, [language]);
+  const heroTopicSuggestions = ['Prayer Times', 'Qibla', 'Zakat', 'Tajweed', 'Hifz', 'Quran'];
 
   useEffect(() => {
     if (!t) return;
@@ -55,40 +49,18 @@ const HomePage: React.FC = () => {
     );
   }
 
-  const handleHeroSearch = async () => {
-    const query = heroSearch.trim();
+  const handleHeroSearch = (queryOverride?: string) => {
+    const query = (queryOverride ?? heroSearch).trim();
     if (!query) return;
-    setHeroSearching(true);
-    setHeroSearched(false);
-    setAiCourse(null);
-
-    // 1. Search existing courses
     const q = query.toLowerCase();
-    const matched = courses.filter(c => {
-      const text = [c.title, c.titleArabic, c.description, c.category, c.targetAudience, ...(c.learningOutcomes?.map(o => o.description) || [])].join(' ').toLowerCase();
-      return q.split(' ').some(word => word.length > 2 && text.includes(word));
-    }).slice(0, 4);
+    const words = q.split(' ').filter((w) => w.length > 2);
+    const matched = heroSearchIndex
+      .filter((item) => {
+        const text = `${item.title} ${item.sub}`.toLowerCase();
+        return words.length > 0 ? words.some((w) => text.includes(w)) : text.includes(q);
+      })
+      .slice(0, 5);
     setHeroResults(matched);
-
-    // 2. If no/few matches and AI is available, generate a custom course
-    if (matched.length < 2 && hasOpenRouterApiKey()) {
-      try {
-        const raw = await generateAIText({
-          messages: [
-            { role: 'system', content: 'You are an educational course designer for Mohammadi Academy. Given a topic, create a short course outline. Return ONLY valid JSON with keys: title (string), description (1-2 sentences), modules (array of 5-6 module title strings), duration (e.g. "4 weeks"), level (beginner/intermediate/advanced). No markdown fences.' },
-            { role: 'user', content: `Create a course outline for someone who wants to learn: "${query}"` },
-          ],
-          maxTokens: 600,
-          temperature: 0.5,
-          jsonMode: true,
-        });
-        const parsed = JSON.parse(raw.replace(/```json?/gi, '').replace(/```/g, '').trim());
-        setAiCourse(parsed);
-      } catch {
-        // Silently fail — we still show existing results
-      }
-    }
-    setHeroSearching(false);
     setHeroSearched(true);
   };
 
@@ -125,7 +97,7 @@ const HomePage: React.FC = () => {
           <div className="space-y-7">
             <span className="eyebrow !text-[#E5B85B]">{t.name}</span>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-bold leading-[1.15]">
-              Learn Quran, Tajweed &amp; Sacred Knowledge — Live 1-on-1 With Ijazah-Certified Teachers
+              Free Islamic tools, Quran reading &amp; learning — for every Muslim, everywhere
             </h1>
             <div className="h-px w-24 bg-[#C89B3C]" />
             <p className="text-lg text-white/75 leading-relaxed max-w-xl">
@@ -139,71 +111,37 @@ const HomePage: React.FC = () => {
               </div>
             )}
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/start" className="btn-emerald inline-flex items-center justify-center gap-2 rounded-full bg-[#0E745E] px-7 py-3.5 text-sm font-bold text-white hover:bg-[#0A5948] transition-colors">
-                Book Your Free Trial <ArrowRight size={16} />
+              <Link to="/tools" className="btn-emerald inline-flex items-center justify-center gap-2 rounded-full bg-[#0E745E] px-7 py-3.5 text-sm font-bold text-white hover:bg-[#0A5948] transition-colors">
+                Explore free tools <ArrowRight size={16} />
               </Link>
-              <Link to="/courses" className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition-colors">
-                Explore Programs
+              <Link to="/quran" className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition-colors">
+                Read the Quran
               </Link>
             </div>
             {/* Value pillars */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-white/75">
-              <span className="flex items-center gap-2"><Users size={15} className="text-[#E5B85B]" /> Male &amp; Female Teachers</span>
-              <span className="flex items-center gap-2"><Globe size={15} className="text-[#E5B85B]" /> English, Arabic, Persian, Pashto &amp; Urdu</span>
-              <span className="flex items-center gap-2"><Award size={15} className="text-[#E5B85B]" /> Live Parent Progress Dashboard</span>
+              <span className="flex items-center gap-2"><Sparkles size={15} className="text-[#E5B85B]" /> 100% free — no sign-up</span>
+              <span className="flex items-center gap-2"><BookOpen size={15} className="text-[#E5B85B]" /> Read the whole Quran online</span>
+              <span className="flex items-center gap-2"><Clock size={15} className="text-[#E5B85B]" /> Prayer times, Qibla &amp; Zakat</span>
             </div>
           </div>
 
-          {/* Right column: sample dashboard preview + hero AI search */}
+          {/* Right column: find a free tool or article */}
           <div className="relative">
             <div className="relative rounded-[2rem] overflow-hidden shadow-2xl border border-[#C89B3C]/40 bg-white text-[#071A16]">
               <div className="p-6 sm:p-7">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.25em] text-[#0E745E] font-bold">Sample dashboard preview</p>
-                    <h3 className="font-display text-xl font-bold mt-1">Sample Learner</h3>
-                    <p className="text-xs text-[#071A16]/60 mt-0.5">Quran with Tajweed · Growth Plan</p>
+                    <p className="text-[11px] uppercase tracking-[0.25em] text-[#0E745E] font-bold">Free for everyone</p>
+                    <h3 className="font-display text-xl font-bold mt-1">Find a free tool or article</h3>
+                    <p className="text-xs text-[#071A16]/60 mt-0.5">Prayer times, Qibla, Zakat, Tajweed guides &amp; more</p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0E745E]/10 text-[#0E745E] px-3 py-1 text-xs font-bold">
-                    <span className="w-2 h-2 rounded-full bg-[#0E745E] animate-pulse" /> Live
+                    <span className="w-2 h-2 rounded-full bg-[#0E745E] animate-pulse" /> Free
                   </span>
                 </div>
 
-                <div className="mt-6 space-y-5">
-                  <div>
-                    <div className="flex items-center justify-between text-sm mb-2">
-                      <span className="font-semibold flex items-center gap-2"><BookOpen size={15} className="text-[#0E745E]" /> Juz progress</span>
-                      <span className="font-bold text-[#0E745E]">Juz 12 of 30 · 40%</span>
-                    </div>
-                    <div className="h-2.5 rounded-full bg-[#071A16]/10 overflow-hidden">
-                      <div className="h-full w-[40%] rounded-full bg-[#0E745E]" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="rounded-2xl border border-[#E5E7EB] bg-[#FAF8F3] p-4">
-                      <p className="text-xs text-[#071A16]/60 font-semibold uppercase tracking-wider">Tajweed score</p>
-                      <p className="font-display text-3xl font-bold text-[#0E745E] mt-1">92%</p>
-                      <p className="text-xs text-[#071A16]/60 mt-0.5">Last assessment · sample</p>
-                    </div>
-                    <div className="rounded-2xl border border-[#E5E7EB] bg-[#FAF8F3] p-4">
-                      <p className="text-xs text-[#071A16]/60 font-semibold uppercase tracking-wider flex items-center gap-1.5"><CalendarClock size={13} /> Next live class</p>
-                      <p className="font-display text-3xl font-bold text-[#071A16] mt-1">18h 24m</p>
-                      <p className="text-xs text-[#071A16]/60 mt-0.5">Tomorrow · 4:00 PM PKT</p>
-                    </div>
-                  </div>
-                  <div className="rounded-2xl bg-[#071A16] text-white p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold">Surah Al-Mulk · Ayahs 1–12</p>
-                      <p className="text-xs text-white/60 mt-0.5">Revision due before your next class</p>
-                    </div>
-                    <span className="text-xs font-bold text-[#E5B85B] whitespace-nowrap">Sample data</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border-t border-[#E5E7EB] bg-[#FAF8F3] p-6">
-                <h3 className="font-display text-base font-bold mb-3">{heroSearchTitle}</h3>
-                <form onSubmit={(e) => { e.preventDefault(); handleHeroSearch(); }} className="flex gap-2">
+                <form onSubmit={(e) => { e.preventDefault(); handleHeroSearch(); }} className="mt-6 flex gap-2">
                   <input
                     type="text"
                     value={heroSearch}
@@ -213,94 +151,73 @@ const HomePage: React.FC = () => {
                   />
                   <button
                     type="submit"
-                    disabled={heroSearching || !heroSearch.trim()}
+                    disabled={!heroSearch.trim()}
                     className="px-5 py-3 bg-[#0E745E] hover:bg-[#0A5948] text-white rounded-xl font-bold disabled:opacity-50 transition-all flex items-center gap-2 text-sm"
+                    aria-label="Search free tools and articles"
                   >
-                    {heroSearching ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                    <Search size={16} />
                   </button>
                 </form>
-                {!heroSearched && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {heroTopicSuggestions.map(topic => (
-                      <button
-                        key={topic}
-                        type="button"
-                        onClick={() => { setHeroSearch(topic); }}
-                        className="px-2.5 py-1 bg-white border border-[#E5E7EB] rounded-full text-[11px] text-[#071A16]/70 hover:text-[#0E745E] hover:border-[#0E745E]/40 transition-all"
-                      >
-                        {topic}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {heroTopicSuggestions.map(topic => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => { setHeroSearch(topic); handleHeroSearch(topic); }}
+                      className="px-2.5 py-1 bg-white border border-[#E5E7EB] rounded-full text-[11px] text-[#071A16]/70 hover:text-[#0E745E] hover:border-[#0E745E]/40 transition-all"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  <Link to="/tools/prayer-times" className="rounded-2xl border border-[#E5E7EB] bg-[#FAF8F3] p-4 text-center hover:border-[#0E745E]/50 transition-colors">
+                    <p className="text-sm font-bold">Prayer Times</p>
+                    <p className="text-[11px] text-[#071A16]/60 mt-0.5">Today, for your city</p>
+                  </Link>
+                  <Link to="/quran" className="rounded-2xl border border-[#E5E7EB] bg-[#FAF8F3] p-4 text-center hover:border-[#0E745E]/50 transition-colors">
+                    <p className="text-sm font-bold">Read Quran</p>
+                    <p className="text-[11px] text-[#071A16]/60 mt-0.5">114 surahs + audio</p>
+                  </Link>
+                  <Link to="/articles/tajweed-rules-made-simple" className="rounded-2xl border border-[#E5E7EB] bg-[#FAF8F3] p-4 text-center hover:border-[#0E745E]/50 transition-colors">
+                    <p className="text-sm font-bold">Tajweed Guide</p>
+                    <p className="text-[11px] text-[#071A16]/60 mt-0.5">Rules made simple</p>
+                  </Link>
+                </div>
               </div>
             </div>
 
             {/* Search results dropdown below the card */}
             {heroSearched && (
               <div className="mt-4 bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-3 shadow-xl">
-                {heroResults.length > 0 && (
+                {heroResults.length > 0 ? (
                   <div>
-                    <p className="text-xs text-[#071A16]/50 font-bold uppercase tracking-wider mb-2">Matching Courses</p>
+                    <p className="text-xs text-[#071A16]/50 font-bold uppercase tracking-wider mb-2">Free tools &amp; articles</p>
                     <div className="space-y-2">
-                      {heroResults.map(c => (
+                      {heroResults.map((r) => (
                         <Link
-                          key={c.id}
-                          to={getCourseDetailPath(c.id)}
+                          key={r.path}
+                          to={r.path}
                           className="flex items-center justify-between gap-3 px-4 py-3 bg-[#FAF8F3] border border-[#E5E7EB] rounded-xl hover:border-[#0E745E]/50 transition-all group"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-[#071A16] truncate">{c.title}</p>
-                            <p className="text-xs text-[#071A16]/50 truncate">{c.category.replace('-', ' ')} · {c.level}</p>
+                            <p className="text-sm font-bold text-[#071A16] truncate">{r.title}</p>
+                            <p className="text-xs text-[#071A16]/50 truncate">{r.kind === 'tool' ? 'Free tool' : 'Article'} · {r.sub}</p>
                           </div>
                           <ArrowRight size={14} className="text-[#071A16]/40 group-hover:text-[#0E745E] flex-shrink-0 transition-colors" />
                         </Link>
                       ))}
                     </div>
                   </div>
-                )}
-
-                {aiCourse && (
-                  <div className="bg-[#0E745E]/[0.06] border border-[#0E745E]/30 rounded-xl p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Sparkles size={14} className="text-[#0E745E]" />
-                      <p className="text-xs text-[#0E745E] font-bold uppercase tracking-wider">AI-Generated Course</p>
-                    </div>
-                    <h4 className="text-base font-bold text-[#071A16] mb-1">{aiCourse.title}</h4>
-                    <p className="text-xs text-[#071A16]/70 mb-3">{aiCourse.description}</p>
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <span className="px-2 py-0.5 bg-white border border-[#E5E7EB] rounded-full text-[10px] text-[#071A16]/70">{aiCourse.duration}</span>
-                      <span className="px-2 py-0.5 bg-white border border-[#E5E7EB] rounded-full text-[10px] text-[#071A16]/70">{aiCourse.level}</span>
-                      <span className="px-2 py-0.5 bg-white border border-[#E5E7EB] rounded-full text-[10px] text-[#071A16]/70">{aiCourse.modules.length} modules</span>
-                    </div>
-                    <div className="space-y-1 mb-3">
-                      {aiCourse.modules.slice(0, 4).map((m, i) => (
-                        <p key={i} className="text-xs text-[#071A16]/60 flex items-center gap-2">
-                          <span className="w-4 h-4 rounded-full bg-[#0E745E]/15 text-[#0E745E] flex items-center justify-center text-[9px] font-bold flex-shrink-0">{i + 1}</span>
-                          {m}
-                        </p>
-                      ))}
-                      {aiCourse.modules.length > 4 && (
-                        <p className="text-xs text-[#071A16]/40">+{aiCourse.modules.length - 4} more modules</p>
-                      )}
-                    </div>
-                    <Link
-                      to="/courses"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#0E745E] hover:bg-[#0A5948] text-white rounded-lg text-xs font-bold transition-all"
-                    >
-                      Browse Our Courses
-                    </Link>
-                  </div>
-                )}
-
-                {heroResults.length === 0 && !aiCourse && (
+                ) : (
                   <div className="text-center py-3">
-                    <p className="text-sm text-[#071A16]/60 mb-3">No exact matches found for &quot;{heroSearch}&quot;</p>
+                    <p className="text-sm text-[#071A16]/60 mb-3">No matches for &quot;{heroSearch}&quot; — try Prayer Times, Qibla or Tajweed.</p>
                     <Link
-                      to="/courses"
+                      to="/tools"
                       className="inline-flex items-center gap-2 px-4 py-2 bg-[#0E745E] hover:bg-[#0A5948] text-white rounded-lg text-xs font-bold transition-all"
                     >
-                      Browse All Courses
+                      View all free tools
                     </Link>
                   </div>
                 )}
@@ -310,24 +227,24 @@ const HomePage: React.FC = () => {
         </div>
       </header>
 
-      {/* Trust bar */}
+      {/* Trust bar — what the free service offers */}
       <section className="bg-white border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="text-center lg:text-left">
-            <p className="font-display text-2xl font-bold text-[#071A16]">Ijazah-Certified</p>
-            <p className="text-sm text-[#071A16]/60 mt-1">Instructors</p>
+            <p className="font-display text-2xl font-bold text-[#071A16]">100% Free</p>
+            <p className="text-sm text-[#071A16]/60 mt-1">No sign-up, no payment, ever</p>
           </div>
           <div className="text-center lg:text-left">
-            <p className="font-display text-2xl font-bold text-[#071A16]">5+ Languages</p>
+            <p className="font-display text-2xl font-bold text-[#071A16]">114 Surahs</p>
+            <p className="text-sm text-[#071A16]/60 mt-1">Read the Quran online with audio</p>
+          </div>
+          <div className="text-center lg:text-left">
+            <p className="font-display text-2xl font-bold text-[#071A16]">{TOOLS.length} Free Tools</p>
+            <p className="text-sm text-[#071A16]/60 mt-1">For everyday Muslim life</p>
+          </div>
+          <div className="text-center lg:text-left">
+            <p className="font-display text-2xl font-bold text-[#071A16]">5 Languages</p>
             <p className="text-sm text-[#071A16]/60 mt-1">English, Arabic, Persian, Pashto &amp; Urdu</p>
-          </div>
-          <div className="text-center lg:text-left">
-            <p className="font-display text-2xl font-bold text-[#071A16]">1-on-1</p>
-            <p className="text-sm text-[#071A16]/60 mt-1">Gender-Separated Classes</p>
-          </div>
-          <div className="text-center lg:text-left">
-            <p className="font-display text-2xl font-bold text-[#071A16]">Verified</p>
-            <p className="text-sm text-[#071A16]/60 mt-1">Milestone Certificates</p>
           </div>
         </div>
       </section>

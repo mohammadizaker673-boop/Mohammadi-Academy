@@ -45,8 +45,8 @@ const AboutUs: React.FC = () => {
             <Link to="/" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
               Home
             </Link>
-            <Link to="/courses" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
-              Courses
+            <Link to="/tools" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
+              Free Tools
             </Link>
             <Link to="/contact" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
               {t?.common?.contact || 'Contact'}
@@ -111,7 +111,7 @@ const AboutUs: React.FC = () => {
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Excellence</h3>
             <p className="text-slate-300 text-sm">
-              Committed to providing the highest quality Quranic education with certified teachers and proven methodologies.
+              Committed to accurate, well-checked Islamic content — verified Quran text, authentic hadith with sources, and tools that simply work.
             </p>
           </div>
 
@@ -121,7 +121,7 @@ const AboutUs: React.FC = () => {
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Community</h3>
             <p className="text-slate-300 text-sm">
-              Building a supportive learning community where students and teachers grow together in faith and knowledge.
+              A free service for Muslims everywhere — tools and learning that anyone can use, wherever they are.
             </p>
           </div>
 
@@ -131,7 +131,7 @@ const AboutUs: React.FC = () => {
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Authenticity</h3>
             <p className="text-slate-300 text-sm">
-              Teaching according to authentic Islamic sources with proper Tajweed rules and scholarly guidance.
+              Everything here follows authentic Islamic sources — the Quran as revealed, hadith from trusted collections, and clear notes where a teacher's guidance is still needed.
             </p>
           </div>
         </div>
@@ -219,18 +219,26 @@ const AboutUs: React.FC = () => {
       <div className="max-w-4xl mx-auto px-6 py-20">
         <div className="bg-gradient-to-br from-primary-500/20 to-accent-500/20 backdrop-blur-xl border border-primary-400/20 rounded-3xl p-12 text-center">
           <h2 className="text-3xl font-black text-white mb-4">
-            Ready to Start Your Quran Learning Journey?
+            Start With Something Free Today
           </h2>
           <p className="text-slate-300 mb-8 max-w-2xl mx-auto">
-            Join thousands of students worldwide who are learning Quran with us. 
-            Start with a free trial class today!
+            Prayer times, the Quran reader, Tajweed guides and more — everything
+            is free, with no sign-up.
           </p>
-          <Link 
-            to="/register"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full font-black uppercase tracking-wider shadow-xl hover:from-primary-400 hover:to-accent-400 transition-all"
-          >
-            Register
-          </Link>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link
+              to="/tools"
+              className="inline-block px-8 py-4 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-full font-black uppercase tracking-wider shadow-xl hover:from-primary-400 hover:to-accent-400 transition-all"
+            >
+              Explore Free Tools
+            </Link>
+            <Link
+              to="/quran"
+              className="inline-block px-8 py-4 bg-white/10 border border-white/20 text-white rounded-full font-black uppercase tracking-wider hover:bg-white/20 transition-all"
+            >
+              Read the Quran
+            </Link>
+          </div>
         </div>
       </div>
 

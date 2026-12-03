@@ -99,8 +99,8 @@ const ContactUs: React.FC = () => {
             <Link to="/" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
               Home
             </Link>
-            <Link to="/courses" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
-              Courses
+            <Link to="/tools" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
+              Free Tools
             </Link>
             <Link to="/about" className="text-slate-300 hover:text-primary-400 text-[11px] font-black uppercase tracking-wider transition-colors">
               About
@@ -258,9 +258,9 @@ const ContactUs: React.FC = () => {
                     className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-primary-400 transition-colors"
                   >
                     <option value="">Select a subject</option>
-                    <option value="admission">Admission Inquiry</option>
-                    <option value="courses">Course Information</option>
-                    <option value="pricing">Pricing & Fees</option>
+                    <option value="tools">Free Tools</option>
+                    <option value="quran">Quran Reader</option>
+                    <option value="articles">Articles & Learning</option>
                     <option value="purchase">Purchase Request</option>
                     <option value="technical">Technical Support</option>
                     <option value="feedback">Feedback</option>

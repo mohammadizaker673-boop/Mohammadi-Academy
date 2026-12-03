@@ -7,7 +7,7 @@ const NotFoundPage: React.FC = () => {
     <div className="min-h-screen bg-[#050a12] flex items-center justify-center px-6 relative overflow-hidden">
       <Seo
         title="Page Not Found"
-        description="The page you're looking for doesn't exist or has been moved. Visit Mohammadi Online Quran Academy to learn Quran, Tajweed, Arabic and Islamic Studies online."
+        description="The page you're looking for doesn't exist or has been moved. Visit Mohammadi Academy — free Islamic tools, Quran reading and learning articles."
         path="/404"
         noindex
       />
@@ -31,10 +31,10 @@ const NotFoundPage: React.FC = () => {
             Go Home
           </Link>
           <Link
-            to="/courses"
+            to="/tools"
             className="px-8 py-4 bg-white/10 hover:bg-white/15 text-white font-bold rounded-xl text-sm uppercase tracking-wider transition-all"
           >
-            Browse Courses
+            Browse Free Tools
           </Link>
         </div>
       </div>
