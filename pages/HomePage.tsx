@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TRANSLATIONS } from '../constants';
 import { useLanguage } from '../contexts/LanguageContext';
-import { LatestFacebookSection, ACADEMY_POSTS, ACADEMY_PAGE_URL } from '../components/FacebookVideos';
+import { ACADEMY_PAGE_URL } from '../components/FacebookVideos';
 import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Loader2, ArrowRight, BookOpen, Users, Award, Sparkles, Globe, ShieldCheck, CalendarClock } from 'lucide-react';
+import { Loader2, ArrowRight, BookOpen, Users, Award, Sparkles, Globe, ShieldCheck, CalendarClock, Clock } from 'lucide-react';
 import { courses } from '../data/courses';
 import { getCourseDetailPath } from '../utils/courseRouting';
 import { TOOLS } from './tools/toolsData';
+import { FEATURED_ARTICLES } from '../data/articles';
 import { generateAIText, hasOpenRouterApiKey } from '../services/aiService';
 
 const HomePage: React.FC = () => {
@@ -355,9 +356,10 @@ const HomePage: React.FC = () => {
             <div>
               <span className="eyebrow">Free for Everyone</span>
               <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#071A16] mt-4">Free Islamic tools</h2>
-              <p className="text-[#071A16]/65 max-w-2xl mt-4">Practical tools for everyday Muslim life — prayer times, Qibla direction, Hijri dates, Zakat, authentic duas, a Tasbih counter, the 99 Names of Allah and more. Free forever, no sign-up and no payment.</p>
+              <div className="tool-gold-rule mt-5 !ml-0" />
+              <p className="text-[#071A16]/65 max-w-2xl mt-5">Practical tools for everyday Muslim life — prayer times, Qibla direction, Hijri dates, Zakat, authentic duas, a Tasbih counter, the 99 Names of Allah and more. Free forever, no sign-up and no payment.</p>
             </div>
-            <Link to="/tools" className="btn-ghost inline-flex items-center gap-2 rounded-full border border-[#071A16]/20 px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-[#071A16] hover:bg-[#071A16]/5 transition-colors">
+            <Link to="/tools" className="btn-ghost">
               View all free tools <ArrowRight size={14} />
             </Link>
           </div>
@@ -368,9 +370,9 @@ const HomePage: React.FC = () => {
                 <Link
                   key={tool.slug}
                   to={tool.path}
-                  className="card group flex flex-col rounded-3xl border border-[#E5E7EB] bg-white p-7 transition-all hover:-translate-y-1 hover:shadow-xl hover:border-[#0E745E]/40"
+                  className="tool-card group p-7"
                 >
-                  <span className="inline-flex w-12 h-12 items-center justify-center rounded-2xl bg-[#0E745E]/10 text-[#0E745E]">
+                  <span className="tool-icon-tile">
                     <Icon size={24} />
                   </span>
                   <h3 className="font-display text-xl font-bold leading-snug text-[#071A16] mt-5">{tool.title}</h3>
@@ -385,14 +387,41 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Latest posts from the Mohammadi Academy Facebook page */}
-      <LatestFacebookSection
-        posts={ACADEMY_POSTS}
-        pageUrl={ACADEMY_PAGE_URL}
-        pageName="Mohammadi Academy"
-        heading="Latest from Mohammadi Academy"
-        description="The newest reminders from the Mohammadi Academy page — the same videos we post on Facebook, right here on the academy website."
-      />
+      {/* Blog & Articles — the homepage's second main topic */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="eyebrow">Free Learning</span>
+              <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#071A16] mt-4">Blog &amp; Articles</h2>
+              <div className="tool-gold-rule mt-5 !ml-0" />
+              <p className="text-[#071A16]/65 max-w-2xl mt-5">Practical guides for learning the Quran — reading, Tajweed, memorisation, teaching your children. Written to be used, free for everyone.</p>
+            </div>
+            <Link to="/articles" className="btn-ghost">
+              View all articles <ArrowRight size={14} />
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {FEATURED_ARTICLES.map(article => (
+              <Link
+                key={article.id}
+                to={`/articles/${article.id}`}
+                className="tool-card group p-7"
+              >
+                <span className="tool-label-gold">{article.category}</span>
+                <h3 className="font-display text-xl font-bold leading-snug text-[#071A16] mt-4">{article.title}</h3>
+                <p className="text-sm text-[#071A16]/65 leading-relaxed mt-2 line-clamp-3 flex-1">{article.excerpt}</p>
+                <span className="mt-4 flex items-center gap-2 text-xs font-bold text-[#071A16]/50">
+                  <Clock size={13} /> {article.readTime}
+                </span>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#0E745E] group-hover:text-[#0A5948]">
+                  Read article <ArrowRight size={13} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <PublicFooter />
     </div>

@@ -126,14 +126,15 @@ const HijriConverterPage: React.FC = () => {
       currentSlug="hijri-converter"
     >
       {/* Today */}
-      <div className="mx-auto max-w-3xl rounded-3xl bg-obsidian px-6 py-8 text-center text-white shadow-sm sm:px-10">
-        <span className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-accent-300">
+      <div className="tool-hero mx-auto max-w-3xl px-6 py-8 text-center sm:px-10">
+        <span className="tool-eyebrow">
           Today
         </span>
-        <p className="font-display mt-3 text-3xl font-bold md:text-4xl">
+        <p className="font-display mt-4 text-3xl font-bold md:text-4xl">
           {formatHijri(todayHijri)}
         </p>
-        <p className="mt-2 text-sm text-white/70">
+        <div className="tool-gold-rule mt-5" />
+        <p className="mt-4 text-sm text-white/70">
           {today.toLocaleDateString('en-GB', {
             weekday: 'long',
             day: 'numeric',
@@ -145,28 +146,28 @@ const HijriConverterPage: React.FC = () => {
 
       <div className="mx-auto mt-8 grid max-w-4xl gap-6 md:grid-cols-2">
         {/* Gregorian -> Hijri */}
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7 shadow-sm">
+        <div className="tool-panel p-7">
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <CalendarDays size={19} className="text-primary-600" />
+            <CalendarDays size={19} className="tool-emerald-text" />
             Gregorian → Hijri
           </h2>
           <label className="mt-5 block">
-            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+            <span className="tool-label">
               Gregorian date
             </span>
             <input
               type="date"
               value={gDate}
               onChange={(e) => setGDate(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+              className="tool-input"
             />
           </label>
           {gregToHijri && (
-            <div className="mt-5 rounded-2xl bg-primary-50 p-5 text-center">
-              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-primary-600">
+            <div className="tool-result mt-5 p-5 text-center">
+              <p className="tool-label-emerald">
                 Hijri date
               </p>
-              <p className="font-display mt-2 text-2xl font-bold text-[#071A16]">
+              <p className="font-display mt-2 text-2xl font-bold">
                 {formatHijri(gregToHijri)}
               </p>
             </div>
@@ -174,14 +175,14 @@ const HijriConverterPage: React.FC = () => {
         </div>
 
         {/* Hijri -> Gregorian */}
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7 shadow-sm">
+        <div className="tool-panel p-7">
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <ArrowLeftRight size={19} className="text-primary-600" />
+            <ArrowLeftRight size={19} className="tool-emerald-text" />
             Hijri → Gregorian
           </h2>
           <div className="mt-5 grid grid-cols-3 gap-3">
             <label className="block">
-              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+              <span className="tool-label">
                 Day
               </span>
               <input
@@ -190,17 +191,17 @@ const HijriConverterPage: React.FC = () => {
                 max={30}
                 value={hDay}
                 onChange={(e) => setHDay(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+                className="tool-input"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+              <span className="tool-label">
                 Month
               </span>
               <select
                 value={hMonth}
                 onChange={(e) => setHMonth(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+                className="tool-input"
               >
                 {HIJRI_MONTHS.map((name, i) => (
                   <option key={name} value={i + 1}>
@@ -210,7 +211,7 @@ const HijriConverterPage: React.FC = () => {
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+              <span className="tool-label">
                 Year (AH)
               </span>
               <input
@@ -219,7 +220,7 @@ const HijriConverterPage: React.FC = () => {
                 max={1600}
                 value={hYear}
                 onChange={(e) => setHYear(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+                className="tool-input"
               />
             </label>
           </div>
@@ -227,11 +228,11 @@ const HijriConverterPage: React.FC = () => {
             <p className="mt-5 text-sm font-semibold text-red-700">{hError}</p>
           ) : (
             hijriToGreg && (
-              <div className="mt-5 rounded-2xl bg-primary-50 p-5 text-center">
-                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-primary-600">
+              <div className="tool-result mt-5 p-5 text-center">
+                <p className="tool-label-emerald">
                   Gregorian date
                 </p>
-                <p className="font-display mt-2 text-2xl font-bold text-[#071A16]">
+                <p className="font-display mt-2 text-2xl font-bold">
                   {formatGregorian(hijriToGreg)}
                 </p>
               </div>
@@ -240,7 +241,7 @@ const HijriConverterPage: React.FC = () => {
         </div>
       </div>
 
-      <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-[#071A16]/50">
+      <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed tool-soft">
         Dates use the Umm al-Qura calendar (the official calendar of Saudi
         Arabia). The start of a Hijri month depends on the sighting of the
         moon, so your local moon-sighting announcement may differ by a day.

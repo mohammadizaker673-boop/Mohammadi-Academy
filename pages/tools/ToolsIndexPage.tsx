@@ -12,7 +12,7 @@ import { TOOLS } from './toolsData';
  */
 const ToolsIndexPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#FAF8F3] font-sans text-[#071A16]">
+    <div className="tool-page font-sans">
       <Seo
         title="Free Islamic Tools — Prayer Times, Qibla, Hijri Calendar, Zakat, Duas, Tasbih, 99 Names & More"
         description="Free Islamic tools from Mohammadi Online Quran Academy: prayer times for any city, Qibla direction, Hijri date converter, Zakat calculator, Dua library, Tasbih counter, the 99 Names of Allah, Quran verse search, Ramadan countdown and a daily hadith. No sign-up, no payment."
@@ -20,39 +20,41 @@ const ToolsIndexPage: React.FC = () => {
       />
       <PublicNavbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         {/* Hero */}
-        <div className="text-center">
-          <span className="eyebrow">Free for Everyone</span>
-          <h1 className="font-display mt-4 text-4xl font-bold md:text-5xl">
+        <div className="tool-hero px-6 py-12 text-center sm:px-10 sm:py-16">
+          <span className="tool-eyebrow">Free for Everyone</span>
+          <h1 className="font-display mt-5 text-4xl font-bold leading-tight md:text-6xl">
             Free Islamic Tools
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[#071A16]/60">
+          <div className="tool-gold-rule mt-6" />
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
             Practical tools for everyday Muslim life — prayer times, Qibla
             direction, Hijri dates, Zakat, authentic duas, a Tasbih counter, the
             99 Names of Allah, Quran verse search, a Ramadan countdown and a
             daily hadith. Free forever, no sign-up and no payment.
           </p>
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-accent-300">
+            {TOOLS.length} free tools · No account needed
+          </p>
         </div>
 
         {/* Tool cards */}
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="tool-fade-up mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {TOOLS.map((tool) => {
             const Icon = tool.icon;
             return (
-              <Link
-                key={tool.slug}
-                to={tool.path}
-                className="group rounded-3xl border border-[#E5E7EB] bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:border-accent-500 hover:shadow-xl"
-              >
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-600">
+              <Link key={tool.slug} to={tool.path} className="tool-card group p-8">
+                <span className="tool-icon-tile tool-icon-tile-lg">
                   <Icon size={26} />
                 </span>
-                <span className="mt-5 block text-xl font-bold">{tool.title}</span>
-                <span className="mt-2 block text-sm leading-relaxed text-[#071A16]/60">
+                <span className="font-display mt-5 block text-xl font-bold">
+                  {tool.title}
+                </span>
+                <span className="tool-muted mt-2 block flex-1 text-sm leading-relaxed">
                   {tool.description}
                 </span>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary-600">
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold tool-emerald-text">
                   Use it free
                   <ArrowRight
                     size={16}
@@ -62,13 +64,14 @@ const ToolsIndexPage: React.FC = () => {
               </Link>
             );
           })}
-
         </div>
 
         {/* About the tools */}
-        <section className="mx-auto mt-16 max-w-3xl rounded-3xl border border-[#E5E7EB] bg-white p-8">
-          <h2 className="font-display text-2xl font-bold">About these tools</h2>
-          <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#071A16]/70">
+        <section className="tool-panel mx-auto mt-16 max-w-3xl p-8 sm:p-10">
+          <span className="tool-eyebrow">About these tools</span>
+          <h2 className="font-display mt-4 text-2xl font-bold">Made to be used daily</h2>
+          <div className="tool-gold-rule mt-4 !ml-0" />
+          <div className="tool-muted mt-5 space-y-3 text-sm leading-relaxed">
             <p>
               Prayer times come from the AlAdhan prayer-times service, which
               uses well-known calculation methods — you can change the method

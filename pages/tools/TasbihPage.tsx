@@ -39,6 +39,7 @@ export default function TasbihPage() {
   const [selected, setSelected] = useState(DHIKR[0].id);
   const [counts, setCounts] = useState<Counts>({});
   const [target, setTarget] = useState(33);
+  const [pulse, setPulse] = useState(0);
 
   useEffect(() => {
     setCounts(loadCounts());
@@ -60,11 +61,21 @@ export default function TasbihPage() {
   };
 
   const tap = () => {
+    const nextCount = count + 1;
     setCounts((prev) => {
-      const next = { ...prev, [selected]: (prev[selected] ?? 0) + 1 };
+      const next = { ...prev, [selected]: nextCount };
       save(next);
       return next;
     });
+    // Subtle haptic tap; a stronger buzz + gold pulse when a round ends.
+    try {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(nextCount % target === 0 ? 60 : 12);
+      }
+    } catch {
+      /* vibration not supported — the counter still works */
+    }
+    if (nextCount % target === 0) setPulse((p) => p + 1);
   };
 
   const resetCurrent = () => {
@@ -89,19 +100,22 @@ export default function TasbihPage() {
     >
       <div className="grid gap-6 md:grid-cols-5">
         {/* Counter */}
-        <div className="rounded-2xl border border-[#071A16]/10 bg-[#FAF8F3] p-6 text-center shadow-sm md:col-span-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0E745E]">Currently counting</p>
+        <div className="tool-panel p-6 text-center md:col-span-3">
+          <p className="tool-eyebrow">Currently counting</p>
           <p dir="rtl" className="mt-4 font-quran text-4xl leading-relaxed text-[#071A16] md:text-5xl">
             {dhikr.arabic}
           </p>
           <p className="mt-2 text-lg font-semibold text-[#071A16]">{dhikr.transliteration}</p>
-          <p className="text-sm text-[#071A16]/60">{dhikr.meaning}</p>
+          <p className="text-sm tool-muted">{dhikr.meaning}</p>
 
           <button
+            key={pulse}
             type="button"
             onClick={tap}
             aria-label={`Count one ${dhikr.transliteration}`}
-            className="relative mx-auto mt-8 flex h-64 w-64 cursor-pointer items-center justify-center rounded-full bg-[#071A16] text-[#FAF8F3] shadow-lg transition-transform active:scale-95"
+            className={`tasbih-btn relative mx-auto mt-8 flex h-64 w-64 cursor-pointer items-center justify-center rounded-full ${
+              pulse > 0 ? 'tool-pulse' : ''
+            }`}
           >
             <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 256 256" aria-hidden="true">
               <circle cx="128" cy="128" r={radius} fill="none" stroke="#C89B3C" strokeOpacity="0.25" strokeWidth="8" />
@@ -118,31 +132,27 @@ export default function TasbihPage() {
               />
             </svg>
             <span className="relative text-center">
-              <span className="block text-6xl font-bold tabular-nums">{inRound}</span>
+              <span className="tool-num block text-6xl font-bold">{inRound}</span>
               <span className="mt-1 block text-sm text-[#FAF8F3]/70">
                 of {target} · {cycles} {cycles === 1 ? 'round' : 'rounds'} done
               </span>
             </span>
           </button>
 
-          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-[#071A16]/70">
-            <Hand className="h-4 w-4 text-[#0E745E]" aria-hidden="true" />
+          <p className="mt-6 flex items-center justify-center gap-2 text-sm tool-muted">
+            <Hand className="h-4 w-4 tool-emerald-text" aria-hidden="true" />
             Tap the circle to count
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm font-medium text-[#071A16]/70">Target:</span>
+            <span className="text-sm font-medium tool-muted">Target:</span>
             {TARGETS.map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTarget(t)}
                 aria-pressed={target === t}
-                className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  target === t
-                    ? 'border-[#0E745E] bg-[#0E745E] text-white'
-                    : 'border-[#071A16]/15 bg-white text-[#071A16] hover:border-[#0E745E]'
-                }`}
+                className={`tool-chip ${target === t ? 'active' : ''}`}
               >
                 {t}
               </button>
@@ -150,7 +160,7 @@ export default function TasbihPage() {
             <button
               type="button"
               onClick={resetCurrent}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#071A16]/15 bg-white px-4 py-1.5 text-sm font-semibold text-[#071A16] hover:border-[#C89B3C]"
+              className="tool-chip"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset this dhikr
             </button>
@@ -159,8 +169,8 @@ export default function TasbihPage() {
 
         {/* Phrase picker + totals */}
         <div className="md:col-span-2">
-          <div className="rounded-2xl border border-[#071A16]/10 bg-white p-5 shadow-sm">
-            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.15em] text-[#0E745E]">
+          <div className="tool-panel p-5">
+            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.15em] tool-emerald-text">
               <Sparkles className="h-4 w-4" aria-hidden="true" /> Dhikr phrases
             </p>
             <div className="mt-4 space-y-2">
@@ -170,10 +180,10 @@ export default function TasbihPage() {
                   type="button"
                   onClick={() => setSelected(d.id)}
                   aria-pressed={selected === d.id}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all ${
                     selected === d.id
-                      ? 'border-[#0E745E] bg-[#0E745E]/5'
-                      : 'border-[#071A16]/10 hover:border-[#0E745E]/50'
+                      ? 'border-[var(--tool-gold)] bg-[rgba(200,155,60,0.08)] shadow-sm'
+                      : 'border-[var(--border-muted)] hover:border-[#0E745E]/50'
                   }`}
                 >
                   <span>
@@ -182,16 +192,16 @@ export default function TasbihPage() {
                     </span>
                     <span className="block text-sm font-medium text-[#071A16]">{d.transliteration}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-[#071A16]/5 px-3 py-1 text-sm font-bold tabular-nums text-[#071A16]">
+                  <span className="tool-num shrink-0 rounded-full tool-soft-bg px-3 py-1 text-sm font-bold">
                     {counts[d.id] ?? 0}
                   </span>
                 </button>
               ))}
             </div>
-            <p className="mt-5 border-t border-[#071A16]/10 pt-4 text-sm text-[#071A16]/70">
+            <p className="mt-5 border-t border-[var(--border-muted)] pt-4 text-sm tool-muted">
               Total dhikr counted on this device: <span className="font-bold text-[#071A16]">{total}</span>
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-[#071A16]/50">
+            <p className="mt-2 text-xs leading-relaxed tool-soft">
               Counts are stored only in your browser (localStorage) — nothing is sent to a server. Clearing your
               browser data will reset them.
             </p>

@@ -27,7 +27,7 @@ export default function NamesOfAllahPage() {
       intro="Asma ul Husna — the Beautiful Names of Allah. Read them, learn their meanings, and call upon Allah by them."
       currentSlug="99-names-of-allah"
     >
-      <div className="rounded-2xl border border-[#C89B3C]/40 bg-[#071A16] p-6 text-center shadow-sm md:p-8">
+      <div className="tool-hero p-6 text-center md:p-8">
         <p dir="rtl" className="font-quran text-5xl leading-relaxed text-[#C89B3C] md:text-6xl">
           اللَّهُ
         </p>
@@ -42,19 +42,19 @@ export default function NamesOfAllahPage() {
       </div>
 
       <div className="relative mx-auto mt-8 max-w-2xl">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#071A16]/40" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 tool-soft" aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a name or meaning — try “Merciful”, “King”, “Light”…"
           aria-label="Search the 99 names"
-          className="w-full rounded-full border border-[#071A16]/15 bg-white py-3 pl-12 pr-4 text-[#071A16] shadow-sm outline-none placeholder:text-[#071A16]/40 focus:border-[#0E745E] focus:ring-2 focus:ring-[#0E745E]/20"
+          className="tool-input tool-input-pill w-full py-3 pl-12 pr-4"
         />
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-10 text-center text-[#071A16]/60">
+        <p className="tool-empty mx-auto mt-10 max-w-xl p-6 text-center">
           No name matches “{query}”. Try a different word.
         </p>
       ) : (
@@ -62,24 +62,25 @@ export default function NamesOfAllahPage() {
           {filtered.map((n) => (
             <article
               key={n.n}
-              className="rounded-2xl border border-[#071A16]/10 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+              className="tool-panel p-5 transition-shadow hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0E745E]/10 text-sm font-bold text-[#0E745E]">
+                <span className="tool-icon-soft h-9 w-9 shrink-0 text-sm font-bold">
                   {n.n}
                 </span>
                 <p dir="rtl" className="flex-1 text-right font-quran text-3xl leading-relaxed text-[#071A16]">
                   {n.arabic}
                 </p>
               </div>
-              <p className="mt-3 text-lg font-semibold text-[#071A16]">{n.transliteration}</p>
-              <p className="text-sm text-[#071A16]/60">{n.meaning}</p>
+              <div className="gold-rule my-4" />
+              <p className="text-lg font-semibold text-[#071A16]">{n.transliteration}</p>
+              <p className="text-sm tool-muted">{n.meaning}</p>
             </article>
           ))}
         </div>
       )}
 
-      <p className="mt-8 rounded-xl bg-[#071A16]/5 p-4 text-sm leading-relaxed text-[#071A16]/70">
+      <p className="tool-panel-soft mt-8 p-4 text-sm leading-relaxed tool-muted">
         A note on the list: these are the 99 names from the well-known narration in Jami` at-Tirmidhi (narrated
         by al-Walid ibn Muslim). Scholars differ on some names in this list — a small number are not found as
         divine names in the Quran by some scholars — but this is the list most Muslims learn. The meanings above

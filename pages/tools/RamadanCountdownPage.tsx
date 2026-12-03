@@ -80,34 +80,35 @@ export default function RamadanCountdownPage() {
       intro="Counting down to the blessed month. The date below is the expected start from the Hijri calendar — the actual start is decided by moon sighting."
       currentSlug="ramadan-countdown"
     >
-      <div className="rounded-2xl bg-[#071A16] p-6 text-center shadow-sm md:p-10">
-        <MoonStar className="mx-auto h-10 w-10 text-[#C89B3C]" aria-hidden="true" />
+      <div className="tool-hero p-6 text-center md:p-10">
+        <MoonStar className="tool-gold mx-auto h-10 w-10" aria-hidden="true" />
         <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-[#C89B3C]">
           {inRamadan ? 'Ramadan Mubarak — next Ramadan in' : 'Ramadan begins in'}
         </p>
         <div className="mx-auto mt-6 grid max-w-xl grid-cols-4 gap-3">
           {cells.map((c) => (
-            <div key={c.label} className="rounded-xl bg-[#FAF8F3]/10 px-2 py-4">
-              <p className="text-3xl font-bold tabular-nums text-[#FAF8F3] md:text-5xl">{c.value}</p>
+            <div key={c.label} className="tool-cell rounded-xl px-2 py-4">
+              <p className="tool-num font-display text-3xl font-bold text-[#FAF8F3] md:text-5xl">{c.value}</p>
               <p className="mt-1 text-xs uppercase tracking-wider text-[#FAF8F3]/60 md:text-sm">{c.label}</p>
             </div>
           ))}
         </div>
-        <p className="mt-6 text-lg font-semibold text-[#FAF8F3]">Expected start: {expectedDate}</p>
+        <div className="tool-gold-rule mt-7" />
+        <p className="mt-5 text-lg font-semibold text-[#FAF8F3]">Expected start: {expectedDate}</p>
         <p className="text-sm text-[#FAF8F3]/70">1 Ramadan {targetHijriYear} AH</p>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#071A16]/10 bg-white p-5 shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-[0.15em] text-[#0E745E]">Today</p>
-          <p className="mt-2 text-lg font-semibold text-[#071A16]">{formatHijri(todayHijri)} AH</p>
-          <p className="text-sm text-[#071A16]/60">
+        <div className="tool-panel p-5">
+          <p className="tool-label-emerald">Today</p>
+          <p className="mt-2 text-lg font-semibold">{formatHijri(todayHijri)} AH</p>
+          <p className="text-sm tool-muted">
             {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#071A16]/10 bg-white p-5 shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-[0.15em] text-[#0E745E]">Why “expected”?</p>
-          <p className="mt-2 text-sm leading-relaxed text-[#071A16]/70">
+        <div className="tool-panel p-5">
+          <p className="tool-label-emerald">Why “expected”?</p>
+          <p className="mt-2 text-sm leading-relaxed tool-muted">
             The Islamic calendar is lunar. The start of Ramadan is confirmed by the sighting of the new moon, so
             the date shown here — from the Umm al-Qura calendar calculation — may move by a day. Always follow
             your local moon-sighting announcement.
@@ -115,7 +116,7 @@ export default function RamadanCountdownPage() {
         </div>
       </div>
 
-      <p className="mt-6 text-center text-sm leading-relaxed text-[#071A16]/60">
+      <p className="font-display mx-auto mt-8 max-w-2xl text-center text-lg italic leading-relaxed tool-muted">
         “O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you
         may become righteous.” — Quran 2:183 (Sahih International)
       </p>

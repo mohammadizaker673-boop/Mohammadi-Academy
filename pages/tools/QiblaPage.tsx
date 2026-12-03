@@ -133,12 +133,12 @@ const QiblaPage: React.FC = () => {
     >
       <div className="mx-auto max-w-3xl">
         {/* Compass */}
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 text-center shadow-sm">
+        <div className="tool-panel p-8 text-center">
           <div className="relative mx-auto h-64 w-64 sm:h-72 sm:w-72">
             {/* Dial */}
             <svg viewBox="0 0 200 200" className="h-full w-full">
-              <circle cx="100" cy="100" r="96" fill="#FAF8F3" stroke="#E5E7EB" strokeWidth="1.5" />
-              <circle cx="100" cy="100" r="78" fill="none" stroke="#E5E7EB" strokeWidth="1" strokeDasharray="3 4" />
+              <circle cx="100" cy="100" r="96" className="qibla-face" strokeWidth="1.5" />
+              <circle cx="100" cy="100" r="78" className="qibla-ring" strokeWidth="1" strokeDasharray="3 4" />
               {/* Degree ticks */}
               {Array.from({ length: 72 }, (_, i) => {
                 const a = (i * 5 * Math.PI) / 180;
@@ -152,16 +152,16 @@ const QiblaPage: React.FC = () => {
                     y1={100 - r1 * Math.cos(a)}
                     x2={100 + r2 * Math.sin(a)}
                     y2={100 - r2 * Math.cos(a)}
-                    stroke={major ? '#0E745E' : '#C89B3C'}
+                    className={major ? 'qibla-tick-major' : 'qibla-tick-minor'}
                     strokeWidth={major ? 2 : 1}
                   />
                 );
               })}
               {/* Cardinal labels */}
-              <text x="100" y="22" textAnchor="middle" fontSize="13" fontWeight="800" fill="#0E745E">N</text>
-              <text x="178" y="104" textAnchor="middle" fontSize="13" fontWeight="800" fill="#071A16">E</text>
-              <text x="100" y="186" textAnchor="middle" fontSize="13" fontWeight="800" fill="#071A16">S</text>
-              <text x="22" y="104" textAnchor="middle" fontSize="13" fontWeight="800" fill="#071A16">W</text>
+              <text x="100" y="22" textAnchor="middle" fontSize="13" fontWeight="800" className="qibla-north">N</text>
+              <text x="178" y="104" textAnchor="middle" fontSize="13" fontWeight="800" className="qibla-cardinal">E</text>
+              <text x="100" y="186" textAnchor="middle" fontSize="13" fontWeight="800" className="qibla-cardinal">S</text>
+              <text x="22" y="104" textAnchor="middle" fontSize="13" fontWeight="800" className="qibla-cardinal">W</text>
               {/* Needle, rotated to the Qibla bearing */}
               <g transform={`rotate(${result.bearing} 100 100)`}>
                 <polygon points="100,34 94,100 106,100" fill="#C89B3C" />
@@ -170,24 +170,24 @@ const QiblaPage: React.FC = () => {
               <circle cx="100" cy="100" r="7" fill="#0E745E" stroke="#fff" strokeWidth="2" />
               {/* Kaaba marker at the needle tip */}
               <g transform={`rotate(${result.bearing} 100 100)`}>
-                <rect x="94" y="26" width="12" height="12" rx="2" fill="#071A16" />
+                <rect x="94" y="26" width="12" height="12" rx="2" className="qibla-kaaba" />
               </g>
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="mt-16 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#071A16]/40">
+              <span className="mt-16 text-[10px] font-extrabold uppercase tracking-[0.2em] tool-soft">
                 Kaaba
               </span>
             </div>
           </div>
 
-          <p className="font-display mt-6 text-4xl font-bold">
+          <p className="font-display tool-num mt-6 text-4xl font-bold">
             {result.bearing.toFixed(1)}°
           </p>
-          <p className="mt-1 text-sm font-bold text-primary-600">
+          <p className="mt-1 text-sm font-bold tool-emerald-text">
             Face {result.point} ({result.bearing.toFixed(0)}° clockwise from North)
           </p>
-          <p className="mt-2 flex items-center justify-center gap-2 text-sm text-[#071A16]/60">
-            <MapPin size={15} className="text-primary-600" />
+          <p className="mt-2 flex items-center justify-center gap-2 text-sm tool-muted">
+            <MapPin size={15} className="tool-emerald-text" />
             {applied.place} · {result.distance.toLocaleString(undefined, { maximumFractionDigits: 0 })} km from the Kaaba
           </p>
         </div>
@@ -195,11 +195,11 @@ const QiblaPage: React.FC = () => {
         {/* Inputs */}
         <form
           onSubmit={onSubmit}
-          className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8"
+          className="mt-6 tool-panel p-6 sm:p-8"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+              <span className="tool-label">
                 Latitude
               </span>
               <input
@@ -207,11 +207,11 @@ const QiblaPage: React.FC = () => {
                 step="any"
                 value={lat}
                 onChange={(e) => setLat(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+                className="tool-input"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+              <span className="tool-label">
                 Longitude
               </span>
               <input
@@ -219,7 +219,7 @@ const QiblaPage: React.FC = () => {
                 step="any"
                 value={lon}
                 onChange={(e) => setLon(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+                className="tool-input"
               />
             </label>
           </div>
@@ -231,7 +231,7 @@ const QiblaPage: React.FC = () => {
               type="button"
               onClick={useMyLocation}
               disabled={locating}
-              className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-obsidian transition-colors hover:border-accent-500 disabled:opacity-60"
+              className="tool-btn-ghost disabled:opacity-60"
             >
               <LocateFixed size={15} /> {locating ? 'Locating…' : 'Use My Location'}
             </button>
@@ -241,7 +241,7 @@ const QiblaPage: React.FC = () => {
 
         {/* Quick cities */}
         <div className="mt-6">
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+          <p className="tool-label">
             Or pick a city
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -250,10 +250,8 @@ const QiblaPage: React.FC = () => {
                 key={c.name}
                 type="button"
                 onClick={() => pickCity(c)}
-                className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                  applied.place === `${c.name}, ${c.country}`
-                    ? 'border-primary-600 bg-primary-600 text-white'
-                    : 'border-[#E5E7EB] bg-white hover:border-accent-500'
+                className={`tool-chip ${
+                  applied.place === `${c.name}, ${c.country}` ? 'active' : ''
                 }`}
               >
                 {c.name}
@@ -262,7 +260,7 @@ const QiblaPage: React.FC = () => {
           </div>
         </div>
 
-        <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-[#071A16]/50">
+        <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed tool-soft">
           <CompassIcon size={14} className="mt-0.5 shrink-0" />
           The bearing is the great-circle (shortest-path) direction to the Kaaba
           (21.4225° N, 39.8262° E) in Makkah. It is calculated on your device —
