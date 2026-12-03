@@ -78,6 +78,12 @@ const ArticlesPage = React.lazy(() => import('./pages/ArticlesPage'));
 const VideosPage = React.lazy(() => import('./pages/VideosPage'));
 const QuranPage = React.lazy(() => import('./pages/QuranPage'));
 const QuranSurahPage = React.lazy(() => import('./pages/QuranSurahPage'));
+const ToolsIndexPage = React.lazy(() => import('./pages/tools/ToolsIndexPage'));
+const PrayerTimesPage = React.lazy(() => import('./pages/tools/PrayerTimesPage'));
+const QiblaPage = React.lazy(() => import('./pages/tools/QiblaPage'));
+const HijriConverterPage = React.lazy(() => import('./pages/tools/HijriConverterPage'));
+const ZakatCalculatorPage = React.lazy(() => import('./pages/tools/ZakatCalculatorPage'));
+const DuaLibraryPage = React.lazy(() => import('./pages/tools/DuaLibraryPage'));
 const VideoDetailPage = React.lazy(() => import('./pages/VideoDetailPage'));
 const ArticleDetailPage = React.lazy(() => import('./pages/ArticleDetailPage'));
 const FAQPage = React.lazy(() => import('./pages/FAQPage'));
@@ -260,6 +266,12 @@ const App: React.FC = () => {
             <Route path="/videos" element={<VideosPage />} />
             <Route path="/quran" element={<QuranPage />} />
             <Route path="/quran/:surahNumber" element={<QuranSurahPage />} />
+            <Route path="/tools" element={<ToolsIndexPage />} />
+            <Route path="/tools/prayer-times" element={<PrayerTimesPage />} />
+            <Route path="/tools/qibla" element={<QiblaPage />} />
+            <Route path="/tools/hijri-converter" element={<HijriConverterPage />} />
+            <Route path="/tools/zakat-calculator" element={<ZakatCalculatorPage />} />
+            <Route path="/tools/duas" element={<DuaLibraryPage />} />
             <Route path="/videos/:videoId" element={<VideoDetailPage />} />
             <Route path="/articles/:id" element={<ArticleDetailPage />} />
             <Route path="/progress" element={<StudentProgressPage />} />

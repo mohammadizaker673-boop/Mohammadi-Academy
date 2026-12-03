@@ -80,6 +80,9 @@ const PublicFooter: React.FC = () => {
               <Link to="/about" className={linkClass}>
                 About
               </Link>
+              <Link to="/tools" className={linkClass}>
+                Free Tools
+              </Link>
               <Link to="/start" className={linkClass}>
                 Pricing
               </Link>

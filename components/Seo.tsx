@@ -142,6 +142,36 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Read the complete Holy Quran online for free — Arabic text, English translation, transliteration and audio recitation by Mishary Rashid Alafasy. 114 surahs and 30 juz.',
   },
+  '/tools': {
+    title: 'Free Islamic Tools — Prayer Times, Qibla, Hijri Calendar, Zakat Calculator & Duas',
+    description:
+      'Free Islamic tools from Mohammadi Online Quran Academy: prayer times for any city, Qibla direction, Hijri date converter, Zakat calculator and an authentic Dua library. No sign-up, no payment.',
+  },
+  '/tools/prayer-times': {
+    title: 'Prayer Times — Fajr, Dhuhr, Asr, Maghrib & Isha for Any City',
+    description:
+      'Free daily prayer times for any city — Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, with the Hijri date. No sign-up, no payment.',
+  },
+  '/tools/qibla': {
+    title: 'Qibla Direction — Find the Direction of the Kaaba',
+    description:
+      'Find the exact Qibla direction from your location or any city — compass bearing and distance to the Kaaba in Makkah. Free, no sign-up.',
+  },
+  '/tools/hijri-converter': {
+    title: 'Hijri Date Converter — Gregorian to Hijri & Hijri to Gregorian',
+    description:
+      'Convert any date between the Gregorian calendar and the Hijri (Islamic) calendar, and see today’s date in both. Free, no sign-up.',
+  },
+  '/tools/zakat-calculator': {
+    title: 'Zakat Calculator — Work Out Your Zakat at 2.5%',
+    description:
+      'Calculate your Zakat at 2.5% on cash, gold, silver and business assets above the nisab threshold. Free, no sign-up.',
+  },
+  '/tools/duas': {
+    title: 'Dua Library — Authentic Daily Duas with Translation',
+    description:
+      'Authentic daily duas with Arabic, transliteration and English translation — for waking up, eating, entering your home, the mosque, travelling and more. Free, no sign-up.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:
