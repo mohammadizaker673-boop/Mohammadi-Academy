@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { HandCoins, Info } from 'lucide-react';
+import { ChevronDown, ChevronUp, HandCoins, Info, ShieldCheck } from 'lucide-react';
 import ToolLayout from './ToolLayout';
 
 /**
@@ -62,9 +62,48 @@ const ZakatCalculatorPage: React.FC = () => {
   }, [cash, goldGrams, silverGrams, business, owedToYou, debts, goldPrice, silverPrice, nisabBasis]);
 
   const field =
-    'mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500';
+    'tool-input';
   const label =
-    'text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60';
+    'tool-label';
+
+  // Accordion sections — all open by default, so nothing is hidden.
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    cash: true,
+    metals: true,
+    business: true,
+    debts: true,
+  });
+  const toggleSection = (key: string) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const AccordionSection = ({
+    id,
+    title,
+    children,
+  }: {
+    id: string;
+    title: string;
+    children: React.ReactNode;
+  }) => (
+    <div className="rounded-2xl border border-[var(--border-muted)]">
+      <button
+        type="button"
+        onClick={() => toggleSection(id)}
+        aria-expanded={openSections[id]}
+        className="flex w-full items-center justify-between px-5 py-4 text-left"
+      >
+        <span className="text-sm font-bold">{title}</span>
+        {openSections[id] ? (
+          <ChevronUp size={18} className="tool-emerald-text" />
+        ) : (
+          <ChevronDown size={18} className="tool-emerald-text" />
+        )}
+      </button>
+      {openSections[id] && (
+        <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{children}</div>
+      )}
+    </div>
+  );
 
   return (
     <ToolLayout
@@ -77,41 +116,49 @@ const ZakatCalculatorPage: React.FC = () => {
     >
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5">
         {/* Inputs */}
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7 shadow-sm lg:col-span-3">
+        <div className="tool-panel p-7 lg:col-span-3">
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <HandCoins size={19} className="text-primary-600" />
+            <HandCoins size={19} className="tool-emerald-text" />
             Your wealth (USD)
           </h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className={label}>Cash &amp; bank balance</span>
-              <input type="number" min={0} value={cash} onChange={(e) => setCash(e.target.value)} placeholder="0" className={field} />
-            </label>
-            <label className="block">
-              <span className={label}>Gold you own (grams)</span>
-              <input type="number" min={0} value={goldGrams} onChange={(e) => setGoldGrams(e.target.value)} placeholder="0" className={field} />
-            </label>
-            <label className="block">
-              <span className={label}>Silver you own (grams)</span>
-              <input type="number" min={0} value={silverGrams} onChange={(e) => setSilverGrams(e.target.value)} placeholder="0" className={field} />
-            </label>
-            <label className="block">
-              <span className={label}>Business stock &amp; assets</span>
-              <input type="number" min={0} value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="0" className={field} />
-            </label>
-            <label className="block">
-              <span className={label}>Money owed to you</span>
-              <input type="number" min={0} value={owedToYou} onChange={(e) => setOwedToYou(e.target.value)} placeholder="0" className={field} />
-            </label>
-            <label className="block">
-              <span className={label}>Debts you owe (deducted)</span>
-              <input type="number" min={0} value={debts} onChange={(e) => setDebts(e.target.value)} placeholder="0" className={field} />
-            </label>
+          <div className="mt-5 space-y-3">
+            <AccordionSection id="cash" title="Cash & bank">
+              <label className="block">
+                <span className={label}>Cash &amp; bank balance</span>
+                <input type="number" min={0} value={cash} onChange={(e) => setCash(e.target.value)} placeholder="0" className={field} />
+              </label>
+            </AccordionSection>
+            <AccordionSection id="metals" title="Gold & silver">
+              <label className="block">
+                <span className={label}>Gold you own (grams)</span>
+                <input type="number" min={0} value={goldGrams} onChange={(e) => setGoldGrams(e.target.value)} placeholder="0" className={field} />
+              </label>
+              <label className="block">
+                <span className={label}>Silver you own (grams)</span>
+                <input type="number" min={0} value={silverGrams} onChange={(e) => setSilverGrams(e.target.value)} placeholder="0" className={field} />
+              </label>
+            </AccordionSection>
+            <AccordionSection id="business" title="Business & money owed to you">
+              <label className="block">
+                <span className={label}>Business stock &amp; assets</span>
+                <input type="number" min={0} value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="0" className={field} />
+              </label>
+              <label className="block">
+                <span className={label}>Money owed to you</span>
+                <input type="number" min={0} value={owedToYou} onChange={(e) => setOwedToYou(e.target.value)} placeholder="0" className={field} />
+              </label>
+            </AccordionSection>
+            <AccordionSection id="debts" title="Debts you owe">
+              <label className="block">
+                <span className={label}>Debts you owe (deducted)</span>
+                <input type="number" min={0} value={debts} onChange={(e) => setDebts(e.target.value)} placeholder="0" className={field} />
+              </label>
+            </AccordionSection>
           </div>
 
           {/* Prices */}
-          <div className="mt-6 rounded-2xl bg-[#FAF8F3] p-5">
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+          <div className="tool-panel-soft mt-6 p-5">
+            <p className="tool-label">
               Metal prices — check before you pay
             </p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -124,7 +171,7 @@ const ZakatCalculatorPage: React.FC = () => {
                 <input type="number" min={0} step="0.01" value={silverPrice} onChange={(e) => setSilverPrice(e.target.value)} className={field} />
               </label>
             </div>
-            <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#071A16]/60">
+            <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed tool-muted">
               <Info size={14} className="mt-0.5 shrink-0" />
               Default prices checked on {PRICE_DATE} (gold ~${DEFAULT_GOLD_PER_GRAM}/g,
               silver ~${DEFAULT_SILVER_PER_GRAM}/g). These are NOT live prices — gold
@@ -135,34 +182,26 @@ const ZakatCalculatorPage: React.FC = () => {
 
           {/* Nisab basis */}
           <div className="mt-6">
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+            <p className="tool-label">
               Nisab threshold
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setNisabBasis('silver')}
-                className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                  nisabBasis === 'silver'
-                    ? 'border-primary-600 bg-primary-600 text-white'
-                    : 'border-[#E5E7EB] bg-white hover:border-accent-500'
-                }`}
+                className={`tool-chip ${nisabBasis === 'silver' ? 'active' : ''}`}
               >
                 Silver nisab — {usd(calc.silverNisab)} (612.36 g)
               </button>
               <button
                 type="button"
                 onClick={() => setNisabBasis('gold')}
-                className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                  nisabBasis === 'gold'
-                    ? 'border-primary-600 bg-primary-600 text-white'
-                    : 'border-[#E5E7EB] bg-white hover:border-accent-500'
-                }`}
+                className={`tool-chip ${nisabBasis === 'gold' ? 'active' : ''}`}
               >
                 Gold nisab — {usd(calc.goldNisab)} (87.48 g)
               </button>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#071A16]/50">
+            <p className="mt-2 text-xs leading-relaxed tool-soft">
               Scholars differ on which nisab to use. The silver nisab is lower,
               so more people qualify — and more poor people benefit. It is
               selected by default; choose gold if your scholar advises it.
@@ -172,19 +211,20 @@ const ZakatCalculatorPage: React.FC = () => {
 
         {/* Result */}
         <div className="lg:col-span-2">
-          <div className="rounded-3xl bg-obsidian p-7 text-white shadow-sm lg:sticky lg:top-24">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-accent-300">
+          <div className="tool-hero-dark p-7 lg:sticky lg:top-24">
+            <p className="tool-eyebrow">
               Your Zakat
             </p>
+            <div className="tool-gold-rule mt-4 !ml-0" />
             {calc.total <= 0 ? (
-              <p className="mt-4 text-sm leading-relaxed text-white/70">
+              <p className="mt-5 text-sm leading-relaxed text-white/70">
                 Enter your cash, gold, silver or business assets to see your
                 Zakat. Nothing is stored — the calculation happens in your
                 browser.
               </p>
             ) : (
               <>
-                <p className="font-display mt-4 text-4xl font-bold">
+                <p className="font-display tool-num mt-5 text-4xl font-bold">
                   {calc.due ? usd(calc.zakat) : '$0.00'}
                 </p>
                 <p className="mt-2 text-sm text-white/70">
@@ -218,6 +258,10 @@ const ZakatCalculatorPage: React.FC = () => {
               business stock, or which nisab to use — ask a qualified scholar.
             </p>
           </div>
+          <p className="tool-soft mt-4 flex items-center justify-center gap-2 text-center text-xs font-bold">
+            <ShieldCheck size={14} className="tool-emerald-text" />
+            Calculated on your device — nothing is saved or sent
+          </p>
         </div>
       </div>
     </ToolLayout>

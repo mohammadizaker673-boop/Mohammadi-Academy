@@ -138,9 +138,9 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid #E5E7EB;
+  border: 1px solid var(--border-muted);
   background: transparent;
-  color: #071A16;
+  color: var(--text-default);
   padding: 0.9rem 2rem;
   font-size: 0.75rem;
   font-weight: 800;
@@ -812,3 +812,442 @@ body {
 :root[data-theme='dark'] .text-obsidian { color: #F9FAFB; }
 :root[data-theme='dark'] .border-\[\#E5E7EB\] { border-color: rgba(255, 255, 255, 0.12); }
 :root[data-theme='dark'] .border-\[\#071A16\]\/15 { border-color: rgba(255, 255, 255, 0.15); }
+
+/* ═══════════════════════════════════════════════════════════════
+   FREE TOOLS DESIGN SYSTEM — "Emerald & Gold"
+   One consistent language for every tool page: generous spacing,
+   refined panels, gold rules and Playfair Display headings.
+   Everything is built on the theme variables, so light and dark
+   stay correct. Design only — no behaviour lives here.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --tool-gold: #C89B3C;
+  --tool-gold-bright: #E5B85B;
+  --tool-emerald: #0E745E;
+  --tool-emerald-deep: #0A5948;
+  --tool-shadow: 0 1px 2px rgba(7, 26, 22, 0.05), 0 12px 32px -16px rgba(7, 26, 22, 0.18);
+  --tool-shadow-lg: 0 2px 4px rgba(7, 26, 22, 0.06), 0 24px 48px -20px rgba(7, 26, 22, 0.28);
+  --tool-geo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 8 L44 28 L64 36 L44 44 L36 64 L28 44 L8 36 L28 28 Z' fill='none' stroke='%23C89B3C' stroke-opacity='0.16'/%3E%3Ccircle cx='36' cy='36' r='2.5' fill='%23C89B3C' fill-opacity='0.16'/%3E%3C/svg%3E");
+}
+:root[data-theme='dark'] {
+  --tool-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -16px rgba(0, 0, 0, 0.55);
+  --tool-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 48px -20px rgba(0, 0, 0, 0.65);
+}
+
+/* Page shell */
+.tool-page {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text-default);
+}
+
+/* Panels */
+.tool-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-muted);
+  border-radius: 1.5rem;
+  box-shadow: var(--tool-shadow);
+}
+.tool-panel-soft {
+  background: var(--panel-muted);
+  border: 1px solid var(--border-muted);
+  border-radius: 1.25rem;
+}
+
+/* Obsidian hero band — pattern + gold rule, same in both themes */
+.tool-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: linear-gradient(135deg, #071A16 0%, #0D2620 55%, #085C46 130%);
+  color: #FAF8F3;
+  border: 1px solid rgba(200, 155, 60, 0.25);
+  box-shadow: var(--tool-shadow-lg);
+}
+.tool-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--tool-geo);
+  background-size: 72px 72px;
+  pointer-events: none;
+}
+.tool-hero > * { position: relative; }
+.tool-hero .tool-eyebrow { color: var(--tool-gold-bright); }
+.tool-hero-dark {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: linear-gradient(160deg, #0D2620 0%, #071A16 100%);
+  color: #FAF8F3;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: var(--tool-shadow-lg);
+}
+.tool-hero-dark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--tool-geo);
+  background-size: 72px 72px;
+  pointer-events: none;
+}
+.tool-hero-dark > * { position: relative; }
+:root[data-theme='dark'] .tool-hero-dark {
+  background: linear-gradient(160deg, #16382E 0%, #0D2620 100%);
+  border-color: rgba(200, 155, 60, 0.25);
+}
+
+/* Eyebrow + gold rule */
+.tool-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tool-gold);
+}
+.tool-eyebrow::before,
+.tool-eyebrow::after {
+  content: '';
+  height: 1px;
+  width: 1.75rem;
+  background: linear-gradient(90deg, transparent, var(--tool-gold));
+}
+.tool-eyebrow::after {
+  background: linear-gradient(90deg, var(--tool-gold), transparent);
+}
+.tool-gold-rule {
+  height: 1px;
+  width: 4.5rem;
+  margin-left: auto;
+  margin-right: auto;
+  background: linear-gradient(90deg, transparent, var(--tool-gold), transparent);
+}
+
+/* Text helpers */
+.tool-muted { color: var(--text-muted); }
+.tool-soft { color: var(--text-soft); }
+.tool-gold { color: var(--tool-gold); }
+.tool-gold-bright { color: var(--tool-gold-bright); }
+.tool-num { font-variant-numeric: tabular-nums; }
+
+/* Tool link cards (index, homepage, "more tools") */
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-muted);
+  border-radius: 1.5rem;
+  box-shadow: var(--tool-shadow);
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tool-emerald), var(--tool-gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tool-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--tool-shadow-lg);
+  border-color: rgba(200, 155, 60, 0.5);
+}
+.tool-card:hover::before { transform: scaleX(1); }
+.tool-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(14, 116, 94, 0.14), rgba(200, 155, 60, 0.16));
+  color: var(--tool-emerald);
+  border: 1px solid rgba(200, 155, 60, 0.25);
+  flex-shrink: 0;
+}
+.tool-card:hover .tool-icon-tile {
+  background: linear-gradient(135deg, var(--tool-emerald), var(--tool-emerald-deep));
+  color: #fff;
+  border-color: transparent;
+}
+.tool-icon-tile-lg {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.1rem;
+}
+
+/* Forms */
+.tool-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.tool-input {
+  margin-top: 0.5rem;
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-muted);
+  background: var(--panel-muted);
+  color: var(--text-default);
+  padding: 0.8rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tool-input::placeholder { color: var(--text-soft); }
+.tool-input:focus {
+  border-color: var(--tool-emerald);
+  box-shadow: 0 0 0 3px rgba(14, 116, 94, 0.15);
+}
+.tool-input-pill {
+  border-radius: 9999px;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+  background: var(--panel-bg);
+  box-shadow: var(--tool-shadow);
+}
+.tool-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-muted);
+  background: var(--panel-bg);
+  color: var(--text-default);
+  padding: 0.8rem 1.4rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+.tool-btn-ghost:hover {
+  border-color: var(--tool-gold);
+  color: var(--tool-emerald-deep);
+  transform: translateY(-1px);
+}
+.tool-btn-ghost:disabled { opacity: 0.6; }
+
+/* Chips (filters, city pickers, targets) */
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-muted);
+  background: var(--panel-bg);
+  color: var(--text-default);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.tool-chip:hover { border-color: var(--tool-gold); }
+.tool-chip.active {
+  background: var(--tool-emerald);
+  border-color: var(--tool-emerald);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(14, 116, 94, 0.6);
+}
+
+/* Result panel — gold left accent */
+.tool-result {
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.08), rgba(200, 155, 60, 0.02)), var(--panel-bg);
+  border: 1px solid var(--border-muted);
+  border-left: 3px solid var(--tool-gold);
+  border-radius: 1rem;
+  box-shadow: var(--tool-shadow);
+}
+
+/* States */
+.tool-empty {
+  border: 1.5px dashed rgba(200, 155, 60, 0.5);
+  border-radius: 1.25rem;
+  background: var(--panel-bg);
+  color: var(--text-muted);
+}
+.tool-error {
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.07);
+  border-radius: 1.25rem;
+  color: #B91C1C;
+}
+:root[data-theme='dark'] .tool-error { color: #FCA5A5; }
+
+/* Next-prayer highlight — obsidian tile with gold */
+.tool-next {
+  background: linear-gradient(160deg, #0D2620, #071A16);
+  border: 1px solid rgba(200, 155, 60, 0.55);
+  color: #FAF8F3;
+  box-shadow: 0 16px 36px -16px rgba(7, 26, 22, 0.55);
+}
+.tool-next-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 9999px;
+  background: var(--tool-gold);
+  color: #071A16;
+  padding: 0.2rem 0.65rem;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Tasbih — large tactile counter */
+.tasbih-btn {
+  background: radial-gradient(circle at 50% 28%, #123129, #071A16 72%);
+  color: #FAF8F3;
+  box-shadow: 0 24px 56px -18px rgba(7, 26, 22, 0.6),
+    0 0 0 1px rgba(200, 155, 60, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.12s ease, box-shadow 0.25s ease;
+}
+.tasbih-btn:hover {
+  box-shadow: 0 28px 64px -18px rgba(7, 26, 22, 0.65),
+    0 0 0 1px rgba(200, 155, 60, 0.65),
+    0 0 44px rgba(200, 155, 60, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.tasbih-btn:active { transform: scale(0.95); }
+:root[data-theme='dark'] .tasbih-btn {
+  background: radial-gradient(circle at 50% 28%, #0E745E, #0A5948 72%);
+  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(200, 155, 60, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Qibla dial — theme-aware SVG fills */
+.qibla-face { fill: var(--panel-muted); stroke: var(--border-muted); }
+.qibla-ring { fill: none; stroke: var(--border-muted); }
+.qibla-tick-major { stroke: var(--tool-emerald); }
+.qibla-tick-minor { stroke: var(--tool-gold); }
+.qibla-cardinal { fill: var(--text-default); }
+.qibla-north { fill: var(--tool-emerald); }
+.qibla-kaaba { fill: var(--text-default); }
+.qibla-kaaba-label { fill: var(--text-soft); }
+
+/* Gentle entrance for results */
+@keyframes toolFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tool-fade-up { animation: toolFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .tool-fade-up { animation: none; }
+  .tool-pulse { animation: none; }
+  .tool-card, .tool-card::before, .tool-icon-tile, .tasbih-btn { transition: none; }
+}
+
+/* Soft panel background + gold pill + soft round icon (shared by tools) */
+.tool-soft-bg { background: var(--panel-muted); }
+.tool-pill-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(200, 155, 60, 0.45);
+  background: rgba(200, 155, 60, 0.12);
+  color: #0A5948;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+:root[data-theme='dark'] .tool-pill-gold { color: #6EE7B7; }
+.tool-icon-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(14, 116, 94, 0.1);
+  color: var(--tool-emerald);
+}
+
+/* Translucent cell on a dark band (Ramadan countdown numerals) */
+.tool-cell {
+  background: rgba(250, 248, 243, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid rgba(200, 155, 60, 0.65);
+}
+
+/* Arabic display text — 22–26px, generous line-height, Amiri */
+.tool-arabic {
+  font-size: clamp(1.375rem, 4.5vw, 1.625rem);
+  line-height: 2;
+}
+
+/* Tasbih milestone pulse — a gold ring that blooms when a round ends */
+@keyframes toolPulse {
+  0% { box-shadow: 0 0 0 0 rgba(200, 155, 60, 0.55), 0 24px 56px -18px rgba(7, 26, 22, 0.6); }
+  100% { box-shadow: 0 0 0 32px rgba(200, 155, 60, 0), 0 24px 56px -18px rgba(7, 26, 22, 0.6); }
+}
+.tool-pulse { animation: toolPulse 0.9s ease-out; }
+
+/* Gold-tinted soft round icon — for use on dark tiles */
+.tool-icon-gold-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(200, 155, 60, 0.18);
+  color: var(--tool-gold-bright);
+}
+
+/* Emerald text that stays readable in dark mode */
+.tool-emerald-text { color: var(--tool-emerald); }
+:root[data-theme='dark'] .tool-emerald-text { color: #6EE7B7; }
+
+/* Small-caps label in emerald */
+.tool-label-emerald {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tool-emerald);
+}
+:root[data-theme='dark'] .tool-label-emerald { color: #6EE7B7; }
+
+/* Small-caps label in gold */
+.tool-label-gold {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tool-gold);
+}
+:root[data-theme='dark'] .tool-label-gold { color: var(--tool-gold-bright); }
+
+/* Round icon button (prev/next, small actions) */
+.tool-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  width: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-muted);
+  background: var(--panel-bg);
+  color: var(--text-default);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.tool-icon-btn:hover { border-color: var(--tool-gold); color: var(--tool-emerald); }

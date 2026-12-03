@@ -41,14 +41,14 @@ const DuaLibraryPage: React.FC = () => {
         <div className="relative">
           <Search
             size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#071A16]/40"
+            className="absolute left-4 top-1/2 -translate-y-1/2 tool-soft"
           />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search duas — try “sleep”, “travel”, “parents”…"
-            className="w-full rounded-full border border-[#E5E7EB] bg-white py-3.5 pl-11 pr-5 text-sm font-semibold shadow-sm outline-none focus:border-primary-500"
+            className="tool-input tool-input-pill w-full py-3.5 pl-11 pr-5"
           />
         </div>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -57,11 +57,7 @@ const DuaLibraryPage: React.FC = () => {
               key={c}
               type="button"
               onClick={() => setCategory(c)}
-              className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                category === c
-                  ? 'border-primary-600 bg-primary-600 text-white'
-                  : 'border-[#E5E7EB] bg-white hover:border-accent-500'
-              }`}
+              className={`tool-chip ${category === c ? 'active' : ''}`}
             >
               {c}
             </button>
@@ -71,7 +67,7 @@ const DuaLibraryPage: React.FC = () => {
 
       {/* Dua cards */}
       {filtered.length === 0 ? (
-        <p className="mt-12 text-center text-sm font-semibold text-[#071A16]/60">
+        <p className="tool-empty mx-auto mt-12 max-w-xl p-6 text-center text-sm font-semibold">
           No duas match “{query}” in this category. Try another word.
         </p>
       ) : (
@@ -79,47 +75,47 @@ const DuaLibraryPage: React.FC = () => {
           {filtered.map((dua) => (
             <article
               key={dua.id}
-              className="flex flex-col rounded-3xl border border-[#E5E7EB] bg-white p-7 shadow-sm"
+              className="flex flex-col tool-panel p-7"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent-600">
+                  <span className="tool-label-gold">
                     {dua.category}
                   </span>
                   <h2 className="font-display mt-1 text-2xl font-bold">{dua.title}</h2>
                 </div>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+                <span className="tool-icon-soft h-10 w-10 shrink-0">
                   <BookOpen size={18} />
                 </span>
               </div>
 
-              <p dir="rtl" className="font-quran mt-5 text-right text-3xl leading-relaxed text-[#071A16]">
+              <p dir="rtl" className="tool-arabic mt-5 text-right font-quran text-[#071A16]">
                 {dua.arabic}
               </p>
               {dua.arabic2 && (
-                <p dir="rtl" className="font-quran mt-2 text-right text-2xl leading-relaxed text-[#071A16]/80">
+                <p dir="rtl" className="tool-arabic mt-2 text-right font-quran tool-muted">
                   {dua.arabic2}
                 </p>
               )}
 
-              <p className="mt-5 text-sm font-semibold italic leading-relaxed text-primary-700">
+              <p className="mt-5 text-sm font-semibold italic leading-relaxed tool-emerald-text">
                 {dua.transliteration}
               </p>
               {dua.transliteration2 && (
-                <p className="mt-1 text-sm font-semibold italic leading-relaxed text-primary-700">
+                <p className="mt-1 text-sm font-semibold italic leading-relaxed tool-emerald-text">
                   {dua.transliteration2}
                 </p>
               )}
 
-              <p className="mt-3 text-sm leading-relaxed text-[#071A16]/70">
+              <p className="mt-3 text-sm leading-relaxed tool-muted">
                 “{dua.translation}”
               </p>
 
-              <p className="mt-3 text-xs leading-relaxed text-[#071A16]/50">
+              <p className="mt-3 text-xs leading-relaxed tool-soft">
                 {dua.when}
               </p>
               {dua.note && (
-                <p className="mt-3 rounded-xl bg-[#FAF8F3] p-3 text-xs leading-relaxed text-[#071A16]/60">
+                <p className="tool-panel-soft mt-3 p-3 text-xs leading-relaxed tool-muted">
                   {dua.note}
                 </p>
               )}
@@ -128,7 +124,7 @@ const DuaLibraryPage: React.FC = () => {
                 href={dua.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold tool-emerald-text "
               >
                 Source: {dua.source} <ExternalLink size={12} />
               </a>
@@ -137,7 +133,7 @@ const DuaLibraryPage: React.FC = () => {
         </div>
       )}
 
-      <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-[#071A16]/50">
+      <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed tool-soft">
         Arabic texts are quoted exactly from Fortress of the Muslim (Hisn
         al-Muslim) and the Holy Quran — each card links to its source so you
         can check it yourself. Transliterations are a pronunciation aid only;

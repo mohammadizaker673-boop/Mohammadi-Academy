@@ -183,8 +183,8 @@ function main() {
   } catch (e) { /* no synced posts yet */ }
 
   // Articles -> /articles/<id>
-  const articleIds = extractIds('pages/ArticlesPage.tsx', /^\s*id: '([^']+)'/);
-  const articlesLastMod = gitLastMod('pages/ArticlesPage.tsx');
+  const articleIds = extractIds('data/articles.ts', /^\s*id: '([^']+)'/);
+  const articlesLastMod = gitLastMod('data/articles.ts');
   for (const id of articleIds) {
     urls.push([`/articles/${id}`, 'monthly', '0.6', articlesLastMod]);
   }

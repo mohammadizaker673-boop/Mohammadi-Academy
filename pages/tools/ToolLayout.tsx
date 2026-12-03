@@ -18,7 +18,8 @@ interface ToolLayoutProps {
 
 /**
  * Shared shell for every Free Tool page: SEO tags, public navbar,
- * emerald hero, back-to-tools link, a "more tools" grid and footer.
+ * an obsidian hero band with the geometric pattern, a "more tools"
+ * grid and footer. Design only — no behaviour lives here.
  */
 const ToolLayout: React.FC<ToolLayoutProps> = ({
   title,
@@ -31,51 +32,56 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
 }) => {
   const others = TOOLS.filter((t) => t.slug !== currentSlug);
   return (
-    <div className="min-h-screen bg-[#FAF8F3] font-sans text-[#071A16]">
+    <div className="tool-page font-sans">
       <Seo title={title} description={description} path={path} />
       <PublicNavbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Link
           to="/tools"
-          className="inline-flex items-center gap-2 text-sm font-bold text-primary-600 hover:text-primary-700"
+          className="inline-flex items-center gap-2 text-sm font-bold tool-emerald-text "
         >
           <ArrowLeft size={16} /> All Free Tools
         </Link>
 
-        <div className="mt-6 text-center">
-          <span className="eyebrow">{eyebrow}</span>
-          <h1 className="font-display mt-4 text-4xl font-bold md:text-5xl">{title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[#071A16]/60">{intro}</p>
+        {/* Hero band */}
+        <div className="tool-hero mt-6 px-6 py-10 text-center sm:px-10 sm:py-14">
+          <span className="tool-eyebrow">{eyebrow}</span>
+          <h1 className="font-display mt-5 text-4xl font-bold leading-tight md:text-5xl">
+            {title}
+          </h1>
+          <div className="tool-gold-rule mt-6" />
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
+            {intro}
+          </p>
         </div>
 
-        <div className="mt-10">{children}</div>
+        <div className="tool-fade-up mt-10">{children}</div>
 
         {/* More tools */}
-        <section className="mt-16">
-          <h2 className="font-display text-center text-2xl font-bold">
-            More Free Tools
-          </h2>
-          <p className="mt-2 text-center text-sm text-[#071A16]/60">
-            Free for everyone — no sign-up, no payment.
-          </p>
+        <section className="mt-20">
+          <div className="text-center">
+            <span className="tool-eyebrow">Keep Exploring</span>
+            <h2 className="font-display mt-4 text-2xl font-bold sm:text-3xl">
+              More Free Tools
+            </h2>
+            <p className="tool-muted mt-2 text-sm">
+              Free for everyone — no sign-up, no payment.
+            </p>
+          </div>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {others.map((tool) => {
               const Icon = tool.icon;
               return (
-                <Link
-                  key={tool.slug}
-                  to={tool.path}
-                  className="group rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-accent-500 hover:shadow-lg"
-                >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+                <Link key={tool.slug} to={tool.path} className="tool-card group p-6">
+                  <span className="tool-icon-tile">
                     <Icon size={22} />
                   </span>
                   <span className="mt-4 block text-lg font-bold">{tool.title}</span>
-                  <span className="mt-1 block text-sm text-[#071A16]/60">
+                  <span className="tool-muted mt-1 block flex-1 text-sm leading-relaxed">
                     {tool.short}
                   </span>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary-600">
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold tool-emerald-text">
                     Open tool
                     <ArrowRight
                       size={15}
@@ -88,17 +94,20 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
           </div>
         </section>
 
-        {/* Academy CTA */}
-        <section className="mt-16 rounded-3xl bg-obsidian px-6 py-10 text-center text-white sm:px-10">
-          <h2 className="font-display text-2xl font-bold md:text-3xl">
-            Learn the Quran with a Qualified Teacher
+        {/* Free service — the Quran reader, not a sales CTA: the academy
+            is not teaching yet, so the free services are the product. */}
+        <section className="tool-hero mt-16 px-6 py-10 text-center sm:px-10 sm:py-12">
+          <span className="tool-eyebrow">Free for Everyone</span>
+          <h2 className="font-display mt-4 text-2xl font-bold md:text-3xl">
+            Read the Quran, Free
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/70">
-            Live one-to-one Quran, Tajweed, Hifz and Arabic classes for kids and
-            adults — from your first letters to fluent recitation.
+          <div className="tool-gold-rule mt-5" />
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/70">
+            All 114 surahs with Arabic, English translation and audio — free
+            to read, listen and keep coming back to.
           </p>
-          <Link to="/start" className="btn-gold mt-6">
-            Book a Free Trial Lesson
+          <Link to="/quran" className="btn-gold mt-7">
+            Open the Quran Reader
           </Link>
         </section>
       </main>

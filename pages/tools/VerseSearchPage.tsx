@@ -124,60 +124,60 @@ export default function VerseSearchPage() {
     >
       <div className="mx-auto max-w-2xl">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#071A16]/40" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 tool-soft" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search a word or phrase — e.g. mercy, patience, light…"
             aria-label="Search the Quran"
-            className="w-full rounded-full border border-[#071A16]/15 bg-white py-3 pl-12 pr-4 text-[#071A16] shadow-sm outline-none placeholder:text-[#071A16]/40 focus:border-[#0E745E] focus:ring-2 focus:ring-[#0E745E]/20"
+            className="tool-input tool-input-pill w-full py-3 pl-12 pr-4"
           />
         </div>
-        <p className="mt-3 text-center text-sm text-[#071A16]/60">
+        <p className="mt-3 text-center text-sm tool-muted">
           Type at least 3 characters. Results come live from the free AlQuran Cloud API — the same source as our
           Quran reader.
         </p>
       </div>
 
       {loading && (
-        <p className="mt-10 flex items-center justify-center gap-2 text-[#071A16]/70">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0E745E]" aria-hidden="true" /> Searching the Quran…
+        <p className="mt-10 flex items-center justify-center gap-2 tool-muted">
+          <Loader2 className="h-5 w-5 animate-spin tool-emerald-text" aria-hidden="true" /> Searching the Quran…
         </p>
       )}
 
       {error && (
-        <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-red-200 bg-red-50 p-5 text-sm leading-relaxed text-red-800">
+        <div className="tool-error mx-auto mt-8 max-w-2xl p-5 text-sm leading-relaxed">
           {error}
         </div>
       )}
 
       {!loading && !error && searched && results.length === 0 && (
-        <p className="mt-10 text-center text-[#071A16]/60">
+        <p className="tool-empty mx-auto mt-10 max-w-xl p-6 text-center">
           No verses matched “{debounced}”. Try a different word — for example “mercy”, “patience” or “guidance”.
         </p>
       )}
 
       {!loading && results.length > 0 && (
         <>
-          <p className="mt-8 text-center text-sm text-[#071A16]/70">
+          <p className="mt-8 text-center text-sm tool-muted">
             Found <span className="font-bold text-[#071A16]">{totalMatches}</span>{' '}
             {totalMatches === 1 ? 'verse' : 'verses'} matching “{debounced}” — showing the first {results.length}.
           </p>
           <div className="mx-auto mt-4 max-w-3xl space-y-5">
             {results.map((v) => (
-              <article key={v.globalNumber} className="rounded-2xl border border-[#071A16]/10 bg-white p-5 shadow-sm md:p-6">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#0E745E]">
+              <article key={v.globalNumber} className="tool-result p-5 md:p-6">
+                <div className="flex items-center gap-2 text-sm font-semibold tool-emerald-text">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   Surah {v.surahEnglishName} ({v.surahNumber}) — Ayah {v.numberInSurah}
                 </div>
                 {v.arabic && (
-                  <p dir="rtl" className="mt-4 text-right font-quran text-2xl leading-relaxed text-[#071A16] md:text-3xl">
+                  <p dir="rtl" className="tool-arabic mt-4 text-right font-quran text-[#071A16]">
                     {v.arabic}
                   </p>
                 )}
-                {v.english && <p className="mt-4 leading-relaxed text-[#071A16]/80">{v.english}</p>}
-                <p className="mt-3 text-xs text-[#071A16]/50">
+                {v.english && <p className="mt-4 leading-relaxed tool-muted">{v.english}</p>}
+                <p className="mt-3 text-xs tool-soft">
                   Quran {v.surahNumber}:{v.numberInSurah} · English translation: Sahih International
                 </p>
               </article>

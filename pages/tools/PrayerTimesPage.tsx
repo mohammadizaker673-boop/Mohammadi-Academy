@@ -59,16 +59,18 @@ const PrayerTimesPage: React.FC = () => {
   const [city, setCity] = useState(() => localStorage.getItem('ma_tools_city') || 'Kabul');
   const [country, setCountry] = useState(() => localStorage.getItem('ma_tools_country') || 'Afghanistan');
   const [method, setMethod] = useState(5);
+  const [asrSchool, setAsrSchool] = useState(0); // 0 = Standard (Shafi'i), 1 = Hanafi
+  const [now, setNow] = useState(() => new Date());
   const [result, setResult] = useState<TimingsResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchByCity = useCallback(async (c: string, co: string, m: number) => {
+  const fetchByCity = useCallback(async (c: string, co: string, m: number, school: number) => {
     setLoading(true);
     setError(null);
     try {
-      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}&method=${m}`;
+      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}&method=${m}&school=${school}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Prayer-times service returned ${res.status}`);
       const json = await res.json();
@@ -102,13 +104,13 @@ const PrayerTimesPage: React.FC = () => {
     }
   }, []);
 
-  const fetchByCoords = useCallback(async (lat: number, lon: number, m: number) => {
+  const fetchByCoords = useCallback(async (lat: number, lon: number, m: number, school: number) => {
     setLoading(true);
     setError(null);
     try {
       const today = new Date();
       const dd = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
-      const url = `https://api.aladhan.com/v1/timings/${dd}?latitude=${lat}&longitude=${lon}&method=${m}`;
+      const url = `https://api.aladhan.com/v1/timings/${dd}?latitude=${lat}&longitude=${lon}&method=${m}&school=${school}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Prayer-times service returned ${res.status}`);
       const json = await res.json();
@@ -142,20 +144,40 @@ const PrayerTimesPage: React.FC = () => {
 
   // Load the saved (or default) city on first visit.
   useEffect(() => {
-    fetchByCity(city, country, method);
+    fetchByCity(city, country, method, asrSchool);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Live clock for the countdown to the next prayer.
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(t);
   }, []);
 
   const nextPrayer = useMemo(() => {
     if (!result) return null;
-    const now = new Date();
     const nowMin = now.getHours() * 60 + now.getMinutes();
     for (const p of PRAYERS) {
       if (p.key === 'Sunrise') continue;
       if (minutesOf(result.timings[p.key]) > nowMin) return p;
     }
     return null; // all of today's prayers have passed
-  }, [result]);
+  }, [result, now]);
+
+  /** Live countdown to the next prayer, ticking every second. */
+  const countdown = useMemo(() => {
+    if (!result || !nextPrayer) return null;
+    const targetSec = minutesOf(result.timings[nextPrayer.key]) * 60;
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const diff = targetSec - nowSec;
+    if (diff <= 0) return null;
+    const h = Math.floor(diff / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = diff % 60;
+    return h > 0
+      ? `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`
+      : `${m}m ${String(s).padStart(2, '0')}s`;
+  }, [result, nextPrayer, now]);
 
   const useMyLocation = () => {
     if (!navigator.geolocation) {
@@ -167,7 +189,7 @@ const PrayerTimesPage: React.FC = () => {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
-        fetchByCoords(pos.coords.latitude, pos.coords.longitude, method);
+        fetchByCoords(pos.coords.latitude, pos.coords.longitude, method, asrSchool);
       },
       () => {
         setLocating(false);
@@ -183,7 +205,14 @@ const PrayerTimesPage: React.FC = () => {
       setError('Please enter both a city and a country.');
       return;
     }
-    fetchByCity(city.trim(), country.trim(), method);
+    fetchByCity(city.trim(), country.trim(), method, asrSchool);
+  };
+
+  /** Switch the Asr calculation (Standard / Hanafi) and reload the times. */
+  const changeAsrSchool = (school: number) => {
+    setAsrSchool(school);
+    if (!city.trim() || !country.trim()) return;
+    fetchByCity(city.trim(), country.trim(), method, school);
   };
 
   const methodName = METHODS.find((m) => m.id === method)?.name ?? '';
@@ -200,11 +229,11 @@ const PrayerTimesPage: React.FC = () => {
       {/* Search */}
       <form
         onSubmit={onSubmit}
-        className="mx-auto max-w-3xl rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8"
+        className="mx-auto max-w-3xl tool-panel p-6 sm:p-8"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+            <span className="tool-label">
               City
             </span>
             <input
@@ -212,11 +241,11 @@ const PrayerTimesPage: React.FC = () => {
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="e.g. Kabul"
-              className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+              className="tool-input"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+            <span className="tool-label">
               Country
             </span>
             <input
@@ -224,18 +253,18 @@ const PrayerTimesPage: React.FC = () => {
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               placeholder="e.g. Afghanistan"
-              className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+              className="tool-input"
             />
           </label>
         </div>
         <label className="mt-4 block">
-          <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#071A16]/60">
+          <span className="tool-label">
             Calculation method
           </span>
           <select
             value={method}
             onChange={(e) => setMethod(Number(e.target.value))}
-            className="mt-2 w-full rounded-xl border border-[#E5E7EB] bg-[#FAF8F3] px-4 py-3 text-sm font-semibold outline-none focus:border-primary-500"
+            className="tool-input"
           >
             {METHODS.map((m) => (
               <option key={m.id} value={m.id}>
@@ -244,6 +273,29 @@ const PrayerTimesPage: React.FC = () => {
             ))}
           </select>
         </label>
+        <div className="mt-4">
+          <span className="tool-label">Asr time</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => changeAsrSchool(0)}
+              className={`tool-chip ${asrSchool === 0 ? 'active' : ''}`}
+            >
+              Standard (Shafi&apos;i)
+            </button>
+            <button
+              type="button"
+              onClick={() => changeAsrSchool(1)}
+              className={`tool-chip ${asrSchool === 1 ? 'active' : ''}`}
+            >
+              Hanafi (later Asr)
+            </button>
+          </div>
+          <p className="tool-soft mt-2 text-xs leading-relaxed">
+            Hanafi Asr starts later in the afternoon. If your masjid follows
+            the Hanafi school, pick Hanafi — otherwise leave it on Standard.
+          </p>
+        </div>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button type="submit" disabled={loading} className="btn-emerald disabled:opacity-60">
             {loading ? (
@@ -260,7 +312,7 @@ const PrayerTimesPage: React.FC = () => {
             type="button"
             onClick={useMyLocation}
             disabled={loading || locating}
-            className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-obsidian transition-colors hover:border-accent-500 disabled:opacity-60"
+            className="tool-btn-ghost disabled:opacity-60"
           >
             {locating ? (
               <>
@@ -277,14 +329,14 @@ const PrayerTimesPage: React.FC = () => {
 
       {/* Error */}
       {error && (
-        <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
+        <div className="tool-error mx-auto mt-8 flex max-w-3xl items-start gap-3 p-5 text-sm">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
           <div>
             <p className="font-bold">Prayer times could not be loaded</p>
             <p className="mt-1 leading-relaxed">{error}</p>
             <button
               type="button"
-              onClick={() => fetchByCity(city, country, method)}
+              onClick={() => fetchByCity(city, country, method, asrSchool)}
               className="mt-3 inline-flex items-center gap-1.5 font-bold text-red-900 underline"
             >
               <RefreshCw size={14} /> Try again
@@ -295,53 +347,66 @@ const PrayerTimesPage: React.FC = () => {
 
       {/* Results */}
       {result && !error && (
-        <div className="mx-auto mt-8 max-w-3xl">
+        <div className="tool-fade-up mx-auto mt-8 max-w-3xl">
           <div className="text-center">
-            <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#071A16]/70">
-              <MapPin size={16} className="text-primary-600" />
+            <p className="flex items-center justify-center gap-2 text-sm font-bold tool-muted">
+              <MapPin size={16} className="tool-emerald-text" />
               {result.locationLabel}
             </p>
-            <p className="mt-1 text-sm text-[#071A16]/60">
+            <p className="mt-1 text-sm tool-muted">
               {result.gregorian} · {result.hijri}
             </p>
             {nextPrayer && (
-              <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-bold text-primary-700">
+              <p className="tool-pill-gold mx-auto mt-3">
                 <Clock size={15} /> Next prayer: {nextPrayer.label} at{' '}
                 {to12h(result.timings[nextPrayer.key])}
               </p>
             )}
+            {nextPrayer && countdown && (
+              <p className="tool-num mt-2 text-center text-sm font-bold tool-emerald-text">
+                Starts in {countdown}
+              </p>
+            )}
             {!nextPrayer && (
-              <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-bold text-primary-700">
+              <p className="tool-pill-gold mx-auto mt-3">
                 <Clock size={15} /> All of today’s prayers have passed — Fajr is next, tomorrow.
               </p>
             )}
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {PRAYERS.map((p) => (
-              <div
-                key={p.key}
-                className={`rounded-2xl border p-5 text-center shadow-sm ${
-                  nextPrayer?.key === p.key
-                    ? 'border-accent-500 bg-accent-50'
-                    : 'border-[#E5E7EB] bg-white'
-                }`}
-              >
-                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary-50 text-primary-600">
-                  {p.icon}
-                </span>
-                <p className="mt-3 text-sm font-bold">{p.label}</p>
-                <p className="font-display mt-1 text-2xl font-bold">
-                  {to12h(result.timings[p.key])}
-                </p>
-                <p className="mt-0.5 text-xs text-[#071A16]/50">
-                  {result.timings[p.key]} (24h)
-                </p>
-              </div>
-            ))}
+            {PRAYERS.map((p) => {
+              const isNext = nextPrayer?.key === p.key;
+              return (
+                <div
+                  key={p.key}
+                  className={`rounded-2xl p-5 text-center ${
+                    isNext ? 'tool-next' : 'tool-panel'
+                  }`}
+                >
+                  {isNext && (
+                    <span className="tool-next-badge mb-3">Next prayer</span>
+                  )}
+                  <span
+                    className={`mx-auto flex h-11 w-11 items-center justify-center ${
+                      isNext ? 'tool-icon-gold-soft' : 'tool-icon-soft'
+                    }`}
+                  >
+                    {p.icon}
+                  </span>
+                  <p className="mt-3 text-sm font-bold">{p.label}</p>
+                  <p className="font-display tool-num mt-1 text-2xl font-bold">
+                    {to12h(result.timings[p.key])}
+                  </p>
+                  <p className="mt-0.5 text-xs tool-soft">
+                    {result.timings[p.key]} (24h)
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
-          <p className="mt-6 text-center text-xs leading-relaxed text-[#071A16]/50">
+          <p className="mt-6 text-center text-xs leading-relaxed tool-soft">
             Calculation method: {methodName}. Times are for today only and come
             from the AlAdhan prayer-times service. If your local masjid uses a
             different method or adds minutes for caution (ihtiyat), follow your
