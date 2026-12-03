@@ -180,12 +180,12 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
   '/about': {
     title: 'About Us — Mohammadi Online Quran Academy',
     description:
-      'Mohammadi Online Quran Academy connects students worldwide with qualified, vetted Quran teachers for live one-to-one classes — Quran, Tajweed, Hifz, Arabic and Islamic Studies.',
+      'Mohammadi Academy is a free Islamic service for Muslims everywhere — free tools for everyday worship, the Quran to read online, and practical learning guides. Free forever, no sign-up.',
   },
   '/faq': {
     title: 'Frequently Asked Questions',
     description:
-      'Answers to common questions about Mohammadi Online Quran Academy — fees, class timings, teachers, trial lessons, Hifz, and how online Quran classes work.',
+      'Answers to common questions about Mohammadi Academy — the free tools, the Quran reader, the articles, and how everything on the site works.',
   },
   '/admissions': {
     title: 'Admissions — How to Enrol | Mohammadi Online Quran Academy',
@@ -195,7 +195,7 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
   '/contact': {
     title: 'Contact Us',
     description:
-      'Contact Mohammadi Online Quran Academy — book a free trial lesson, ask about fees and timings, or speak to our admissions team. Call or WhatsApp +93 79 646 4640.',
+      'Contact Mohammadi Academy — ask about the free tools, the Quran reader or the articles, or speak to our team. Call or WhatsApp +93 79 646 4640.',
   },
   '/start': {
     title: 'Start Learning — Book Your Free Trial Lesson',

@@ -13,9 +13,9 @@ export const TRANSLATIONS: Record<Language, any> = {
     shortName: 'Mohammadi Academy',
     tagline: 'Learn the Quran Online, Live with a Qualified Teacher',
     brighterLearning: 'Brighter Learning',
-    heroSub: 'Live one-to-one Quran, Tajweed, Hifz and Arabic classes for kids and adults — with qualified male and female teachers, at times that suit your family, in English, Arabic, Persian or Pashto.',
+    heroSub: 'Free Islamic tools for everyday Muslim life — prayer times, Qibla direction, Hijri dates, Zakat, duas, the whole Quran to read online, and practical guides for learning. Free forever, no sign-up.',
     mission: 'Guided by faith and excellence, we deliver knowledge that shapes character, builds skills, and serves communities.',
-    nav: { courses: 'Courses', pricing: 'Pricing', admission: 'Admission', enroll: 'Enroll Now', login: 'Login', signUp: 'Sign Up', dashboard: 'Dashboard', logout: 'Logout', register: 'Register', explore: 'Explore Courses', exploreSubjects: 'Explore subjects', findPath: 'Find your learning path', viewAllCourses: 'View all courses', seeMore: 'See more', startLearning: 'Start Learning', knowledgeStore: 'Knowledge Store', searchPlaceholder: 'What do you want to learn? (e.g., Quran, Arabic)', quickResults: 'Quick Results for', viewAllResults: 'View all results for', courses_label: 'courses' },
+    nav: { courses: 'Courses', pricing: 'Pricing', admission: 'Admission', enroll: 'Enroll Now', login: 'Login', signUp: 'Sign Up', dashboard: 'Dashboard', logout: 'Logout', register: 'Register', explore: 'Explore Courses', exploreSubjects: 'Explore subjects', findPath: 'Find your learning path', viewAllCourses: 'View all courses', seeMore: 'See more', startLearning: 'Start Learning', knowledgeStore: 'Knowledge Store', searchPlaceholder: 'Search free tools & articles (e.g. Prayer Times, Tajweed)', quickResults: 'Quick Results for', viewAllResults: 'View all results for', courses_label: 'courses' },
     courses: {
       title: 'What We Offer',
       subtitle: 'All classes are one-to-one, interactive, and designed according to the student\'s level',
@@ -121,24 +121,24 @@ export const TRANSLATIONS: Record<Language, any> = {
     },
     aboutUs: {
       title: 'About Us',
-      subtitle: 'Empowering Muslims worldwide to connect with the Holy Quran through accessible, high-quality online education with dedicated teachers.',
+      subtitle: 'A free Islamic service for Muslims everywhere — free tools, Quran reading, and practical learning guides. Free forever, no sign-up.',
       ourMission: 'Our Mission',
-      missionText: 'To provide authentic Quranic education that transforms lives by building strong foundations in faith, character, and knowledge.',
+      missionText: 'To make useful Islamic tools and learning free and easy for every Muslim — prayer times, Qibla, Zakat, duas, the Quran to read online, and guides for learning to read, understand and memorise it.',
       ourVision: 'Our Vision',
-      visionText: 'A world where every Muslim has access to quality Islamic education, fostering a generation committed to the Qur\'an and Sunnah.',
-      whyChooseUs: 'Why Choose Us',
-      qualifiedTeachers: 'Qualified Teachers',
-      qualifiedTeachersDesc: 'Certified instructors with Ijazah in Quranic recitation and years of teaching experience.',
-      flexibleSchedule: 'Flexible Schedule',
-      flexibleScheduleDesc: 'Learn at your own pace with class timings that fit your lifestyle.',
-      oneOnOne: 'One-on-One Classes',
-      oneOnOneDesc: 'Personalized attention with individual sessions tailored to your learning needs.',
-      islamicEnvironment: 'Islamic Environment',
-      islamicEnvironmentDesc: 'Gender-separated classes following Islamic guidelines with parental monitoring.',
-      affordableFees: 'Affordable Fees',
-      affordableFeesDesc: 'Quality education at reasonable prices with flexible payment plans.',
-      provenResults: 'Proven Results',
-      provenResultsDesc: 'Thousands of students have successfully completed their Quranic journey with us.'
+      visionText: 'A world where every Muslim can reach the Quran and the tools of everyday worship freely — wherever they are.',
+      whyChooseUs: 'Why Use Mohammadi Academy',
+      qualifiedTeachers: 'Free Forever',
+      qualifiedTeachersDesc: 'Every tool, the Quran reader and every article is free — no sign-up, no payment, nothing that expires.',
+      flexibleSchedule: 'Learn At Your Own Pace',
+      flexibleScheduleDesc: 'Use the tools and guides whenever you need them — no classes to miss and no schedule to keep.',
+      oneOnOne: 'Read The Whole Quran',
+      oneOnOneDesc: 'All 114 surahs online with Arabic text, English translation, transliteration and audio recitation.',
+      islamicEnvironment: 'Authentic Sources',
+      islamicEnvironmentDesc: 'Verses from the Quran and hadith from authentic collections, with sources shown so you can check them.',
+      affordableFees: 'Simple To Use',
+      affordableFeesDesc: 'Clear, easy tools that work on any phone — nothing to install and nothing to learn first.',
+      provenResults: 'For Everyday Muslim Life',
+      provenResultsDesc: 'Prayer times, Qibla, Hijri dates, Zakat, duas and reminders — the things you actually use every day.'
     },
     dashboard: {
       admin: {
@@ -241,52 +241,52 @@ export const TRANSLATIONS: Record<Language, any> = {
       ctaButton: 'Contact Us',
       items: [
         {
-          question: 'How do I enroll in a course?',
-          answer: 'You can enroll through our website by clicking the "Admission" button on the homepage. Fill out the registration form with your details, and our team will contact you to confirm your enrollment and discuss the best course options for your level.'
+          question: 'Is everything on this site really free?',
+          answer: 'Yes. Every tool, the Quran reader and every article is free to use — no sign-up, no payment, and nothing that expires.'
         },
         {
-          question: 'What are your class timings?',
-          answer: 'We offer flexible scheduling with both morning and evening classes. You can select your preferred time slot during registration. Classes are typically 30-60 minutes long, held 2-3 times per week based on the course.'
+          question: 'Do I need an account to use the tools?',
+          answer: 'No. The prayer times, Qibla direction, Zakat calculator, Tasbih counter and all the other tools work straight away, with no account and nothing to install.'
         },
         {
-          question: 'Do you offer one-on-one sessions?',
-          answer: 'Yes! We offer personalized one-on-one classes tailored to your specific needs and learning pace. One-on-one sessions are ideal for accelerated learning or catching up.'
+          question: 'How do the prayer times work?',
+          answer: 'Enter your city and the tool shows today\'s prayer times, with the next prayer highlighted and a live countdown. You can change the calculation method and the Asr method (Standard or Hanafi) to match your masjid.'
         },
         {
-          question: 'Are male and female students in separate classes?',
-          answer: 'Yes, we follow Islamic guidelines and maintain gender-separated classes with appropriately matched teachers. This creates a comfortable learning environment for all our students.'
+          question: 'How accurate is the Qibla direction?',
+          answer: 'The tool calculates the great-circle bearing from your city to the Kaaba in Makkah and shows it on a compass dial, with the distance. Double-check with your local masjid if you are setting a prayer direction at home.'
         },
         {
-          question: 'What if I miss a class?',
-          answer: 'We understand that life happens. Missed classes can usually be made up by scheduling a makeup session with your teacher. Please notify us as soon as possible if you\'ll be absent.'
+          question: 'How is my Zakat calculated?',
+          answer: 'The calculator adds your zakatable wealth — cash, gold, silver, business stock and money owed to you — subtracts your debts, and applies 2.5% once it is above the nisab. Everything is calculated on your device; nothing is saved or sent.'
         },
         {
-          question: 'What payment methods do you accept?',
-          answer: 'We accept bank transfers, credit/debit cards, and digital payment platforms. Flexible payment plans are available for monthly, quarterly, and annual subscriptions.'
+          question: 'Can I read the whole Quran on this site?',
+          answer: 'Yes. The Quran reader has all 114 surahs with Arabic text, English translation, transliteration and audio recitation, plus juz navigation and a saved reading position.'
         },
         {
-          question: 'Do you provide certificates upon completion?',
-          answer: 'Yes! Upon completing a course successfully, we provide certificates recognizing your achievements. Certificates include your level of proficiency and areas of specialization.'
+          question: 'How do I find a verse in the Quran?',
+          answer: 'Use the Quran Verse Search tool — type a word like "mercy" or "patience" and it shows matching verses with the Arabic text, translation and surah reference.'
         },
         {
-          question: 'Can I take multiple courses simultaneously?',
-          answer: 'Absolutely! Many students take multiple courses to expand their knowledge. We can help you create a personalized learning schedule that works for your availability.'
+          question: 'Are the duas and hadiths authentic?',
+          answer: 'Yes. The duas come from the Quran and authentic hadith collections, and the Daily Hadith set is from Imam Nawawi\'s Forty Hadith, each with its source and a link to check it on sunnah.com.'
         },
         {
-          question: 'What equipment do I need for online classes?',
-          answer: 'You\'ll need a computer, tablet, or smartphone with internet access. We recommend a quiet space for better focus. A microphone and camera are helpful for interactive classes.'
+          question: 'Do the articles replace a teacher?',
+          answer: 'No. The articles are free learning guides — for reading, Tajweed, memorisation and teaching your children. For correct recitation, a qualified teacher\'s listening and correction is still needed.'
         },
         {
-          question: 'How can I monitor my child\'s progress?',
-          answer: 'Parents have access to a dedicated parent portal where they can track their child\'s attendance, progress, and performance. Regular progress reports are also provided.'
+          question: 'Is my Tasbih count or progress saved?',
+          answer: 'Your Tasbih counts are saved in your own browser on your device, so they are there when you come back. Nothing is sent to us or stored on any account.'
         },
         {
-          question: 'What if I want to upgrade my course level?',
-          answer: 'You can upgrade to a higher level at any time. Simply contact our support team, and we\'ll help transition you smoothly to the appropriate course level.'
+          question: 'What is the Hijri date today?',
+          answer: 'The Hijri Date Converter shows today\'s date in the Islamic calendar, and converts any Gregorian date to Hijri and back.'
         },
         {
-          question: 'Do you offer trial classes?',
-          answer: 'Yes! We offer free trial classes so you can experience our teaching style and meet your instructor before committing. Contact us to schedule your trial lesson.'
+          question: 'How can I contact the academy?',
+          answer: 'Use the Contact page, or message us on WhatsApp at +92 319 5807382. We reply as soon as we can.'
         }
       ]
     },
@@ -658,25 +658,25 @@ export const TRANSLATIONS: Record<Language, any> = {
       backToArticles: 'العودة للمقالات'
     },
     aboutUs: {
-      title: 'من نحن',
-      subtitle: 'تمكين المسلمين حول العالم للتواصل مع القرآن الكريم من خلال تعليم إلكتروني عالي الجودة مع معلمين متخصصين.',
-      ourMission: 'رسالتنا',
-      missionText: 'تقديم تعليم قرآني أصيل يغيّر الحياة من خلال بناء أسس قوية في الإيمان والشخصية والمعرفة.',
-      ourVision: 'رؤيتنا',
-      visionText: 'عالم يحصل فيه كل مسلم على تعليم إسلامي عالي الجودة، لتنشئة جيل ملتزم بالقرآن والسنة.',
-      whyChooseUs: 'لماذا تختارنا',
-      qualifiedTeachers: 'معلمون مؤهلون',
-      qualifiedTeachersDesc: 'مدرسون معتمدون بإجازة في تلاوة القرآن وسنوات من الخبرة التعليمية.',
-      flexibleSchedule: 'جدول مرن',
-      flexibleScheduleDesc: 'تعلم بالسرعة التي تناسبك مع مواعيد تناسب نمط حياتك.',
-      oneOnOne: 'فصول فردية',
-      oneOnOneDesc: 'اهتمام شخصي بجلسات فردية مصممة حسب احتياجاتك التعليمية.',
-      islamicEnvironment: 'بيئة إسلامية',
-      islamicEnvironmentDesc: 'فصول منفصلة حسب الجنس وفق الإرشادات الإسلامية مع مراقبة أولياء الأمور.',
-      affordableFees: 'رسوم معقولة',
-      affordableFeesDesc: 'تعليم عالي الجودة بأسعار مناسبة مع خطط دفع مرنة.',
-      provenResults: 'نتائج مثبتة',
-      provenResultsDesc: 'آلاف الطلاب أكملوا رحلتهم القرآنية معنا بنجاح.'
+      title: 'About Us',
+      subtitle: 'A free Islamic service for Muslims everywhere — free tools, Quran reading, and practical learning guides. Free forever, no sign-up.',
+      ourMission: 'Our Mission',
+      missionText: 'To make useful Islamic tools and learning free and easy for every Muslim — prayer times, Qibla, Zakat, duas, the Quran to read online, and guides for learning to read, understand and memorise it.',
+      ourVision: 'Our Vision',
+      visionText: 'A world where every Muslim can reach the Quran and the tools of everyday worship freely — wherever they are.',
+      whyChooseUs: 'Why Use Mohammadi Academy',
+      qualifiedTeachers: 'Free Forever',
+      qualifiedTeachersDesc: 'Every tool, the Quran reader and every article is free — no sign-up, no payment, nothing that expires.',
+      flexibleSchedule: 'Learn At Your Own Pace',
+      flexibleScheduleDesc: 'Use the tools and guides whenever you need them — no classes to miss and no schedule to keep.',
+      oneOnOne: 'Read The Whole Quran',
+      oneOnOneDesc: 'All 114 surahs online with Arabic text, English translation, transliteration and audio recitation.',
+      islamicEnvironment: 'Authentic Sources',
+      islamicEnvironmentDesc: 'Verses from the Quran and hadith from authentic collections, with sources shown so you can check them.',
+      affordableFees: 'Simple To Use',
+      affordableFeesDesc: 'Clear, easy tools that work on any phone — nothing to install and nothing to learn first.',
+      provenResults: 'For Everyday Muslim Life',
+      provenResultsDesc: 'Prayer times, Qibla, Hijri dates, Zakat, duas and reminders — the things you actually use every day.'
     },
     dashboard: {
       admin: {
@@ -779,52 +779,52 @@ export const TRANSLATIONS: Record<Language, any> = {
       ctaButton: 'اتصل بنا',
       items: [
         {
-          question: 'كيف أسجل في دورة؟',
-          answer: 'يمكنك التسجيل عبر موقعنا بالنقر على زر "القبول" في الصفحة الرئيسية. املأ نموذج التسجيل بمعلوماتك وسيتواصل معك فريقنا لتأكيد التسجيل ومناقشة أفضل خيارات الدورات لمستواك.'
+          question: 'Is everything on this site really free?',
+          answer: 'Yes. Every tool, the Quran reader and every article is free to use — no sign-up, no payment, and nothing that expires.'
         },
         {
-          question: 'ما هي مواعيد الفصول؟',
-          answer: 'نقدم جدولاً مرناً مع فصول صباحية ومسائية. يمكنك اختيار الوقت المفضل لديك أثناء التسجيل. عادة ما تكون الفصول من 30 إلى 60 دقيقة، وتُعقد 2-3 مرات في الأسبوع حسب الدورة.'
+          question: 'Do I need an account to use the tools?',
+          answer: 'No. The prayer times, Qibla direction, Zakat calculator, Tasbih counter and all the other tools work straight away, with no account and nothing to install.'
         },
         {
-          question: 'هل تقدمون جلسات فردية؟',
-          answer: 'نعم! نقدم فصولاً فردية مخصصة وفقاً لاحتياجاتك وسرعة تعلمك. الجلسات الفردية مثالية للتعلم المتسارع أو اللحاق بالركب.'
+          question: 'How do the prayer times work?',
+          answer: 'Enter your city and the tool shows today\'s prayer times, with the next prayer highlighted and a live countdown. You can change the calculation method and the Asr method (Standard or Hanafi) to match your masjid.'
         },
         {
-          question: 'هل الطلاب والطالبات في فصول منفصلة؟',
-          answer: 'نعم، نتبع الإرشادات الإسلامية ونحافظ على فصول منفصلة حسب الجنس مع معلمين مناسبين. هذا يخلق بيئة تعليمية مريحة لجميع طلابنا.'
+          question: 'How accurate is the Qibla direction?',
+          answer: 'The tool calculates the great-circle bearing from your city to the Kaaba in Makkah and shows it on a compass dial, with the distance. Double-check with your local masjid if you are setting a prayer direction at home.'
         },
         {
-          question: 'ماذا لو فاتني فصل؟',
-          answer: 'نحن نتفهم أن الحياة مليئة بالمشاغل. يمكن عادةً تعويض الفصول الفائتة بجدولة جلسة تعويضية مع معلمك. يرجى إبلاغنا في أقرب وقت ممكن إذا كنت ستتغيب.'
+          question: 'How is my Zakat calculated?',
+          answer: 'The calculator adds your zakatable wealth — cash, gold, silver, business stock and money owed to you — subtracts your debts, and applies 2.5% once it is above the nisab. Everything is calculated on your device; nothing is saved or sent.'
         },
         {
-          question: 'ما طرق الدفع المقبولة؟',
-          answer: 'نقبل التحويلات البنكية وبطاقات الائتمان/الخصم ومنصات الدفع الرقمي. تتوفر خطط دفع مرنة للاشتراكات الشهرية والفصلية والسنوية.'
+          question: 'Can I read the whole Quran on this site?',
+          answer: 'Yes. The Quran reader has all 114 surahs with Arabic text, English translation, transliteration and audio recitation, plus juz navigation and a saved reading position.'
         },
         {
-          question: 'هل تقدمون شهادات عند الإتمام؟',
-          answer: 'نعم! عند إكمال الدورة بنجاح، نقدم شهادات تقدر إنجازاتك. تتضمن الشهادات مستوى كفاءتك ومجالات تخصصك.'
+          question: 'How do I find a verse in the Quran?',
+          answer: 'Use the Quran Verse Search tool — type a word like "mercy" or "patience" and it shows matching verses with the Arabic text, translation and surah reference.'
         },
         {
-          question: 'هل يمكنني أخذ عدة دورات في آن واحد؟',
-          answer: 'بالتأكيد! كثير من الطلاب يأخذون عدة دورات لتوسيع معارفهم. يمكننا مساعدتك في إنشاء جدول تعليمي مخصص يناسب وقتك.'
+          question: 'Are the duas and hadiths authentic?',
+          answer: 'Yes. The duas come from the Quran and authentic hadith collections, and the Daily Hadith set is from Imam Nawawi\'s Forty Hadith, each with its source and a link to check it on sunnah.com.'
         },
         {
-          question: 'ما المعدات المطلوبة للفصول الإلكترونية؟',
-          answer: 'تحتاج إلى حاسوب أو جهاز لوحي أو هاتف ذكي مع اتصال بالإنترنت. ننصح بمكان هادئ للتركيز بشكل أفضل. الميكروفون والكاميرا مفيدان للفصول التفاعلية.'
+          question: 'Do the articles replace a teacher?',
+          answer: 'No. The articles are free learning guides — for reading, Tajweed, memorisation and teaching your children. For correct recitation, a qualified teacher\'s listening and correction is still needed.'
         },
         {
-          question: 'كيف يمكنني متابعة تقدم طفلي؟',
-          answer: 'يحصل أولياء الأمور على وصول إلى بوابة خاصة حيث يمكنهم متابعة حضور طفلهم وتقدمه وأدائه. كما تُقدم تقارير تقدم دورية.'
+          question: 'Is my Tasbih count or progress saved?',
+          answer: 'Your Tasbih counts are saved in your own browser on your device, so they are there when you come back. Nothing is sent to us or stored on any account.'
         },
         {
-          question: 'ماذا لو أردت ترقية مستوى دورتي؟',
-          answer: 'يمكنك الترقية إلى مستوى أعلى في أي وقت. فقط تواصل مع فريق الدعم وسنساعدك في الانتقال بسلاسة إلى المستوى المناسب.'
+          question: 'What is the Hijri date today?',
+          answer: 'The Hijri Date Converter shows today\'s date in the Islamic calendar, and converts any Gregorian date to Hijri and back.'
         },
         {
-          question: 'هل تقدمون فصولاً تجريبية؟',
-          answer: 'نعم! نقدم فصولاً تجريبية مجانية حتى تتمكن من تجربة أسلوب التدريس ولقاء معلمك قبل الالتزام. تواصل معنا لجدولة درسك التجريبي.'
+          question: 'How can I contact the academy?',
+          answer: 'Use the Contact page, or message us on WhatsApp at +92 319 5807382. We reply as soon as we can.'
         }
       ]
     },
@@ -1196,25 +1196,25 @@ export const TRANSLATIONS: Record<Language, any> = {
       backToArticles: 'بازگشت به مقالات'
     },
     aboutUs: {
-      title: 'درباره ما',
-      subtitle: 'توانمندسازی مسلمانان در سراسر جهان برای ارتباط با قرآن کریم از طریق آموزش آنلاین باکیفیت با معلمان متعهد.',
-      ourMission: 'مأموریت ما',
-      missionText: 'ارائه آموزش قرآنی اصیل که زندگی‌ها را با ساختن پایه‌های محکم در ایمان، شخصیت و دانش متحول می‌کند.',
-      ourVision: 'چشم‌انداز ما',
-      visionText: 'جهانی که هر مسلمان به آموزش اسلامی باکیفیت دسترسی داشته باشد و نسلی متعهد به قرآن و سنت پرورش یابد.',
-      whyChooseUs: 'چرا ما را انتخاب کنید',
-      qualifiedTeachers: 'معلمان واجد شرایط',
-      qualifiedTeachersDesc: 'مدرسان معتبر با اجازه در قرائت قرآن و سال‌ها تجربه تدریس.',
-      flexibleSchedule: 'برنامه انعطاف‌پذیر',
-      flexibleScheduleDesc: 'با سرعت خودتان یاد بگیرید با ساعات کلاسی که متناسب با سبک زندگی شماست.',
-      oneOnOne: 'کلاس‌های فردی',
-      oneOnOneDesc: 'توجه شخصی با جلسات فردی متناسب با نیازهای آموزشی شما.',
-      islamicEnvironment: 'محیط اسلامی',
-      islamicEnvironmentDesc: 'کلاس‌های جداگانه بر اساس جنسیت مطابق دستورالعمل‌های اسلامی با نظارت والدین.',
-      affordableFees: 'هزینه‌های مقرون به صرفه',
-      affordableFeesDesc: 'آموزش باکیفیت با قیمت‌های مناسب و برنامه‌های پرداخت انعطاف‌پذیر.',
-      provenResults: 'نتایج اثبات شده',
-      provenResultsDesc: 'هزاران دانشجو سفر قرآنی خود را با ما با موفقیت تکمیل کرده‌اند.'
+      title: 'About Us',
+      subtitle: 'A free Islamic service for Muslims everywhere — free tools, Quran reading, and practical learning guides. Free forever, no sign-up.',
+      ourMission: 'Our Mission',
+      missionText: 'To make useful Islamic tools and learning free and easy for every Muslim — prayer times, Qibla, Zakat, duas, the Quran to read online, and guides for learning to read, understand and memorise it.',
+      ourVision: 'Our Vision',
+      visionText: 'A world where every Muslim can reach the Quran and the tools of everyday worship freely — wherever they are.',
+      whyChooseUs: 'Why Use Mohammadi Academy',
+      qualifiedTeachers: 'Free Forever',
+      qualifiedTeachersDesc: 'Every tool, the Quran reader and every article is free — no sign-up, no payment, nothing that expires.',
+      flexibleSchedule: 'Learn At Your Own Pace',
+      flexibleScheduleDesc: 'Use the tools and guides whenever you need them — no classes to miss and no schedule to keep.',
+      oneOnOne: 'Read The Whole Quran',
+      oneOnOneDesc: 'All 114 surahs online with Arabic text, English translation, transliteration and audio recitation.',
+      islamicEnvironment: 'Authentic Sources',
+      islamicEnvironmentDesc: 'Verses from the Quran and hadith from authentic collections, with sources shown so you can check them.',
+      affordableFees: 'Simple To Use',
+      affordableFeesDesc: 'Clear, easy tools that work on any phone — nothing to install and nothing to learn first.',
+      provenResults: 'For Everyday Muslim Life',
+      provenResultsDesc: 'Prayer times, Qibla, Hijri dates, Zakat, duas and reminders — the things you actually use every day.'
     },
     dashboard: {
       admin: {
@@ -1317,52 +1317,52 @@ export const TRANSLATIONS: Record<Language, any> = {
       ctaButton: 'تماس با ما',
       items: [
         {
-          question: 'چگونه در یک دوره ثبت نام کنم؟',
-          answer: 'می‌توانید از طریق وبسایت ما با کلیک بر دکمه "پذیرش" در صفحه اصلی ثبت نام کنید. فرم ثبت نام را پر کنید و تیم ما برای تأیید ثبت نام و بررسی بهترین گزینه‌ها با شما تماس خواهد گرفت.'
+          question: 'Is everything on this site really free?',
+          answer: 'Yes. Every tool, the Quran reader and every article is free to use — no sign-up, no payment, and nothing that expires.'
         },
         {
-          question: 'ساعات کلاس‌ها چگونه است؟',
-          answer: 'ما برنامه انعطاف‌پذیر با کلاس‌های صبح و عصر ارائه می‌دهیم. می‌توانید زمان مورد نظر خود را هنگام ثبت نام انتخاب کنید. کلاس‌ها معمولاً 30 تا 60 دقیقه هستند و 2-3 بار در هفته برگزار می‌شوند.'
+          question: 'Do I need an account to use the tools?',
+          answer: 'No. The prayer times, Qibla direction, Zakat calculator, Tasbih counter and all the other tools work straight away, with no account and nothing to install.'
         },
         {
-          question: 'آیا جلسات فردی ارائه می‌دهید؟',
-          answer: 'بله! ما کلاس‌های فردی اختصاصی متناسب با نیازها و سرعت یادگیری شما ارائه می‌دهیم. جلسات فردی برای یادگیری سریع‌تر ایده‌آل هستند.'
+          question: 'How do the prayer times work?',
+          answer: 'Enter your city and the tool shows today\'s prayer times, with the next prayer highlighted and a live countdown. You can change the calculation method and the Asr method (Standard or Hanafi) to match your masjid.'
         },
         {
-          question: 'آیا دانشجویان مرد و زن در کلاس‌های جداگانه هستند؟',
-          answer: 'بله، ما از دستورالعمل‌های اسلامی پیروی می‌کنیم و کلاس‌های جداگانه با معلمان مناسب حفظ می‌کنیم. این یک محیط آموزشی راحت برای همه دانشجویان ایجاد می‌کند.'
+          question: 'How accurate is the Qibla direction?',
+          answer: 'The tool calculates the great-circle bearing from your city to the Kaaba in Makkah and shows it on a compass dial, with the distance. Double-check with your local masjid if you are setting a prayer direction at home.'
         },
         {
-          question: 'اگر کلاسی را از دست بدهم چه؟',
-          answer: 'ما درک می‌کنیم. کلاس‌های از دست رفته معمولاً با برنامه‌ریزی جلسه جبرانی قابل جبران هستند. لطفاً در اسرع وقت ما را از غیبت خود مطلع کنید.'
+          question: 'How is my Zakat calculated?',
+          answer: 'The calculator adds your zakatable wealth — cash, gold, silver, business stock and money owed to you — subtracts your debts, and applies 2.5% once it is above the nisab. Everything is calculated on your device; nothing is saved or sent.'
         },
         {
-          question: 'چه روش‌های پرداختی می‌پذیرید؟',
-          answer: 'ما حواله بانکی، کارت اعتباری/نقدی و پلتفرم‌های پرداخت دیجیتال را می‌پذیریم. برنامه‌های پرداخت انعطاف‌پذیر برای اشتراک‌های ماهانه، سه‌ماهه و سالانه موجود است.'
+          question: 'Can I read the whole Quran on this site?',
+          answer: 'Yes. The Quran reader has all 114 surahs with Arabic text, English translation, transliteration and audio recitation, plus juz navigation and a saved reading position.'
         },
         {
-          question: 'آیا پس از اتمام گواهینامه ارائه می‌دهید؟',
-          answer: 'بله! پس از تکمیل موفق دوره، گواهینامه‌هایی ارائه می‌دهیم که دستاوردهای شما را تأیید می‌کند.'
+          question: 'How do I find a verse in the Quran?',
+          answer: 'Use the Quran Verse Search tool — type a word like "mercy" or "patience" and it shows matching verses with the Arabic text, translation and surah reference.'
         },
         {
-          question: 'آیا می‌توانم همزمان چند دوره بگذرانم؟',
-          answer: 'قطعاً! بسیاری از دانشجویان چند دوره را همزمان می‌گذرانند. ما می‌توانیم برنامه آموزشی شخصی متناسب با وقت شما ایجاد کنیم.'
+          question: 'Are the duas and hadiths authentic?',
+          answer: 'Yes. The duas come from the Quran and authentic hadith collections, and the Daily Hadith set is from Imam Nawawi\'s Forty Hadith, each with its source and a link to check it on sunnah.com.'
         },
         {
-          question: 'چه تجهیزاتی برای کلاس‌های آنلاین نیاز دارم؟',
-          answer: 'به کامپیوتر، تبلت یا تلفن هوشمند با دسترسی به اینترنت نیاز دارید. فضای آرام برای تمرکز بهتر توصیه می‌شود. میکروفون و دوربین برای کلاس‌های تعاملی مفید هستند.'
+          question: 'Do the articles replace a teacher?',
+          answer: 'No. The articles are free learning guides — for reading, Tajweed, memorisation and teaching your children. For correct recitation, a qualified teacher\'s listening and correction is still needed.'
         },
         {
-          question: 'چگونه می‌توانم پیشرفت فرزندم را پیگیری کنم؟',
-          answer: 'والدین به پورتال اختصاصی دسترسی دارند که می‌توانند حضور، پیشرفت و عملکرد فرزندشان را پیگیری کنند. گزارش‌های پیشرفت دوره‌ای نیز ارائه می‌شود.'
+          question: 'Is my Tasbih count or progress saved?',
+          answer: 'Your Tasbih counts are saved in your own browser on your device, so they are there when you come back. Nothing is sent to us or stored on any account.'
         },
         {
-          question: 'اگر بخواهم سطح دوره‌ام را ارتقا دهم چه؟',
-          answer: 'می‌توانید در هر زمان به سطح بالاتر ارتقا پیدا کنید. فقط با تیم پشتیبانی تماس بگیرید و ما به شما کمک می‌کنیم.'
+          question: 'What is the Hijri date today?',
+          answer: 'The Hijri Date Converter shows today\'s date in the Islamic calendar, and converts any Gregorian date to Hijri and back.'
         },
         {
-          question: 'آیا کلاس آزمایشی ارائه می‌دهید؟',
-          answer: 'بله! کلاس‌های آزمایشی رایگان ارائه می‌دهیم تا بتوانید سبک تدریس ما را تجربه کنید. برای رزرو درس آزمایشی با ما تماس بگیرید.'
+          question: 'How can I contact the academy?',
+          answer: 'Use the Contact page, or message us on WhatsApp at +92 319 5807382. We reply as soon as we can.'
         }
       ]
     },
@@ -1734,25 +1734,25 @@ export const TRANSLATIONS: Record<Language, any> = {
       backToArticles: 'مقالو ته بیرته'
     },
     aboutUs: {
-      title: 'زموږ په اړه',
-      subtitle: 'نړیوال مسلمانان د قرآن کریم سره د باکیفیته آنلاین تعلیم له لارې وصل کول.',
-      ourMission: 'زموږ ماموریت',
-      missionText: 'د اصیل قرآني تعلیم وړاندې کول چې ژوند بدلوي.',
-      ourVision: 'زموږ لید',
-      visionText: 'یوه نړۍ چې هر مسلمان باکیفیته اسلامي تعلیم ته لاسرسی ولري.',
-      whyChooseUs: 'ولې موږ غوره کړئ',
-      qualifiedTeachers: 'وړ ښوونکي',
-      qualifiedTeachersDesc: 'د قرآن تلاوت کې اجازه لرونکي معتبر مدرسان.',
-      flexibleSchedule: 'انعطاف منونکی مهال ویش',
-      flexibleScheduleDesc: 'د خپل سرعت سره زده کړئ.',
-      oneOnOne: 'انفرادي ټولګي',
-      oneOnOneDesc: 'ستاسو د زده کړې اړتیاو مطابق شخصي پام.',
-      islamicEnvironment: 'اسلامي چاپیریال',
-      islamicEnvironmentDesc: 'د اسلامي لارښوونو مطابق جلا ټولګي.',
-      affordableFees: 'ارزانه فیسونه',
-      affordableFeesDesc: 'باکیفیته تعلیم په مناسبه بیه.',
-      provenResults: 'ثابت شوي پایلې',
-      provenResultsDesc: 'زرګونو زده کوونکو خپل قرآني سفر موږ سره بریالیتوب سره بشپړ کړی.'
+      title: 'About Us',
+      subtitle: 'A free Islamic service for Muslims everywhere — free tools, Quran reading, and practical learning guides. Free forever, no sign-up.',
+      ourMission: 'Our Mission',
+      missionText: 'To make useful Islamic tools and learning free and easy for every Muslim — prayer times, Qibla, Zakat, duas, the Quran to read online, and guides for learning to read, understand and memorise it.',
+      ourVision: 'Our Vision',
+      visionText: 'A world where every Muslim can reach the Quran and the tools of everyday worship freely — wherever they are.',
+      whyChooseUs: 'Why Use Mohammadi Academy',
+      qualifiedTeachers: 'Free Forever',
+      qualifiedTeachersDesc: 'Every tool, the Quran reader and every article is free — no sign-up, no payment, nothing that expires.',
+      flexibleSchedule: 'Learn At Your Own Pace',
+      flexibleScheduleDesc: 'Use the tools and guides whenever you need them — no classes to miss and no schedule to keep.',
+      oneOnOne: 'Read The Whole Quran',
+      oneOnOneDesc: 'All 114 surahs online with Arabic text, English translation, transliteration and audio recitation.',
+      islamicEnvironment: 'Authentic Sources',
+      islamicEnvironmentDesc: 'Verses from the Quran and hadith from authentic collections, with sources shown so you can check them.',
+      affordableFees: 'Simple To Use',
+      affordableFeesDesc: 'Clear, easy tools that work on any phone — nothing to install and nothing to learn first.',
+      provenResults: 'For Everyday Muslim Life',
+      provenResultsDesc: 'Prayer times, Qibla, Hijri dates, Zakat, duas and reminders — the things you actually use every day.'
     },
     dashboard: {
       admin: {
@@ -1855,52 +1855,52 @@ export const TRANSLATIONS: Record<Language, any> = {
       ctaButton: 'موږ سره اړیکه',
       items: [
         {
-          question: 'څنګه په کورس کې ثبت نام وکړم؟',
-          answer: 'تاسو کولی شئ زموږ ویبسایت له لارې د اصلي پاڼې په "شمولیت" تڼۍ کلیک کولو سره ثبت نام وکړئ. د ثبت نام فورم ډک کړئ او زموږ ټیم به تاسو سره اړیکه ونیسي.'
+          question: 'Is everything on this site really free?',
+          answer: 'Yes. Every tool, the Quran reader and every article is free to use — no sign-up, no payment, and nothing that expires.'
         },
         {
-          question: 'ستاسو د ټولګي وختونه څه دي؟',
-          answer: 'موږ د سهار او ماښام ټولګو سره انعطاف منونکی مهال ویش وړاندې کوو. تاسو کولی شئ د ثبت نام پر مهال خپل غوره وخت غوره کړئ.'
+          question: 'Do I need an account to use the tools?',
+          answer: 'No. The prayer times, Qibla direction, Zakat calculator, Tasbih counter and all the other tools work straight away, with no account and nothing to install.'
         },
         {
-          question: 'ایا تاسو انفرادي ناستې وړاندې کوئ؟',
-          answer: 'هو! موږ ستاسو د اړتیاو او د زده کړې سرعت مطابق شخصي انفرادي ټولګي وړاندې کوو.'
+          question: 'How do the prayer times work?',
+          answer: 'Enter your city and the tool shows today\'s prayer times, with the next prayer highlighted and a live countdown. You can change the calculation method and the Asr method (Standard or Hanafi) to match your masjid.'
         },
         {
-          question: 'ایا نارینه او ښځینه زده کوونکي په جلا ټولګو کې دي؟',
-          answer: 'هو، موږ د اسلامي لارښوونو پیروي کوو او مناسب ښوونکو سره جلا ټولګي ساتو.'
+          question: 'How accurate is the Qibla direction?',
+          answer: 'The tool calculates the great-circle bearing from your city to the Kaaba in Makkah and shows it on a compass dial, with the distance. Double-check with your local masjid if you are setting a prayer direction at home.'
         },
         {
-          question: 'که چېرې ما ټولګی له لاسه ورکړ؟',
-          answer: 'موږ پوهیږو. له لاسه ورکړل شوي ټولګي معمولاً د ښوونکي سره د جبراني ناستې په مهال ویش کولو سره جبران کیدی شي.'
+          question: 'How is my Zakat calculated?',
+          answer: 'The calculator adds your zakatable wealth — cash, gold, silver, business stock and money owed to you — subtracts your debts, and applies 2.5% once it is above the nisab. Everything is calculated on your device; nothing is saved or sent.'
         },
         {
-          question: 'تاسو کومې د تادیې لارې منئ؟',
-          answer: 'موږ بانکي لیږد، اعتباري/ډیبیټ کارتونه او ډیجیټل تادیې پلیټفارمونه منو.'
+          question: 'Can I read the whole Quran on this site?',
+          answer: 'Yes. The Quran reader has all 114 surahs with Arabic text, English translation, transliteration and audio recitation, plus juz navigation and a saved reading position.'
         },
         {
-          question: 'ایا تاسو د بشپړیدو وروسته سند ورکوئ؟',
-          answer: 'هو! د کورس بریالي بشپړیدو وروسته، موږ سندونه وړاندې کوو.'
+          question: 'How do I find a verse in the Quran?',
+          answer: 'Use the Quran Verse Search tool — type a word like "mercy" or "patience" and it shows matching verses with the Arabic text, translation and surah reference.'
         },
         {
-          question: 'ایا زه کولی شم په یو وخت کې ډیر کورسونه واخلم؟',
-          answer: 'بالکل! ډیر زده کوونکي د خپلې پوهې پراخولو لپاره ډیر کورسونه اخلي.'
+          question: 'Are the duas and hadiths authentic?',
+          answer: 'Yes. The duas come from the Quran and authentic hadith collections, and the Daily Hadith set is from Imam Nawawi\'s Forty Hadith, each with its source and a link to check it on sunnah.com.'
         },
         {
-          question: 'د آنلاین ټولګو لپاره کومو وسایلو ته اړتیا لرم؟',
-          answer: 'تاسو کمپیوټر، ټابلیټ یا سمارټ فون ته د انټرنیټ لاسرسي سره اړتیا لرئ.'
+          question: 'Do the articles replace a teacher?',
+          answer: 'No. The articles are free learning guides — for reading, Tajweed, memorisation and teaching your children. For correct recitation, a qualified teacher\'s listening and correction is still needed.'
         },
         {
-          question: 'زه څنګه د خپل ماشوم پرمختګ تعقیب کولی شم؟',
-          answer: 'والدین یو ځانګړي پورټل ته لاسرسی لري چیرته چې کولی شي د خپل ماشوم حاضري، پرمختګ او فعالیت تعقیب کړي.'
+          question: 'Is my Tasbih count or progress saved?',
+          answer: 'Your Tasbih counts are saved in your own browser on your device, so they are there when you come back. Nothing is sent to us or stored on any account.'
         },
         {
-          question: 'که زه غواړم د خپل کورس سطحه لوړه کړم؟',
-          answer: 'تاسو کولی شئ هر وخت لوړې سطحې ته ارتقا ومومئ. یوازې زموږ ملاتړ ټیم سره اړیکه ونیسئ.'
+          question: 'What is the Hijri date today?',
+          answer: 'The Hijri Date Converter shows today\'s date in the Islamic calendar, and converts any Gregorian date to Hijri and back.'
         },
         {
-          question: 'ایا تاسو آزموینې ټولګي وړاندې کوئ؟',
-          answer: 'هو! موږ وړیا آزموینې ټولګي وړاندې کوو. د خپل آزموینې درس مهال ویش لپاره موږ سره اړیکه ونیسئ.'
+          question: 'How can I contact the academy?',
+          answer: 'Use the Contact page, or message us on WhatsApp at +92 319 5807382. We reply as soon as we can.'
         }
       ]
     },

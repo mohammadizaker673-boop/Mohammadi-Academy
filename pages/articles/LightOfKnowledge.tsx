@@ -289,14 +289,14 @@ const LightOfKnowledge: React.FC = () => {
               Continue Your Learning Journey
             </h3>
             <p className="text-xl text-slate-300 mb-8">
-              Explore our Qur'an courses and deepen your understanding with authentic Islamic education.
+              Explore our free tools and articles, and deepen your understanding with authentic Islamic learning.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <button
-                onClick={() => navigate('/courses')}
+                onClick={() => navigate('/tools')}
                 className="px-8 py-4 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-400 hover:to-accent-400 text-white font-black rounded-xl uppercase tracking-wider transition-all shadow-xl hover:shadow-2xl hover:scale-105"
               >
-                View Courses
+                Free Tools
               </button>
               <button
                 onClick={() => navigate('/articles')}
