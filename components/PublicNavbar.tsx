@@ -97,6 +97,9 @@ const PublicNavbar: React.FC = () => {
             <Link to="/quran" className={linkClass}>
               Quran
             </Link>
+            <Link to="/tools" className={linkClass}>
+              Free Tools
+            </Link>
             <Link to="/start" className={linkClass}>
               Pricing
             </Link>
@@ -198,6 +201,13 @@ const PublicNavbar: React.FC = () => {
               className="block rounded-xl px-3 py-3 text-sm font-bold text-obsidian hover:bg-white"
             >
               Quran
+            </Link>
+            <Link
+              to="/tools"
+              onClick={closeMobile}
+              className="block rounded-xl px-3 py-3 text-sm font-bold text-obsidian hover:bg-white"
+            >
+              Free Tools
             </Link>
             <Link
               to="/start"
