@@ -6,50 +6,16 @@ import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Loader2, ArrowRight, BookOpen, Users, Award, Sparkles, CheckCircle2, Globe, ShieldCheck, CalendarClock, GraduationCap } from 'lucide-react';
+import { Loader2, ArrowRight, BookOpen, Users, Award, Sparkles, Globe, ShieldCheck, CalendarClock } from 'lucide-react';
 import { courses } from '../data/courses';
 import { getCourseDetailPath } from '../utils/courseRouting';
+import { TOOLS } from './tools/toolsData';
 import { generateAIText, hasOpenRouterApiKey } from '../services/aiService';
-
-/** The 5-step learning roadmap shown as an interactive stepper. Sample curriculum/outcomes. */
-const ROADMAP_STEPS = [
-  {
-    step: 1,
-    title: 'Beginner Foundations',
-    sample: ['Noorani Qaida — letters, joining & short vowels', 'Reading short Surahs with a teacher', 'Daily 20-minute guided practice routine'],
-    outcome: 'Read short Surahs independently, with correct letters.',
-  },
-  {
-    step: 2,
-    title: 'Tajweed Mastery',
-    sample: ['Makharij — articulation points of every letter', 'Noon & Meem Sakinah rules, Madd & Qalqalah', 'Recitation correction in every live class'],
-    outcome: 'Recite the Quran beautifully, with correct Tajweed.',
-  },
-  {
-    step: 3,
-    title: 'Memorization Track',
-    sample: ['Proven Hifz techniques — line-by-line & 3×3 system', '4-tier revision system (Muraja\'ah) for retention', 'Personal memorization plan matched to your pace'],
-    outcome: 'Memorize new portions and keep them, Juz by Juz.',
-  },
-  {
-    step: 4,
-    title: 'Tafsir & Meaning',
-    sample: ['Word-by-word translation of the Surahs you recite', 'Reasons for revelation (Asbab al-Nuzul)', 'Lessons from classical Tafsir, applied today'],
-    outcome: 'Understand what you recite — and live by it.',
-  },
-  {
-    step: 5,
-    title: 'Verified Certification',
-    sample: ['Milestone assessments at every stage', 'Verified milestone certificates', 'Ijazah pathway for advanced students'],
-    outcome: 'A verified certificate that proves your progress.',
-  },
-];
 
 const HomePage: React.FC = () => {
   const { language } = useLanguage();
   const t = TRANSLATIONS[language];
   const { user } = useAuth();
-  const [activeStep, setActiveStep] = useState(1);
 
   // Hero AI search state
   const [heroSearch, setHeroSearch] = useState('');
@@ -73,8 +39,6 @@ const HomePage: React.FC = () => {
 
     return localizedTopics[language] || localizedTopics.en;
   }, [language]);
-
-  const featuredCourses = useMemo(() => courses.slice(0, 3), []);
 
   useEffect(() => {
     if (!t) return;
@@ -126,8 +90,6 @@ const HomePage: React.FC = () => {
     setHeroSearching(false);
     setHeroSearched(true);
   };
-
-  const activeRoadmapStep = ROADMAP_STEPS.find(s => s.step === activeStep) ?? ROADMAP_STEPS[0];
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] font-sans text-[#071A16]">
@@ -386,161 +348,39 @@ const HomePage: React.FC = () => {
         </a>
       </section>
 
-      {/* Featured courses */}
+      {/* Free Islamic Tools — the main topic of the homepage */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div>
-              <span className="eyebrow">Our Courses</span>
-              <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#071A16] mt-4">Begin your journey</h2>
-              <p className="text-[#071A16]/65 max-w-2xl mt-4">Live one-to-one classes with qualified teachers — from your first letters to fluent recitation and beyond.</p>
+              <span className="eyebrow">Free for Everyone</span>
+              <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#071A16] mt-4">Free Islamic tools</h2>
+              <p className="text-[#071A16]/65 max-w-2xl mt-4">Practical tools for everyday Muslim life — prayer times, Qibla direction, Hijri dates, Zakat, authentic duas, a Tasbih counter, the 99 Names of Allah and more. Free forever, no sign-up and no payment.</p>
             </div>
-            <Link to="/courses" className="btn-ghost inline-flex items-center gap-2 rounded-full border border-[#071A16]/20 px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-[#071A16] hover:bg-[#071A16]/5 transition-colors">
-              View all courses <ArrowRight size={14} />
+            <Link to="/tools" className="btn-ghost inline-flex items-center gap-2 rounded-full border border-[#071A16]/20 px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-[#071A16] hover:bg-[#071A16]/5 transition-colors">
+              View all free tools <ArrowRight size={14} />
             </Link>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {featuredCourses.map(course => (
-              <Link
-                key={course.id}
-                to={getCourseDetailPath(course.id)}
-                className="card group flex flex-col rounded-3xl border border-[#E5E7EB] bg-white p-7 transition-all hover:-translate-y-1 hover:shadow-xl hover:border-[#0E745E]/40"
-              >
-                <span className="inline-flex w-fit items-center rounded-full border border-[#0E745E]/30 bg-[#0E745E]/[0.07] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0E745E]">
-                  {course.category.replace(/-/g, ' ')}
-                </span>
-                <h3 className="font-display text-xl font-bold leading-snug text-[#071A16] mt-5">{course.title}</h3>
-                {course.titleArabic && (
-                  <p className="font-arabic text-[#0E745E] text-lg mt-2">{course.titleArabic}</p>
-                )}
-                <p className="text-sm text-[#071A16]/65 leading-relaxed mt-3 line-clamp-3 flex-1">{course.description}</p>
-                <span className="mt-6 flex items-center justify-between border-t border-[#E5E7EB] pt-5 text-xs text-[#071A16]/55">
-                  <span className="capitalize">{course.level} · {course.duration}</span>
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[#0E745E] group-hover:text-[#0A5948]">
-                    View course <ArrowRight size={13} />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {TOOLS.map(tool => {
+              const Icon = tool.icon;
+              return (
+                <Link
+                  key={tool.slug}
+                  to={tool.path}
+                  className="card group flex flex-col rounded-3xl border border-[#E5E7EB] bg-white p-7 transition-all hover:-translate-y-1 hover:shadow-xl hover:border-[#0E745E]/40"
+                >
+                  <span className="inline-flex w-12 h-12 items-center justify-center rounded-2xl bg-[#0E745E]/10 text-[#0E745E]">
+                    <Icon size={24} />
                   </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Student Journey + 5-step learning roadmap */}
-      <section id="how-it-works" className="py-20 bg-white border-y border-[#E5E7EB]">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
-            <span className="eyebrow">{t.studentJourney?.label || 'Student Journey'}</span>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#071A16] mt-4">{t.studentJourney?.title || 'A clear roadmap from enrollment to certification'}</h2>
-            <p className="text-[#071A16]/65 max-w-3xl mx-auto mt-4">{t.studentJourney?.subtitle || 'Parents and students always know what comes next, how progress is measured, and when certification is earned.'}</p>
-          </div>
-
-          <div className="grid lg:grid-cols-[2fr,1fr] gap-8 items-start">
-            <div className="rounded-3xl border border-[#E5E7EB] bg-[#FAF8F3] p-8">
-              <div className="flex flex-wrap gap-3">
-                {(t.studentJourney?.steps || [
-                  'Browse & Enroll',
-                  'Interactive Lessons',
-                  'Practice & Quizzes',
-                  'Track Progress',
-                  'Earn Certificate'
-                ]).map((step: string, index: number) => (
-                  <div key={step} className="flex items-center gap-3 bg-white border border-[#E5E7EB] rounded-full px-4 py-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[#0E745E] text-white text-xs font-bold flex items-center justify-center">
-                      {index + 1}
-                    </span>
-                    <span className="text-sm font-semibold text-[#071A16]">{step}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-8 grid sm:grid-cols-3 gap-4">
-                {(t.studentJourney?.levels || [
-                  { label: 'Beginner', detail: 'Foundation courses & guided learning' },
-                  { label: 'Intermediate', detail: 'Skill-building with practice exercises' },
-                  { label: 'Advanced', detail: 'Mastery projects & certification' }
-                ]).map((level: any) => (
-                  <div key={level.label} className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                    <p className="font-display text-sm font-bold tracking-[0.14em] uppercase text-[#0E745E]">{level.label}</p>
-                    <p className="text-[#071A16] font-medium mt-2 text-sm leading-relaxed">{level.detail}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-5">
-              <div className="rounded-3xl border border-[#0E745E]/30 bg-[#0E745E]/[0.06] p-6">
-                <p className="text-[11px] uppercase tracking-[0.3em] text-[#0E745E] font-bold">{t.studentJourney?.progressTracking || 'Progress Tracking'}</p>
-                <h3 className="font-display text-2xl font-bold text-[#071A16] mt-3">{t.studentJourney?.liveDashboard || 'Live dashboard for parents and students'}</h3>
-                <p className="text-[#071A16]/70 mt-3 text-sm leading-relaxed">{t.studentJourney?.liveDashboardDesc || 'Attendance, teacher feedback, learning milestones, and monthly reports in one place.'}</p>
-              </div>
-              <div className="rounded-3xl border border-[#E5E7EB] bg-[#FAF8F3] p-6">
-                <p className="text-[11px] uppercase tracking-[0.3em] text-[#071A16]/50 font-bold">{t.studentJourney?.certification || 'Certification'}</p>
-                <h3 className="font-display text-xl font-bold text-[#071A16] mt-3">{t.studentJourney?.earnCertificates || 'Earn verified certificates'}</h3>
-                <p className="text-[#071A16]/65 mt-3 text-sm leading-relaxed">{t.studentJourney?.earnCertificatesDesc || 'Students receive certificates at key milestones and final completion.'}</p>
-                <Link to="/courses" className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full bg-[#C89B3C] px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-white hover:bg-[#b08a2f] transition-colors">
-                  {t.studentJourney?.startJourney || 'Explore Courses'}
+                  <h3 className="font-display text-xl font-bold leading-snug text-[#071A16] mt-5">{tool.title}</h3>
+                  <p className="text-sm text-[#071A16]/65 leading-relaxed mt-2 line-clamp-3 flex-1">{tool.short}</p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#0E745E] group-hover:text-[#0A5948]">
+                    Use it free <ArrowRight size={13} />
+                  </span>
                 </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* 5-step learning roadmap — interactive stepper */}
-          <div className="mt-16">
-            <div className="text-center mb-10">
-              <span className="eyebrow">Your Learning Roadmap</span>
-              <h3 className="font-display text-3xl sm:text-4xl font-bold text-[#071A16] mt-4">Five steps, from first letters to certification</h3>
-              <p className="text-[#071A16]/65 max-w-2xl mx-auto mt-3">Tap a step to see its sample curriculum and what you will be able to do when you finish it.</p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3" role="tablist" aria-label="Learning roadmap steps">
-              {ROADMAP_STEPS.map(s => {
-                const isActive = activeStep === s.step;
-                return (
-                  <button
-                    key={s.step}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveStep(s.step)}
-                    className={`flex-1 text-left rounded-2xl border px-5 py-4 transition-all ${
-                      isActive
-                        ? 'border-[#0E745E] bg-[#0E745E] text-white shadow-lg shadow-[#0E745E]/25'
-                        : 'border-[#E5E7EB] bg-white text-[#071A16] hover:border-[#0E745E]/50'
-                    }`}
-                  >
-                    <span className={`inline-flex w-8 h-8 rounded-full items-center justify-center text-sm font-bold mb-2 ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#0E745E]/10 text-[#0E745E]'
-                    }`}>
-                      {s.step}
-                    </span>
-                    <span className="block font-display text-base font-bold leading-snug">{s.title}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-6 rounded-3xl border border-[#E5E7EB] bg-[#FAF8F3] p-7 sm:p-8 grid md:grid-cols-2 gap-8">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#0E745E] font-bold mb-3">
-                  Step {activeRoadmapStep.step} · {activeRoadmapStep.title} — Sample Curriculum
-                </p>
-                <ul className="space-y-3">
-                  {activeRoadmapStep.sample.map(item => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm text-[#071A16]/80 leading-relaxed">
-                      <CheckCircle2 size={17} className="text-[#0E745E] mt-0.5 flex-shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-2xl bg-[#071A16] text-white p-6">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#E5B85B] font-bold mb-3 flex items-center gap-2">
-                  <GraduationCap size={15} /> What you will achieve
-                </p>
-                <p className="font-display text-xl font-bold leading-snug">{activeRoadmapStep.outcome}</p>
-                <Link to="/start" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0E745E] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white hover:bg-[#0A5948] transition-colors">
-                  Start this step free <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>

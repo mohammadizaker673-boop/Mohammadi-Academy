@@ -63,26 +63,6 @@ const ToolsIndexPage: React.FC = () => {
             );
           })}
 
-          {/* Academy card */}
-          <Link
-            to="/start"
-            className="group rounded-3xl bg-obsidian p-8 text-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
-          >
-            <span className="font-display block text-xl font-bold">
-              Learn the Quran Live
-            </span>
-            <span className="mt-2 block text-sm leading-relaxed text-white/70">
-              One-to-one Quran, Tajweed, Hifz and Arabic classes with qualified
-              teachers — for kids and adults, worldwide.
-            </span>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-accent-300">
-              Book a free trial
-              <ArrowRight
-                size={16}
-                className="transition-transform group-hover:translate-x-1"
-              />
-            </span>
-          </Link>
         </div>
 
         {/* About the tools */}
