@@ -85,47 +85,16 @@ export const Seo: React.FC<SeoProps> = ({
   return null;
 };
 
-/** SEO metadata for the public, indexable routes. */
+/** SEO metadata for the public, indexable routes.
+ * Course routes are NOT here — the academy is not teaching yet (ruling
+ * 2026-12-03: "no courses anywhere till now"). They are noindexed in
+ * RouteSeo below and disallowed in robots.txt; the routes stay in code
+ * for when teaching starts. */
 export const ROUTE_SEO: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'Mohammadi Online Quran Academy — Learn Quran, Tajweed, Arabic & Islamic Studies Online',
+    title: 'Mohammadi Academy — Free Islamic Tools, Quran Reading & Learning Guides',
     description:
-      'Live one-to-one Quran classes with qualified male and female teachers. Learn Quran reading, Tajweed, Hifz memorisation, Arabic and Islamic Studies online, for kids and adults.',
-  },
-  '/courses': {
-    title: 'Quran & Islamic Courses',
-    description:
-      'Browse all courses at Mohammadi Online Quran Academy — Noorani Qaida, Quran Tajweed, Hifz memorisation, Quran translation, Arabic and Islamic Studies, taught live one-to-one.',
-  },
-  '/courses/noorani-qaida': {
-    title: 'Noorani Qaida Course — Learn to Read the Quran',
-    description:
-      'Learn to read the Quran from the very basics with our Noorani Qaida course — Arabic letters, joining, harakat and fluency, taught live one-to-one for kids and adults.',
-  },
-  '/quran-tajweed': {
-    title: 'Quran Tajweed Course — Recite the Quran Beautifully',
-    description:
-      'Master the rules of Tajweed with a qualified teacher and recite the Holy Quran correctly and beautifully. Live one-to-one Tajweed classes for all levels.',
-  },
-  '/quran-translation': {
-    title: 'Quran Translation Course — Understand the Meaning of the Quran',
-    description:
-      'Understand what you recite. Word-by-word Quran translation and Tafseer essentials, taught live one-to-one in English, Arabic, Persian or Pashto.',
-  },
-  '/islamic-studies': {
-    title: 'Islamic Studies Course — Aqeedah, Fiqh & Seerah',
-    description:
-      'Islamic Studies for children and adults — Aqeedah, Fiqh, Seerah of the Prophet ﷺ and Islamic manners, taught by qualified teachers online.',
-  },
-  '/learn-arabic': {
-    title: 'Learn Arabic Online — Reading, Writing & Conversation',
-    description:
-      'Learn Arabic from beginner to advanced with a qualified teacher — reading, writing, grammar and conversation, live one-to-one online.',
-  },
-  '/hifz': {
-    title: 'Hifz — Quran Memorisation Programme',
-    description:
-      'Memorise the Holy Quran with a structured Hifz programme: daily Sabaq, revision (Sabqi and Manzil) and a personal Hifz tracker, guided by a qualified Hafiz teacher.',
+      'Mohammadi Academy is a free Islamic service for Muslims everywhere — free tools for everyday worship, the Quran to read online, and practical learning guides. Free forever, no sign-up.',
   },
   '/articles': {
     title: 'Articles — Quran, Tajweed & Islamic Knowledge',
@@ -187,22 +156,40 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Answers to common questions about Mohammadi Academy — the free tools, the Quran reader, the articles, and how everything on the site works.',
   },
-  '/admissions': {
-    title: 'Admissions — How to Enrol | Mohammadi Online Quran Academy',
-    description:
-      'How to join Mohammadi Online Quran Academy — choose a Quran course, pick a morning or evening schedule, see tuition ($35–$75/month), and book a free trial lesson.',
-  },
   '/contact': {
     title: 'Contact Us',
     description:
       'Contact Mohammadi Academy — ask about the free tools, the Quran reader or the articles, or speak to our team. Call or WhatsApp +93 79 646 4640.',
   },
-  '/start': {
-    title: 'Start Learning — Book Your Free Trial Lesson',
+  '/privacy': {
+    title: 'Privacy Policy',
     description:
-      'Start learning the Quran today. Book a free trial lesson with a qualified teacher at Mohammadi Online Quran Academy — no payment needed to try.',
+      'How Mohammadi Academy handles your privacy — what the free tools store in your browser, what analytics we use, and how to contact us.',
+  },
+  '/terms': {
+    title: 'Terms of Use',
+    description:
+      'The terms for using Mohammadi Academy — a free Islamic service for Muslims everywhere. Free tools, Quran reading and learning guides.',
   },
 };
+
+/**
+ * Course routes that must never be indexed — the academy is not teaching
+ * yet (ruling 2026-12-03: "no courses anywhere till now"). The routes
+ * stay in code for when teaching starts; until then they get
+ * noindex, nofollow, and robots.txt also disallows them.
+ */
+const NOINDEX_COURSE_ROUTES = new Set([
+  '/courses',
+  '/admissions',
+  '/start',
+  '/start-learning',
+  '/hifz',
+  '/learn-arabic',
+  '/quran-tajweed',
+  '/quran-translation',
+  '/islamic-studies',
+]);
 
 /**
  * Renders the right <Seo /> for the current public route.
@@ -213,6 +200,16 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
  */
 export const RouteSeo: React.FC = () => {
   const { pathname } = useLocation();
+  if (NOINDEX_COURSE_ROUTES.has(pathname) || pathname.startsWith('/courses/')) {
+    return (
+      <Seo
+        title="Mohammadi Academy"
+        description="Mohammadi Academy is a free Islamic service for Muslims everywhere — free tools, the Quran to read online, and practical learning guides."
+        path={pathname}
+        noindex
+      />
+    );
+  }
   if (pathname.startsWith('/videos/')) return null; // detail page sets its own SEO
   if (pathname.startsWith('/quran/')) {
     // Reader page sets its own surah-specific title once loaded.
@@ -230,15 +227,7 @@ export const RouteSeo: React.FC = () => {
     return <Seo title={meta.title} description={meta.description} path={pathname} />;
   }
 
-  if (pathname.startsWith('/courses/')) {
-    return (
-      <Seo
-        title="Quran Course"
-        description="Learn the Quran live one-to-one with a qualified teacher at Mohammadi Online Quran Academy — Tajweed, Hifz, Noorani Qaida, Arabic and Islamic Studies."
-        path={pathname}
-      />
-    );
-  }
+  // /courses/* is handled by the noindex block at the top of RouteSeo.
   // /automated/* are generated player pages, not content — keep them out
   // of search results (robots.txt also disallows them).
   if (pathname.startsWith('/automated/')) {

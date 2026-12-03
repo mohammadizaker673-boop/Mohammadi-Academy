@@ -1267,3 +1267,103 @@ body {
 :root[data-theme='light'] .hero-dark .btn-ghost:hover {
   color: #fff !important;
 }
+
+/* ── Dark-section exemption (2026-12-03) ─────────────────────────────
+   SYSTEMIC fix for the same bug the hero had: the light-theme overrides
+   above force every .text-white / .text-slate-* / .bg-slate-900 / etc.
+   element to light colours — correct on light backgrounds, but it makes
+   any genuinely dark section (footer, 404 page, FAQ/Contact shells)
+   unreadable in light mode (dark text on a dark background).
+   Any element with class .dark-section opts its whole subtree OUT of
+   those overrides: inside it, the original dark colours are restored.
+   Add .dark-section to the root of a dark section instead of writing
+   another one-off exception. This block must stay LAST in the file so it
+   wins over every override above it. ── */
+:root[data-theme='light'] .dark-section .text-white,
+:root[data-theme='light'] .dark-section .dark\:text-white,
+:root[data-theme='light'] .dark-section h1.text-white,
+:root[data-theme='light'] .dark-section h2.text-white,
+:root[data-theme='light'] .dark-section h3.text-white,
+:root[data-theme='light'] .dark-section h4.text-white,
+:root[data-theme='light'] .dark-section .hover\:text-white:hover,
+:root[data-theme='light'] .dark-section .btn-ghost,
+:root[data-theme='light'] .dark-section .btn-ghost:hover {
+  color: #fff !important;
+}
+:root[data-theme='light'] .dark-section .text-white\/20 { color: rgba(255, 255, 255, 0.2) !important; }
+:root[data-theme='light'] .dark-section .text-white\/30 { color: rgba(255, 255, 255, 0.3) !important; }
+:root[data-theme='light'] .dark-section .text-white\/40 { color: rgba(255, 255, 255, 0.4) !important; }
+:root[data-theme='light'] .dark-section .text-white\/50 { color: rgba(255, 255, 255, 0.5) !important; }
+:root[data-theme='light'] .dark-section .text-slate-50,
+:root[data-theme='light'] .dark-section .text-slate-100 { color: #F1F5F9 !important; }
+:root[data-theme='light'] .dark-section .text-slate-200 { color: #E2E8F0 !important; }
+:root[data-theme='light'] .dark-section .text-slate-300 { color: #CBD5E1 !important; }
+:root[data-theme='light'] .dark-section .text-slate-400 { color: #94A3B8 !important; }
+:root[data-theme='light'] .dark-section .text-slate-500 { color: #64748B !important; }
+:root[data-theme='light'] .dark-section .text-primary-50 { color: #ECFDF5 !important; }
+:root[data-theme='light'] .dark-section .text-primary-200 { color: #A7F3D0 !important; }
+:root[data-theme='light'] .dark-section .text-primary-300 { color: #6EE7B7 !important; }
+:root[data-theme='light'] .dark-section .bg-\[\#0a0f2b\],
+:root[data-theme='light'] .dark-section .bg-\[\#0a0f2b\]\/80,
+:root[data-theme='light'] .dark-section .bg-slate-900,
+:root[data-theme='light'] .dark-section .bg-slate-900\/95,
+:root[data-theme='light'] .dark-section .dark\:bg-slate-900 {
+  background-color: #0F172A !important;
+}
+:root[data-theme='light'] .dark-section .bg-\[\#0e1436\],
+:root[data-theme='light'] .dark-section .bg-slate-800,
+:root[data-theme='light'] .dark-section .bg-slate-800\/95,
+:root[data-theme='light'] .dark-section .bg-slate-800\/90,
+:root[data-theme='light'] .dark-section .dark\:bg-slate-800 {
+  background-color: #1E293B !important;
+}
+:root[data-theme='light'] .dark-section .bg-\[\#131b41\],
+:root[data-theme='light'] .dark-section .dark\:bg-slate-900\/90 {
+  background-color: #131b41 !important;
+}
+:root[data-theme='light'] .dark-section .bg-slate-800\/85 { background-color: rgba(30, 41, 59, 0.85) !important; }
+:root[data-theme='light'] .dark-section .bg-slate-800\/80 { background-color: rgba(30, 41, 59, 0.8) !important; }
+:root[data-theme='light'] .dark-section .bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.9) !important; }
+:root[data-theme='light'] .dark-section .bg-slate-900\/85 { background-color: rgba(15, 23, 42, 0.85) !important; }
+:root[data-theme='light'] .dark-section .bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.8) !important; }
+:root[data-theme='light'] .dark-section .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05) !important; }
+:root[data-theme='light'] .dark-section .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1) !important; }
+:root[data-theme='light'] .dark-section .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15) !important; }
+:root[data-theme='light'] .dark-section .bg-white\/20 { background-color: rgba(255, 255, 255, 0.2) !important; }
+:root[data-theme='light'] .dark-section .bg-white\/30 { background-color: rgba(255, 255, 255, 0.3) !important; }
+:root[data-theme='light'] .dark-section .hover\:bg-white\/5:hover { background-color: rgba(255, 255, 255, 0.05) !important; }
+:root[data-theme='light'] .dark-section .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1) !important; }
+:root[data-theme='light'] .dark-section .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.2) !important; }
+:root[data-theme='light'] .dark-section .hover\:bg-slate-800:hover { background-color: #1E293B !important; }
+:root[data-theme='light'] .dark-section .hover\:bg-slate-900:hover { background-color: #0F172A !important; }
+:root[data-theme='light'] .dark-section .border-white\/10,
+:root[data-theme='light'] .dark-section .dark\:border-white\/10 { border-color: rgba(255, 255, 255, 0.1) !important; }
+:root[data-theme='light'] .dark-section .border-white\/15 { border-color: rgba(255, 255, 255, 0.15) !important; }
+:root[data-theme='light'] .dark-section .border-white\/20 { border-color: rgba(255, 255, 255, 0.2) !important; }
+:root[data-theme='light'] .dark-section .border-white\/30 { border-color: rgba(255, 255, 255, 0.3) !important; }
+:root[data-theme='light'] .dark-section .border-white\/40 { border-color: rgba(255, 255, 255, 0.4) !important; }
+:root[data-theme='light'] .dark-section .from-slate-800,
+:root[data-theme='light'] .dark-section .from-slate-800\/95 { --tw-gradient-from: #1E293B !important; }
+:root[data-theme='light'] .dark-section .from-slate-900,
+:root[data-theme='light'] .dark-section .from-slate-900\/95 { --tw-gradient-from: #0F172A !important; }
+:root[data-theme='light'] .dark-section .to-slate-800,
+:root[data-theme='light'] .dark-section .to-slate-800\/95 { --tw-gradient-to: #1E293B !important; }
+:root[data-theme='light'] .dark-section .to-slate-900,
+:root[data-theme='light'] .dark-section .to-slate-900\/95 { --tw-gradient-to: #0F172A !important; }
+:root[data-theme='light'] .dark-section input,
+:root[data-theme='light'] .dark-section textarea,
+:root[data-theme='light'] .dark-section select {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+:root[data-theme='light'] .dark-section input::placeholder,
+:root[data-theme='light'] .dark-section textarea::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+:root[data-theme='light'] .dark-section main a:not([class*="bg-"]):not([class*="btn"]):not([class*="rounded-full"]):not([class*="uppercase"]) {
+  color: inherit !important;
+}
+:root[data-theme='light'] .dark-section main a:not([class*="bg-"]):not([class*="btn"]):not([class*="rounded-full"]):not([class*="uppercase"]):visited {
+  color: inherit !important;
+}

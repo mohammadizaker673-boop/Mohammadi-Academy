@@ -92,6 +92,8 @@ const DailyHadithPage = React.lazy(() => import('./pages/tools/DailyHadithPage')
 const VideoDetailPage = React.lazy(() => import('./pages/VideoDetailPage'));
 const ArticleDetailPage = React.lazy(() => import('./pages/ArticleDetailPage'));
 const FAQPage = React.lazy(() => import('./pages/FAQPage'));
+const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
+const TermsPage = React.lazy(() => import('./pages/TermsPage'));
 const AdmissionsPage = React.lazy(() => import('./pages/AdmissionsPage'));
 const StudentProgressPage = React.lazy(() => import('./pages/StudentProgressPage'));
 const AdminAnalyticsPage = React.lazy(() => import('./pages/AdminAnalyticsPage'));
@@ -266,6 +268,8 @@ const App: React.FC = () => {
             <Route path="/learn/:courseId" element={<CourseLearningPage />} />
             <Route path="/create-course" element={<CreateCoursePage />} />
             <Route path="/faq" element={<FAQPage />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/articles" element={<ArticlesPage />} />
             <Route path="/videos" element={<VideosPage />} />

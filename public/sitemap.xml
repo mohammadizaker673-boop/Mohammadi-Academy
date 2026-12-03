@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url><loc>https://mohammadiacademy.org/</loc><lastmod>2026-11-15</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses</loc><lastmod>2026-05-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://mohammadiacademy.org/quran-tajweed</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mohammadiacademy.org/quran-translation</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mohammadiacademy.org/islamic-studies</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mohammadiacademy.org/learn-arabic</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mohammadiacademy.org/hifz</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mohammadiacademy.org/articles</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/videos</loc><lastmod>2026-11-08</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://mohammadiacademy.org/quran</loc><lastmod>2026-11-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
@@ -16,12 +10,17 @@
   <url><loc>https://mohammadiacademy.org/tools/hijri-converter</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mohammadiacademy.org/tools/zakat-calculator</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mohammadiacademy.org/tools/duas</loc><lastmod>2026-11-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mohammadiacademy.org/tools/tasbih-counter</loc><lastmod>2026-11-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mohammadiacademy.org/tools/99-names-of-allah</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mohammadiacademy.org/tools/quran-verse-search</loc><lastmod>2026-11-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mohammadiacademy.org/tools/ramadan-countdown</loc><lastmod>2026-11-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mohammadiacademy.org/tools/daily-hadith</loc><lastmod>2026-11-15</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://mohammadiacademy.org/store</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://mohammadiacademy.org/about</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/faq</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/admissions</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mohammadiacademy.org/contact</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/start</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mohammadiacademy.org/privacy</loc><lastmod>2026-11-15</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://mohammadiacademy.org/terms</loc><lastmod>2026-11-15</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://mohammadiacademy.org/quran/1</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/quran/2</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/quran/3</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -136,46 +135,16 @@
   <url><loc>https://mohammadiacademy.org/quran/112</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/quran/113</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/quran/114</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/noorani-qaida</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/quran-tajweed</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/hifz-quran</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/arabic-language</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/kids-general-knowledge</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/kids-manners-character</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/preteens-math-for-life</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/preteens-digital-basics</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/youth-career-awareness</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/youth-financial-literacy</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/adult-small-business</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/adult-agriculture-basics</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/adult-family-health</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/kids-science-explorers</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/preteens-science-lab</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/youth-stem-lab</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/adult-environmental-science</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/kids-it-basics</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/preteens-coding-scratch</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/youth-it-foundations</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/adult-digital-productivity</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/ai-foundations</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/science-discovery</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/english-language</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/persian-language</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/pashto-language</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/hadith-sunnah</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/seerah</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/aqeedah</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/dua-adhkar</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/islamic-history</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/akhlaq-adab</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/fiqh-worship</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/kids-islamic-foundations</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mohammadiacademy.org/courses/tafsir-quran</loc><lastmod>2026-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mohammadiacademy.org/videos/122113880991548108</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.7</priority><video:video><video:title>&quot;Drive this car. Wear this brand. Spend more, chase more…&quot; ⏳📱</video:title><video:description>&quot;Drive this car. Wear this brand. Spend more, chase more…&quot; ⏳📱 Why do people own more than ever, yet remain anxious, hollow, and lost? Because the soul wasn’t made to be fed by things. Watch till the </video:description><video:content_loc>https://facebook.com/reel/2020677588892425/</video:content_loc><video:publication_date>2026-12-01</video:publication_date></video:video></url>
   <url><loc>https://mohammadiacademy.org/videos/122111687667548108</loc><lastmod>2026-11-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority><video:video><video:thumbnail_loc>https://drive.google.com/thumbnail?id=1_J_UjbfVozeGrAtevUq3IVI1NqzzGk6x&amp;sz=w1000</video:thumbnail_loc><video:title>A lucky guess? A poetic coincidence? A fluke? 🌌</video:title><video:description>A lucky guess? A poetic coincidence? A fluke? 🌌 How many lucky guesses does it take before coincidence becomes impossible? 👇🤍 #Quran #QuranAndScience #miracles #islamicreminders #Apologetics #dawah</video:description><video:content_loc>https://facebook.com/reel/1182347700992643/</video:content_loc><video:publication_date>2026-11-27</video:publication_date></video:video></url>
-  <url><loc>https://mohammadiacademy.org/articles/light-of-knowledge</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://mohammadiacademy.org/articles/raising-children-with-values</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://mohammadiacademy.org/articles/finding-peace-in-prayer</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/learn-read-quran-arabic</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/teach-child-quran-at-home</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/tajweed-rules-made-simple</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/memorize-quran-busy-adult</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/surah-kahf-friday-mulk-night</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/light-of-knowledge</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/raising-children-with-values</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mohammadiacademy.org/articles/finding-peace-in-prayer</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://mohammadiacademy.org/store/category/islamic</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://mohammadiacademy.org/store/category/modern</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://mohammadiacademy.org/store/category/career</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>

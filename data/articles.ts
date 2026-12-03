@@ -371,7 +371,7 @@ export const ARTICLES: Article[] = [
     readTime: '8 min read',
     audience: 'Mixed Audience',
     date: '15 January 2026',
-    author: 'Islamic Scholars',
+    author: 'Mohammadi Academy',
     quote: {
       text: 'Whoever Allah intends good for, He gives them understanding of the religion.',
       source: 'Sahih al-Bukhari & Sahih Muslim',
@@ -387,7 +387,7 @@ export const ARTICLES: Article[] = [
       {
         heading: 'Seeking knowledge with sincerity',
         body: [
-          'The process of seeking knowledge in Islam begins with sincerity. When we approach learning with a pure heart and genuine intention to serve Allah and His creation, we open ourselves to true understanding. This is why Prophet Muhammad (peace be upon him) said: "The best of you are those who learn the Qur\'an and teach it."',
+          'The process of seeking knowledge in Islam begins with sincerity. When we approach learning with a pure heart and genuine intention to serve Allah and His creation, we open ourselves to true understanding. This is why Prophet Muhammad (peace be upon him) said: "The best of you are those who learn the Qur\'an and teach it." (Sahih al-Bukhari 5027)',
         ],
       },
       {
@@ -409,7 +409,7 @@ export const ARTICLES: Article[] = [
     readTime: '10 min read',
     audience: 'Parents',
     date: '10 January 2026',
-    author: 'Dr. Fatima Al-Rashid',
+    author: 'Mohammadi Academy',
     quote: {
       text: 'All of you are guardians and all of you are responsible for your wards.',
       source: 'Sahih al-Bukhari & Sahih Muslim',
@@ -464,7 +464,7 @@ export const ARTICLES: Article[] = [
     readTime: '7 min read',
     audience: 'Mixed Audience',
     date: '5 January 2026',
-    author: 'Sheikh Ahmed',
+    author: 'Mohammadi Academy',
     sections: [
       {
         heading: 'A world that never stops',

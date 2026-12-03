@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import LogoLink from './LogoLink';
+import { FooterSocialLinks } from './FooterSocialLinks';
 
 /**
  * PublicFooter — the shared footer for the public site.
@@ -18,7 +19,7 @@ const PublicFooter: React.FC = () => {
     'block text-sm text-white/70 transition-colors hover:text-accent-300';
 
   return (
-    <footer className="bg-obsidian text-white">
+    <footer className="dark-section bg-obsidian text-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
@@ -44,6 +45,9 @@ const PublicFooter: React.FC = () => {
             <p className="mt-4 font-display text-sm font-semibold tracking-[0.18em] text-accent-300">
               Learn · Reflect · Grow
             </p>
+            <div className="mt-6">
+              <FooterSocialLinks />
+            </div>
             <a
               href="https://wa.me/923195807382"
               target="_blank"
@@ -62,7 +66,7 @@ const PublicFooter: React.FC = () => {
               <Link to="/tools/prayer-times" className={linkClass}>
                 Prayer Times
               </Link>
-              <Link to="/tools/qibla-direction" className={linkClass}>
+              <Link to="/tools/qibla" className={linkClass}>
                 Qibla Direction
               </Link>
               <Link to="/tools/zakat-calculator" className={linkClass}>
@@ -108,6 +112,12 @@ const PublicFooter: React.FC = () => {
             <div className="mt-4 space-y-2.5">
               <Link to="/faq" className={linkClass}>
                 FAQ
+              </Link>
+              <Link to="/privacy" className={linkClass}>
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className={linkClass}>
+                Terms of Use
               </Link>
               <Link to="/login" className={linkClass}>
                 Login
