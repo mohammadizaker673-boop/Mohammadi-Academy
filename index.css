@@ -1251,3 +1251,19 @@ body {
   flex-shrink: 0;
 }
 .tool-icon-btn:hover { border-color: var(--tool-gold); color: var(--tool-emerald); }
+
+/* ── Dark hero exception (2026-12-03) ─────────────────────────────────
+   The light-theme overrides above force every .text-white element to dark
+   text (and .btn-ghost uses var(--text-default)), which is right on light
+   backgrounds — but the homepage hero is a dark section, so its heading
+   and buttons went invisible (dark-on-dark). This exception restores
+   white text for the hero copy only. It is scoped to .hero-dark (the
+   hero's left column), so the white search card in the right column is
+   untouched. It must stay AFTER the light-theme overrides so it wins
+   same-specificity ties; its selectors are also more specific. ── */
+:root[data-theme='light'] .hero-dark h1,
+:root[data-theme='light'] .hero-dark .btn-emerald,
+:root[data-theme='light'] .hero-dark .btn-ghost,
+:root[data-theme='light'] .hero-dark .btn-ghost:hover {
+  color: #fff !important;
+}

@@ -94,7 +94,7 @@ const HomePage: React.FC = () => {
         <div aria-hidden="true" className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-[#C89B3C]/15 blur-[120px]" />
 
         <div className="relative max-w-7xl mx-auto px-6 pt-16 pb-20 lg:pt-24 lg:pb-28 grid lg:grid-cols-2 gap-14 items-center">
-          <div className="space-y-7">
+          <div className="space-y-7 hero-dark">
             <span className="eyebrow !text-[#E5B85B]">{t.name}</span>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-bold leading-[1.15]">
               Free Islamic tools, Quran reading &amp; learning — for every Muslim, everywhere
