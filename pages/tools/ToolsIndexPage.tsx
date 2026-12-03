@@ -14,8 +14,8 @@ const ToolsIndexPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FAF8F3] font-sans text-[#071A16]">
       <Seo
-        title="Free Islamic Tools — Prayer Times, Qibla, Hijri Calendar, Zakat Calculator & Duas"
-        description="Free Islamic tools from Mohammadi Online Quran Academy: prayer times for any city, Qibla direction, Hijri date converter, Zakat calculator and an authentic Dua library. No sign-up, no payment."
+        title="Free Islamic Tools — Prayer Times, Qibla, Hijri Calendar, Zakat, Duas, Tasbih, 99 Names & More"
+        description="Free Islamic tools from Mohammadi Online Quran Academy: prayer times for any city, Qibla direction, Hijri date converter, Zakat calculator, Dua library, Tasbih counter, the 99 Names of Allah, Quran verse search, Ramadan countdown and a daily hadith. No sign-up, no payment."
         path="/tools"
       />
       <PublicNavbar />
@@ -29,8 +29,9 @@ const ToolsIndexPage: React.FC = () => {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[#071A16]/60">
             Practical tools for everyday Muslim life — prayer times, Qibla
-            direction, Hijri dates, Zakat and authentic duas. Free forever, no
-            sign-up and no payment.
+            direction, Hijri dates, Zakat, authentic duas, a Tasbih counter, the
+            99 Names of Allah, Quran verse search, a Ramadan countdown and a
+            daily hadith. Free forever, no sign-up and no payment.
           </p>
         </div>
 
