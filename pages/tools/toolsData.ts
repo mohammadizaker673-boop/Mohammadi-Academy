@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, CalendarDays, Clock, Compass, HandCoins } from 'lucide-react';
+import { BookOpen, CalendarDays, Clock, Compass, Hand, HandCoins, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
 
 /**
- * Free Tools registry — the five tools under /tools/.
+ * Free Tools registry — the ten tools under /tools/.
  * Each tool is its own page (own route, own SEO title/meta, own sitemap
  * entry) so it can rank for what people actually search for.
  */
@@ -60,6 +60,51 @@ export const TOOLS: ToolMeta[] = [
     description:
       'Authentic duas for everyday moments — waking up, eating, entering your home, travelling and more — with Arabic, transliteration and English translation.',
     icon: BookOpen,
+  },
+  {
+    slug: 'tasbih-counter',
+    path: '/tools/tasbih-counter',
+    title: 'Tasbih Counter',
+    short: 'Count your daily dhikr',
+    description:
+      'Count your daily dhikr — SubhanAllah, Alhamdulillah, Allahu Akbar and more — with targets of 33, 100 or 500, saved on your device.',
+    icon: Hand,
+  },
+  {
+    slug: '99-names-of-allah',
+    path: '/tools/99-names-of-allah',
+    title: '99 Names of Allah',
+    short: 'Asma ul Husna with meanings',
+    description:
+      'Asma ul Husna — all 99 Beautiful Names of Allah with Arabic, transliteration and English meaning.',
+    icon: Sparkles,
+  },
+  {
+    slug: 'quran-verse-search',
+    path: '/tools/quran-verse-search',
+    title: 'Quran Verse Search',
+    short: 'Search the Quran by keyword',
+    description:
+      'Search the Holy Quran by keyword — in English or Arabic — and read matching verses with surah and ayah references, Arabic text and English translation.',
+    icon: Search,
+  },
+  {
+    slug: 'ramadan-countdown',
+    path: '/tools/ramadan-countdown',
+    title: 'Ramadan Countdown',
+    short: 'Days until the blessed month',
+    description:
+      'A live countdown to the next Ramadan, with the expected start date from the Hijri calendar (moon sighting decides).',
+    icon: MoonStar,
+  },
+  {
+    slug: 'daily-hadith',
+    path: '/tools/daily-hadith',
+    title: 'Daily Hadith',
+    short: 'One authentic hadith a day',
+    description:
+      'One authentic hadith every day from Imam an-Nawawi’s Forty Hadith, with Arabic text, English translation and the source collection.',
+    icon: ScrollText,
   },
 ];
 
