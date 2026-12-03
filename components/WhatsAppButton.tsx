@@ -2,13 +2,14 @@ import React from 'react';
 import { WHATSAPP_NUMBER } from '../constants';
 
 /**
- * Floating WhatsApp button — one tap opens a chat with the academy to book
- * a free trial class or ask about courses. Shown on every page, bottom
- * right, above other content. The message is pre-filled so the visitor
- * only has to press send.
+ * Floating WhatsApp button — one tap opens a chat with the academy to ask
+ * about the free tools, the Quran reader or the articles. Shown on every
+ * page, bottom right, above other content. The message is pre-filled so the
+ * visitor only has to press send. (No courses / trial wording anywhere:
+ * the academy is not teaching yet.)
  */
 const WHATSAPP_MESSAGE = encodeURIComponent(
-  'Assalamu alaikum, I want to book a free trial Quran class.'
+  'Assalamu alaikum, I have a question about Mohammadi Academy.'
 );
 
 const WhatsAppButton: React.FC = () => {
@@ -17,8 +18,8 @@ const WhatsAppButton: React.FC = () => {
       href={`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp to book a free trial class"
-      title="Chat on WhatsApp — book a free trial class"
+      aria-label="Chat with us on WhatsApp"
+      title="Chat with us on WhatsApp"
       className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1eb856] text-white shadow-lg shadow-black/40 flex items-center justify-center transition-transform hover:scale-110"
     >
       <svg viewBox="0 0 32 32" className="w-8 h-8 fill-current" aria-hidden="true">
