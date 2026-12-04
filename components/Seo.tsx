@@ -166,6 +166,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Plan your Quran memorization free — pick a finish date or a daily pace and get a day-by-day plan for the whole Quran, a surah range or a juz range. Saved on your device, no sign-up.',
   },
+  '/tools/worksheets': {
+    title: 'Worksheet Generator — Free Printable Arabic Practice Sheets',
+    description:
+      'Make free printable Arabic practice sheets — trace the letters, find the letter, practise the harakaat, and read your first words. Print or save as PDF, no sign-up.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:
