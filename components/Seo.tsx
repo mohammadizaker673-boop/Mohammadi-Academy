@@ -146,6 +146,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Learn to read Arabic free — all 28 letters with names and sounds, the vowel marks, and your first words to read. No sign-up, no payment.',
   },
+  '/tools/tajweed': {
+    title: 'Tajweed Learning Lab — Learn the Rules of Beautiful Recitation Free',
+    description:
+      'Learn Tajweed free — Izhar, Idgham, Iqlab, Ikhfa, Meem Saakinah, Ghunnah, Qalqalah, Madd and the heavy letters, each with a Quranic example. No sign-up, no payment.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
+import { AudioLines, BookOpen, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
 
 /**
  * Free Tools registry — the ten tools under /tools/.
@@ -114,6 +114,15 @@ export const TOOLS: ToolMeta[] = [
     description:
       'Learn to read Arabic free — all 28 letters with names and sounds, the vowel marks, and your first words to read. No sign-up, no payment.',
     icon: Languages,
+  },
+  {
+    slug: 'tajweed',
+    path: '/tools/tajweed',
+    title: 'Tajweed Learning Lab',
+    short: 'The rules of beautiful recitation',
+    description:
+      'Learn Tajweed free — Izhar, Idgham, Iqlab, Ikhfa, Meem Saakinah, Ghunnah, Qalqalah, Madd and the heavy letters, each with a Quranic example. No sign-up, no payment.',
+    icon: AudioLines,
   },
 ];
 
