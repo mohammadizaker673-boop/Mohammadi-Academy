@@ -4,11 +4,14 @@ import {
   AlertTriangle,
   Bookmark,
   BookmarkCheck,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Pause,
   Play,
   Settings2,
+  Share2,
   Square,
 } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
@@ -24,10 +27,15 @@ import {
   SurahMeta,
 } from '../services/quranApi';
 import {
+  addBookmark,
+  loadBookmarks,
   loadLastRead,
   loadQuranSettings,
+  recordHistory,
+  removeBookmark,
   saveLastRead,
   saveQuranSettings,
+  QuranBookmark,
   QuranSettings,
 } from '../services/quranReading';
 
@@ -55,8 +63,10 @@ const QuranSurahPage: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
-  const [savedAyah, setSavedAyah] = useState<number | null>(null);
+  const [bookmarks, setBookmarks] = useState<QuranBookmark[]>([]);
+  const [notice, setNotice] = useState<{ ayah: number; text: string } | null>(null);
   const [highlightedAyah, setHighlightedAyah] = useState<number | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
   // ─── Audio (one shared element; refs keep the ended handler stable) ───
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -122,7 +132,8 @@ const QuranSurahPage: React.FC = () => {
       return;
     }
     stopAudio();
-    setSavedAyah(null);
+    setBookmarks([]);
+    setNotice(null);
     setHighlightedAyah(null);
     setTransliteration(null);
     let cancelled = false;
@@ -142,8 +153,16 @@ const QuranSurahPage: React.FC = () => {
         setArabic(arabicData);
         setTranslation(translationMap);
         setMetaList(list);
+        setBookmarks(loadBookmarks());
         const saved = loadLastRead();
-        if (saved && saved.surah === surahNum) setSavedAyah(saved.ayah);
+        const reachedAyah = saved && saved.surah === surahNum ? saved.ayah : 1;
+        recordHistory({
+          surah: arabicData.number,
+          ayah: reachedAyah,
+          surahName: arabicData.name,
+          englishName: arabicData.englishName,
+          visitedAt: Date.now(),
+        });
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -208,8 +227,32 @@ const QuranSurahPage: React.FC = () => {
     playAyah(ayahNumber);
   };
 
-  const bookmarkAyah = (ayahNumber: number) => {
+  const showNotice = (ayahNumber: number, text: string) => {
+    setNotice({ ayah: ayahNumber, text });
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(null), 2500);
+  };
+
+  const isBookmarked = (ayahNumber: number) =>
+    bookmarks.some((b) => b.surah === surahNum && b.ayah === ayahNumber);
+
+  const toggleBookmark = (ayahNumber: number) => {
     if (!arabic) return;
+    if (isBookmarked(ayahNumber)) {
+      setBookmarks(removeBookmark(surahNum, ayahNumber));
+      showNotice(ayahNumber, 'Bookmark removed');
+      return;
+    }
+    setBookmarks(
+      addBookmark({
+        surah: arabic.number,
+        ayah: ayahNumber,
+        surahName: arabic.name,
+        englishName: arabic.englishName,
+        savedAt: Date.now(),
+      }),
+    );
+    // Keep "Continue reading" pointing at the latest bookmarked ayah.
     saveLastRead({
       surah: arabic.number,
       ayah: ayahNumber,
@@ -217,8 +260,64 @@ const QuranSurahPage: React.FC = () => {
       englishName: arabic.englishName,
       savedAt: Date.now(),
     });
-    setSavedAyah(ayahNumber);
+    showNotice(ayahNumber, 'Bookmarked');
   };
+
+  const ayahShareText = (ayahNumber: number): string => {
+    if (!arabic) return '';
+    const ayah = arabic.ayahs.find((a) => a.numberInSurah === ayahNumber);
+    if (!ayah) return '';
+    const trans = translation.get(ayahNumber);
+    const lines = [ayah.text];
+    if (trans) lines.push(trans);
+    lines.push(`— Quran ${arabic.number}:${ayahNumber} (${arabic.englishName})`);
+    lines.push(`https://mohammadiacademy.org/quran/${arabic.number}?ayah=${ayahNumber}`);
+    return lines.join('\n');
+  };
+
+  const copyAyah = async (ayahNumber: number) => {
+    const text = ayahShareText(ayahNumber);
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      showNotice(ayahNumber, 'Copied');
+    } catch {
+      showNotice(ayahNumber, 'Could not copy — your browser blocked it');
+    }
+  };
+
+  const shareAyah = async (ayahNumber: number) => {
+    if (!arabic) return;
+    const text = ayahShareText(ayahNumber);
+    const url = `https://mohammadiacademy.org/quran/${arabic.number}?ayah=${ayahNumber}`;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `Quran ${arabic.number}:${ayahNumber} — Surah ${arabic.englishName}`,
+          text,
+          url,
+        });
+        showNotice(ayahNumber, 'Shared');
+      } catch {
+        // Share sheet dismissed — nothing to do.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showNotice(ayahNumber, 'Link copied — share it from anywhere');
+    } catch {
+      showNotice(ayahNumber, 'Could not copy — your browser blocked it');
+    }
+  };
+
+  // Clear any pending notice timer on unmount.
+  useEffect(
+    () => () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    },
+    [],
+  );
 
   const prevSurah = metaList && validSurah && surahNum > 1 ? metaList[surahNum - 2] : null;
   const nextSurah = metaList && validSurah && surahNum < 114 ? metaList[surahNum] : null;
@@ -410,7 +509,7 @@ const QuranSurahPage: React.FC = () => {
                 const prevJuz = index > 0 ? arabic.ayahs[index - 1].juz : undefined;
                 const juzBreak = typeof ayah.juz === 'number' && ayah.juz !== prevJuz && index !== 0;
                 const isPlaying = playingAyah === ayah.numberInSurah;
-                const isSaved = savedAyah === ayah.numberInSurah;
+                const isSaved = isBookmarked(ayah.numberInSurah);
                 return (
                   <React.Fragment key={ayah.numberInSurah}>
                     {juzBreak && (
@@ -457,17 +556,42 @@ const QuranSurahPage: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => bookmarkAyah(ayah.numberInSurah)}
+                          onClick={() => toggleBookmark(ayah.numberInSurah)}
                           className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                             isSaved
                               ? 'bg-[#C89B3C]/15 text-[#A87E2C]'
                               : 'border border-[#E5E7EB] text-[#071A16]/70 hover:border-[#C89B3C] hover:text-[#A87E2C]'
                           }`}
-                          aria-label={`Bookmark ayah ${ayah.numberInSurah}`}
-                          title={isSaved ? 'Saved — tap again to keep this position' : 'Save this position'}
+                          aria-label={isSaved ? `Remove bookmark from ayah ${ayah.numberInSurah}` : `Bookmark ayah ${ayah.numberInSurah}`}
+                          title={isSaved ? 'Bookmarked — tap to remove' : 'Bookmark this ayah'}
                         >
                           {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => void copyAyah(ayah.numberInSurah)}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] text-[#071A16]/70 transition-colors hover:border-[#0E745E] hover:text-[#0E745E]"
+                          aria-label={`Copy ayah ${ayah.numberInSurah}`}
+                          title="Copy this ayah"
+                        >
+                          {notice?.ayah === ayah.numberInSurah && notice.text === 'Copied' ? (
+                            <Check size={16} />
+                          ) : (
+                            <Copy size={16} />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void shareAyah(ayah.numberInSurah)}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] text-[#071A16]/70 transition-colors hover:border-[#0E745E] hover:text-[#0E745E]"
+                          aria-label={`Share ayah ${ayah.numberInSurah}`}
+                          title="Share this ayah"
+                        >
+                          <Share2 size={16} />
+                        </button>
+                        {notice?.ayah === ayah.numberInSurah && (
+                          <span className="text-xs font-bold text-[#0E745E]">{notice.text}</span>
+                        )}
                       </div>
 
                       {/* Arabic */}
