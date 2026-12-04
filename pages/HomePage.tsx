@@ -243,8 +243,8 @@ const HomePage: React.FC = () => {
             <p className="text-sm text-[#071A16]/60 mt-1">For everyday Muslim life</p>
           </div>
           <div className="text-center lg:text-left">
-            <p className="font-display text-2xl font-bold text-[#071A16]">5 Languages</p>
-            <p className="text-sm text-[#071A16]/60 mt-1">English, Arabic, Persian, Pashto &amp; Urdu</p>
+            <p className="font-display text-2xl font-bold text-[#071A16]">4 Languages</p>
+            <p className="text-sm text-[#071A16]/60 mt-1">English, Arabic, Persian &amp; Pashto</p>
           </div>
         </div>
       </section>

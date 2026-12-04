@@ -19,15 +19,16 @@ export const FooterSocialLinks: React.FC = () => {
   const { language } = useLanguage();
   const t = TRANSLATIONS[language];
 
-  // Only links verified to be real: Facebook (Quranultimatetruth) and
-  // WhatsApp (+923195807382). The other handles were guesses and are
-  // removed rather than shown as if they were the academy's accounts.
+  // Only links verified to be real: Facebook (Mohammadi Academy page,
+  // facebook.com/MohammadiAcademy) and WhatsApp (+923195807382). The
+  // other handles were guesses and are removed rather than shown as if
+  // they were the academy's accounts.
   const socialLinks: SocialLink[] = [
     {
       id: 'facebook',
       name: t.socialMedia.facebook,
       icon: <Facebook className="w-4 h-4" />,
-      url: 'https://facebook.com/Quranultimatetruth',
+      url: 'https://facebook.com/MohammadiAcademy',
       color: 'hover:text-blue-400',
       bgColor: 'hover:bg-blue-400/20'
     },
@@ -42,8 +43,8 @@ export const FooterSocialLinks: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <h3 className="text-xl font-black text-white">{t.socialMedia.title}</h3>
+    <div className="flex flex-col gap-4">
+      <h3 className="text-sm font-extrabold uppercase tracking-[0.22em] text-accent-300">{t.socialMedia.title}</h3>
       <div className="flex flex-wrap gap-2">
         {socialLinks.map((link) => (
           <a
@@ -58,17 +59,6 @@ export const FooterSocialLinks: React.FC = () => {
           </a>
         ))}
       </div>
-      
-      {/* WhatsApp Direct Contact Button */}
-      <a
-        href={`https://wa.me/${WHATSAPP_NUMBER}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white rounded-lg font-semibold text-sm transition-all duration-300 w-fit"
-      >
-        <MessageCircle className="w-5 h-5" />
-        <span>WhatsApp</span>
-      </a>
     </div>
   );
 };

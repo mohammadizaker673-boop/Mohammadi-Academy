@@ -4,12 +4,18 @@
  *
  * Sources:
  *  - Static public routes (listed below).
- *  - Courses: every top-level `id` in data/courses.ts -> /courses/<id>
  *  - Articles: every `id` in pages/ArticlesPage.tsx -> /articles/<id>
  *  - Facebook videos: /videos/<post id> (each video gets its own
  *    crawlable page with the full caption + VideoObject structured data)
  *  - Knowledge store: categories and products in
  *    data/knowledgeStore.ts -> /store/category/<id>, /store/product/<id>
+ *
+ * Courses are DELIBERATELY excluded (ruling 2026-12-03: "no courses
+ * anywhere till now" — the academy is not teaching yet). No course URL
+ * (/courses, /courses/<id>, /admissions, /start, /hifz, /learn-arabic,
+ * /quran-tajweed, /quran-translation, /islamic-studies) belongs in the
+ * sitemap; the routes stay in code for when teaching starts, and the
+ * validation below fails the build if one ever slips back in.
  *
  * Runs automatically before every build (see package.json "prebuild"), so
  * each Vercel deploy ships a fresh sitemap. That is what makes it dynamic:
@@ -58,8 +64,9 @@ const DEAD_FACEBOOK_IDS = [
 ];
 
 // Course ids that have a dedicated canonical page plus a JS redirect from
-// /courses/<id> (see App.tsx) — only the canonical path belongs in the
-// sitemap, never the /courses/<id> URL that just redirects.
+// /courses/<id> (see App.tsx) — kept only so the validation below can
+// prove none of them is in the sitemap. Courses are excluded from the
+// sitemap by ruling (see header); this set is the tripwire, not a source.
 const REDIRECTED_COURSE_IDS = new Set(['quran-translation', 'islamic-studies']);
 
 // path, changefreq, priority, source file — lastmod is that file's last
@@ -67,12 +74,6 @@ const REDIRECTED_COURSE_IDS = new Set(['quran-translation', 'islamic-studies']);
 // there), and a URL with no known date omits <lastmod> entirely.
 const STATIC_ROUTES = [
   ['/', 'weekly', '1.0', 'pages/HomePage.tsx'],
-  ['/courses', 'weekly', '0.9', 'pages/CoursesPage.tsx'],
-  ['/quran-tajweed', 'monthly', '0.8', 'pages/student/QuranTajweedPlatform.tsx'],
-  ['/quran-translation', 'monthly', '0.8', 'pages/student/QuranTranslationCoursePage.tsx'],
-  ['/islamic-studies', 'monthly', '0.8', 'pages/student/IslamicStudiesCoursePage.tsx'],
-  ['/learn-arabic', 'monthly', '0.8', 'pages/student/ArabicLearningPlatform.tsx'],
-  ['/hifz', 'monthly', '0.8', 'pages/HifzCoursePage.tsx'],
   ['/articles', 'weekly', '0.7', 'pages/ArticlesPage.tsx'],
   ['/videos', 'daily', '0.8', 'pages/VideosPage.tsx'],
   ['/quran', 'weekly', '0.9', 'pages/QuranPage.tsx'],
@@ -90,9 +91,9 @@ const STATIC_ROUTES = [
   ['/store', 'monthly', '0.6', 'pages/store/KnowledgeStoreHome.tsx'],
   ['/about', 'monthly', '0.7', 'pages/AboutUs.tsx'],
   ['/faq', 'monthly', '0.7', 'pages/FAQPage.tsx'],
-  ['/admissions', 'monthly', '0.8', 'pages/AdmissionsPage.tsx'],
   ['/contact', 'monthly', '0.7', 'pages/ContactUs.tsx'],
-  ['/start', 'monthly', '0.8', 'pages/StartLearningPage.tsx'],
+  ['/privacy', 'yearly', '0.5', 'pages/PrivacyPolicy.tsx'],
+  ['/terms', 'yearly', '0.5', 'pages/TermsPage.tsx'],
 ];
 
 function extractIds(file, regex) {
@@ -145,19 +146,6 @@ function main() {
   // which the plain <url> list alone does not give it.
   const videoMeta = {};
 
-  // Courses -> /courses/<id>.
-  // Top-level course objects in data/courses.ts use exactly 4 spaces of
-  // indent for their `id:` line. The old /^\s*id:/ pattern also matched
-  // the syllabus level ids (level-a1, level-b1, …) nested 8 spaces deep,
-  // producing bogus /courses/level-* URLs that soft-404 — never again.
-  const courseIds = extractIds('data/courses.ts', /^    id: '([^']+)'/);
-  const coursesLastMod = gitLastMod('data/courses.ts');
-  for (const id of courseIds) {
-    if (REDIRECTED_COURSE_IDS.has(id)) continue; // canonical page only
-    const p = `/courses/${id}`;
-    if (!staticPaths.has(p)) urls.push([p, 'monthly', '0.7', coursesLastMod]);
-  }
-
   // Facebook videos -> /videos/<post id>, with the post's real publish
   // date as lastmod. Dead posts are skipped (the sync script already
   // drops them, but never trust a single layer).
@@ -182,9 +170,11 @@ function main() {
     }
   } catch (e) { /* no synced posts yet */ }
 
-  // Articles -> /articles/<id>
+  // Articles -> /articles/<id>. lastmod falls back to App.tsx so every
+  // article always carries a date (data/articles.ts has no usable git
+  // history in some checkouts, which used to leave all 8 without one).
   const articleIds = extractIds('data/articles.ts', /^\s*id: '([^']+)'/);
-  const articlesLastMod = gitLastMod('data/articles.ts');
+  const articlesLastMod = gitLastMod('data/articles.ts') || gitLastMod('App.tsx');
   for (const id of articleIds) {
     urls.push([`/articles/${id}`, 'monthly', '0.6', articlesLastMod]);
   }
@@ -197,7 +187,7 @@ function main() {
     'export const STORE_CATEGORIES',
     /^\s*id: '([^']+)'/
   );
-  const storeLastMod = gitLastMod('data/knowledgeStore.ts');
+  const storeLastMod = gitLastMod('data/knowledgeStore.ts') || gitLastMod('App.tsx');
   for (const id of categoryIds) {
     urls.push([`/store/category/${id}`, 'monthly', '0.6', storeLastMod]);
   }
@@ -256,6 +246,18 @@ function main() {
   if (/\/courses\/level-/.test(xml)) {
     fail('sitemap contains bogus /courses/level-* URLs.');
   }
+  // No course URLs anywhere — ruling 2026-12-03 ("no courses anywhere
+  // till now"). The routes stay in code for when teaching starts, but
+  // they must never be discoverable through the sitemap.
+  const COURSE_URL_PATTERNS = [
+    '/courses', '/admissions', '/start', '/start-learning', '/hifz',
+    '/learn-arabic', '/quran-tajweed', '/quran-translation', '/islamic-studies',
+  ];
+  for (const p of COURSE_URL_PATTERNS) {
+    if (xml.includes(`<loc>${SITE_URL}${p}`) || xml.includes(`<loc>${SITE_URL}${p}/`)) {
+      fail(`sitemap contains course URL ${p} — courses are excluded by ruling.`);
+    }
+  }
   for (const id of REDIRECTED_COURSE_IDS) {
     if (xml.includes(`/courses/${id}`)) {
       fail(`sitemap contains redirected /courses/${id} (canonical is /${id}).`);
@@ -267,7 +269,7 @@ function main() {
   const videoCount = urls.filter(u => u[0].startsWith('/videos/')).length;
   const storeCount = urls.filter(u => u[0].startsWith('/store/')).length;
   console.log(
-    `Sitemap: ${urls.length} URLs (${STATIC_ROUTES.length} static, ${courseIds.length} courses, ${articleIds.length} articles, ${videoCount} videos, ${storeCount} store) -> ${OUT}`
+    `Sitemap: ${urls.length} URLs (${STATIC_ROUTES.length} static, ${articleIds.length} articles, ${videoCount} videos, ${storeCount} store) -> ${OUT}`
   );
 }
 

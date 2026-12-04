@@ -6,6 +6,20 @@ Allow: /
 Disallow: /admin
 Disallow: /admin-dashboard
 Disallow: /dashboard
+
+# Courses — the academy is not teaching yet (ruling 2026-12-03: "no
+# courses anywhere till now"). The routes stay in code for when teaching
+# starts, but crawlers must not discover or index them.
+Disallow: /courses
+Disallow: /courses/
+Disallow: /admissions
+Disallow: /start
+Disallow: /start-learning
+Disallow: /hifz
+Disallow: /learn-arabic
+Disallow: /quran-tajweed
+Disallow: /quran-translation
+Disallow: /islamic-studies
 Disallow: /teacher
 Disallow: /student
 Disallow: /parent

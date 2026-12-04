@@ -35,7 +35,7 @@ const FAQPage: React.FC = () => {
   const faqs = t.faq.items || [];
 
   return (
-    <div className="min-h-screen bg-[#050a12]">
+    <div className="dark-section min-h-screen bg-[#050a12]">
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 bg-[#050a12]/80 backdrop-blur-2xl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">

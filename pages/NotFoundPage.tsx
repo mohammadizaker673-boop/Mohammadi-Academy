@@ -4,7 +4,7 @@ import { Seo } from '../components/Seo';
 
 const NotFoundPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#050a12] flex items-center justify-center px-6 relative overflow-hidden">
+    <div className="dark-section min-h-screen bg-[#050a12] flex items-center justify-center px-6 relative overflow-hidden">
       <Seo
         title="Page Not Found"
         description="The page you're looking for doesn't exist or has been moved. Visit Mohammadi Academy — free Islamic tools, Quran reading and learning articles."
