@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { AudioLines, BookOpen, Brain, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
+import { AudioLines, BookMarked, BookOpen, Brain, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
 
 /**
  * Free Tools registry — the ten tools under /tools/.
@@ -132,6 +132,15 @@ export const TOOLS: ToolMeta[] = [
     description:
       'Test what you know about the Quran and Hadith — 15 questions with the source for every answer. Free, no sign-up.',
     icon: Brain,
+  },
+  {
+    slug: 'hifz-tracker',
+    path: '/tools/hifz-tracker',
+    title: 'Hifz Tracker',
+    short: 'Track your memorization',
+    description:
+      'Track your Quran memorization free — mark each surah as learning or memorized and watch your progress toward all 114 surahs. Saved on your device, no sign-up.',
+    icon: BookMarked,
   },
 ];
 
