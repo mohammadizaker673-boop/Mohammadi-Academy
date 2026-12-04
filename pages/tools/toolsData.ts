@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { AudioLines, BookOpen, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
+import { AudioLines, BookOpen, Brain, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
 
 /**
  * Free Tools registry — the ten tools under /tools/.
@@ -123,6 +123,15 @@ export const TOOLS: ToolMeta[] = [
     description:
       'Learn Tajweed free — Izhar, Idgham, Iqlab, Ikhfa, Meem Saakinah, Ghunnah, Qalqalah, Madd and the heavy letters, each with a Quranic example. No sign-up, no payment.',
     icon: AudioLines,
+  },
+  {
+    slug: 'islamic-quiz',
+    path: '/tools/islamic-quiz',
+    title: 'Islamic Knowledge Quiz',
+    short: 'Test what you know — with sources',
+    description:
+      'Test what you know about the Quran and Hadith — 15 questions with the source for every answer. Free, no sign-up.',
+    icon: Brain,
   },
 ];
 

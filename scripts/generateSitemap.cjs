@@ -90,6 +90,7 @@ const STATIC_ROUTES = [
   ['/tools/daily-hadith', 'daily', '0.8', 'pages/tools/DailyHadithPage.tsx'],
   ['/tools/arabic-learning', 'weekly', '0.8', 'pages/tools/ArabicLearningPage.tsx'],
   ['/tools/tajweed', 'weekly', '0.8', 'pages/tools/TajweedLabPage.tsx'],
+  ['/tools/islamic-quiz', 'weekly', '0.8', 'pages/tools/QuizPage.tsx'],
   ['/store', 'monthly', '0.6', 'pages/store/KnowledgeStoreHome.tsx'],
   ['/about', 'monthly', '0.7', 'pages/AboutUs.tsx'],
   ['/faq', 'monthly', '0.7', 'pages/FAQPage.tsx'],
