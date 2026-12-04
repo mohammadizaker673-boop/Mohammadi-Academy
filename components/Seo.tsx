@@ -141,6 +141,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Authentic daily duas with Arabic, transliteration and English translation — for waking up, eating, entering your home, the mosque, travelling and more. Free, no sign-up.',
   },
+  '/tools/arabic-learning': {
+    title: 'Arabic Learning Laboratory — Learn the Arabic Alphabet Free',
+    description:
+      'Learn to read Arabic free — all 28 letters with names and sounds, the vowel marks, and your first words to read. No sign-up, no payment.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:

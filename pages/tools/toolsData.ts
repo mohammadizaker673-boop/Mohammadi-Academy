@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, CalendarDays, Clock, Compass, Hand, HandCoins, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
+import { BookOpen, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
 
 /**
  * Free Tools registry — the ten tools under /tools/.
@@ -105,6 +105,15 @@ export const TOOLS: ToolMeta[] = [
     description:
       'One authentic hadith every day from Imam an-Nawawi’s Forty Hadith, with Arabic text, English translation and the source collection.',
     icon: ScrollText,
+  },
+  {
+    slug: 'arabic-learning',
+    path: '/tools/arabic-learning',
+    title: 'Arabic Learning Laboratory',
+    short: 'Learn the Arabic alphabet step by step',
+    description:
+      'Learn to read Arabic free — all 28 letters with names and sounds, the vowel marks, and your first words to read. No sign-up, no payment.',
+    icon: Languages,
   },
 ];
 
