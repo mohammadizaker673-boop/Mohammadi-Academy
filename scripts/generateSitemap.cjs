@@ -94,6 +94,7 @@ const STATIC_ROUTES = [
   ['/tools/hifz-tracker', 'weekly', '0.8', 'pages/tools/HifzTrackerPage.tsx'],
   ['/tools/hifz-planner', 'weekly', '0.8', 'pages/tools/HifzPlannerPage.tsx'],
   ['/tools/worksheets', 'weekly', '0.8', 'pages/tools/WorksheetGeneratorPage.tsx'],
+  ['/resources', 'weekly', '0.7', 'pages/StudyLibraryPage.tsx'],
   ['/store', 'monthly', '0.6', 'pages/store/KnowledgeStoreHome.tsx'],
   ['/about', 'monthly', '0.7', 'pages/AboutUs.tsx'],
   ['/faq', 'monthly', '0.7', 'pages/FAQPage.tsx'],

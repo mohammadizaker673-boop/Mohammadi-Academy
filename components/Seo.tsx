@@ -181,6 +181,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Mohammadi Academy is a free Islamic service for Muslims everywhere — free tools for everyday worship, the Quran to read online, and practical learning guides. Free forever, no sign-up.',
   },
+  '/resources': {
+    title: 'Study Library — Free Quran Learning, Tools & Articles',
+    description:
+      'The Mohammadi Academy study library: a step-by-step path from the Arabic alphabet to reading and memorizing the Quran, plus free tools for everyday worship, printable practice sheets and articles. Free forever, no sign-up.',
+  },
   '/faq': {
     title: 'Frequently Asked Questions',
     description:
