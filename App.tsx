@@ -91,6 +91,7 @@ const RamadanCountdownPage = React.lazy(() => import('./pages/tools/RamadanCount
 const DailyHadithPage = React.lazy(() => import('./pages/tools/DailyHadithPage'));
 const ArabicLearningPage = React.lazy(() => import('./pages/tools/ArabicLearningPage'));
 const TajweedLabPage = React.lazy(() => import('./pages/tools/TajweedLabPage'));
+const QuizPage = React.lazy(() => import('./pages/tools/QuizPage'));
 const VideoDetailPage = React.lazy(() => import('./pages/VideoDetailPage'));
 const ArticleDetailPage = React.lazy(() => import('./pages/ArticleDetailPage'));
 const FAQPage = React.lazy(() => import('./pages/FAQPage'));
@@ -290,6 +291,7 @@ const App: React.FC = () => {
             <Route path="/tools/daily-hadith" element={<DailyHadithPage />} />
             <Route path="/tools/arabic-learning" element={<ArabicLearningPage />} />
             <Route path="/tools/tajweed" element={<TajweedLabPage />} />
+            <Route path="/tools/islamic-quiz" element={<QuizPage />} />
             <Route path="/videos/:videoId" element={<VideoDetailPage />} />
             <Route path="/articles/:id" element={<ArticleDetailPage />} />
             <Route path="/progress" element={<StudentProgressPage />} />

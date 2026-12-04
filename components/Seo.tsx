@@ -151,6 +151,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Learn Tajweed free — Izhar, Idgham, Iqlab, Ikhfa, Meem Saakinah, Ghunnah, Qalqalah, Madd and the heavy letters, each with a Quranic example. No sign-up, no payment.',
   },
+  '/tools/islamic-quiz': {
+    title: 'Islamic Knowledge Quiz — Test What You Know About the Quran & Hadith',
+    description:
+      'Test what you know about the Quran and Hadith — 15 questions with the source for every answer. Free, no sign-up.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:
