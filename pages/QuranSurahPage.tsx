@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
+import Breadcrumbs from '../components/Breadcrumbs';
 import { Seo } from '../components/Seo';
 import {
   fetchSurahArabic,
@@ -347,13 +348,13 @@ const QuranSurahPage: React.FC = () => {
       <PublicNavbar />
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <Link
-          to="/quran"
-          className="inline-flex items-center gap-1 text-sm font-bold text-[#0E745E] hover:text-[#0A5948]"
-        >
-          <ChevronLeft size={16} />
-          All Surahs
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', path: '/' },
+            { label: 'Quran', path: '/quran' },
+            { label: arabic ? `Surah ${arabic.englishName}` : `Surah ${surahNum}` },
+          ]}
+        />
 
         {!validSurah && (
           <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">

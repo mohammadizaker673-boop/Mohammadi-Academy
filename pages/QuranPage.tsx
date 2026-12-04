@@ -360,6 +360,30 @@ const QuranPage: React.FC = () => {
           </div>
         )}
 
+        {/* Learning path — the reader is one step; the Hifz tools and the
+            Arabic lab are the next ones, all free. */}
+        <section className="tool-panel mt-12 p-7 text-center sm:p-8">
+          <span className="tool-eyebrow">Keep Going</span>
+          <h2 className="font-display mt-3 text-xl font-bold sm:text-2xl">
+            Memorizing? Learning to read?
+          </h2>
+          <p className="tool-muted mx-auto mt-3 max-w-xl text-sm leading-relaxed">
+            Plan your memorization day by day, track every surah you learn, or
+            start from the Arabic letters — all free, all saved on your device.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/tools/hifz-planner" className="btn-emerald !px-5 !py-2.5 text-sm">
+              Hifz Planner
+            </Link>
+            <Link to="/tools/hifz-tracker" className="btn-emerald !px-5 !py-2.5 text-sm">
+              Hifz Tracker
+            </Link>
+            <Link to="/tools/arabic-learning" className="btn-emerald !px-5 !py-2.5 text-sm">
+              Arabic Learning Lab
+            </Link>
+          </div>
+        </section>
+
         <p className="mt-10 text-center text-xs text-[#071A16]/45">
           Quran text, translation and audio are provided free by the AlQuran Cloud API.
           Recitation: Mishary Rashid Alafasy. Translation: Sahih International.

@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import PublicNavbar from '../../components/PublicNavbar';
 import PublicFooter from '../../components/PublicFooter';
+import Breadcrumbs from '../../components/Breadcrumbs';
 import { Seo } from '../../components/Seo';
 import { TOOLS } from './toolsData';
 
@@ -37,12 +38,13 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
       <PublicNavbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link
-          to="/tools"
-          className="inline-flex items-center gap-2 text-sm font-bold tool-emerald-text "
-        >
-          <ArrowLeft size={16} /> All Free Tools
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', path: '/' },
+            { label: 'Free Tools', path: '/tools' },
+            { label: title },
+          ]}
+        />
 
         {/* Hero band */}
         <div className="tool-hero mt-6 px-6 py-10 text-center sm:px-10 sm:py-14">
