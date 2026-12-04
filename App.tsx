@@ -73,6 +73,7 @@ const AutomatedCoursePlayer = React.lazy(() => import('./pages/student/Automated
 const CoursesPage = React.lazy(() => import('./pages/CoursesPage'));
 const CourseDetailPage = React.lazy(() => import('./pages/CourseDetailPage'));
 const AboutUs = React.lazy(() => import('./pages/AboutUs'));
+const StudyLibraryPage = React.lazy(() => import('./pages/StudyLibraryPage'));
 const ContactUs = React.lazy(() => import('./pages/ContactUs'));
 const ArticlesPage = React.lazy(() => import('./pages/ArticlesPage'));
 const VideosPage = React.lazy(() => import('./pages/VideosPage'));
@@ -270,6 +271,7 @@ const App: React.FC = () => {
             <Route path="/courses/:courseId" element={<CourseDetailPage />} />
             <Route path="/automated/:courseId" element={<AutomatedCourseDetailPage />} />
             <Route path="/about" element={<AboutUs />} />
+            <Route path="/resources" element={<StudyLibraryPage />} />
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/learn/:courseId" element={<CourseLearningPage />} />
             <Route path="/create-course" element={<CreateCoursePage />} />
