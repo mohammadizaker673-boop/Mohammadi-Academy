@@ -156,6 +156,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Test what you know about the Quran and Hadith — 15 questions with the source for every answer. Free, no sign-up.',
   },
+  '/tools/hifz-tracker': {
+    title: 'Hifz Tracker — Track Your Quran Memorization Free',
+    description:
+      'Track your Quran memorization free — mark each surah as learning or memorized and watch your progress toward all 114 surahs. Saved on your device, no sign-up.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:
