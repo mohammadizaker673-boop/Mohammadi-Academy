@@ -193,9 +193,9 @@ const QuranPage: React.FC = () => {
                   <Link
                     key={s.number}
                     to={`/quran/${s.number}`}
-                    className="card group flex items-center gap-4 p-5 transition-all hover:-translate-y-0.5 hover:border-[#C89B3C]/60"
+                    className="card group flex items-center gap-4 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-[#C89B3C]/60"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#C89B3C]/50 bg-[#C89B3C]/10 text-sm font-extrabold text-[#A87E2C] transition-colors group-hover:border-[#C89B3C] group-hover:bg-[#C89B3C] group-hover:text-white">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#C89B3C]/50 bg-[#C89B3C]/10 text-sm font-extrabold text-[#A87E2C] transition-colors group-hover:border-[#C89B3C] group-hover:bg-[#C89B3C] group-hover:text-white dark:text-[#E5B85B]">
                       {s.number}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -205,7 +205,7 @@ const QuranPage: React.FC = () => {
                       <span className="block truncate text-xs font-semibold text-[#071A16]/55">
                         {s.englishNameTranslation}
                       </span>
-                      <span className="mt-1 block text-[11px] font-bold uppercase tracking-wider text-[#0E745E]">
+                      <span className="mt-1 block text-[11px] font-bold uppercase tracking-wider tool-emerald-text">
                         {REV_LABEL[s.revelationType] ?? s.revelationType} · {s.numberOfAyahs} Ayahs
                       </span>
                     </span>
@@ -227,7 +227,7 @@ const QuranPage: React.FC = () => {
                 <Link
                   key={j.juz}
                   to={`/quran/${j.surah}?ayah=${j.ayah}`}
-                  className="card group flex items-center gap-4 p-5 transition-all hover:-translate-y-0.5 hover:border-[#C89B3C]/60"
+                  className="card group flex items-center gap-4 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-[#C89B3C]/60"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#071A16] text-sm font-extrabold text-[#E5B85B]">
                     {j.juz}

@@ -801,6 +801,8 @@ body {
 :root[data-theme='dark'] .bg-white { background-color: #0D2620; }
 :root[data-theme='dark'] .hover\:bg-white:hover { background-color: #122E28; }
 :root[data-theme='dark'] .text-\[\#071A16\] { color: #F9FAFB; }
+:root[data-theme='dark'] .text-\[\#071A16\]\/25 { color: rgba(249, 250, 251, 0.3); }
+:root[data-theme='dark'] .text-\[\#071A16\]\/30 { color: rgba(249, 250, 251, 0.35); }
 :root[data-theme='dark'] .text-\[\#071A16\]\/40 { color: rgba(249, 250, 251, 0.45); }
 :root[data-theme='dark'] .text-\[\#071A16\]\/45 { color: rgba(249, 250, 251, 0.5); }
 :root[data-theme='dark'] .text-\[\#071A16\]\/50 { color: rgba(249, 250, 251, 0.55); }
@@ -809,7 +811,10 @@ body {
 :root[data-theme='dark'] .text-\[\#071A16\]\/65 { color: rgba(249, 250, 251, 0.7); }
 :root[data-theme='dark'] .text-\[\#071A16\]\/70 { color: rgba(249, 250, 251, 0.75); }
 :root[data-theme='dark'] .text-\[\#071A16\]\/75 { color: rgba(249, 250, 251, 0.8); }
+:root[data-theme='dark'] .text-\[\#071A16\]\/80 { color: rgba(249, 250, 251, 0.85); }
+:root[data-theme='dark'] .text-\[\#071A16\]\/85 { color: rgba(249, 250, 251, 0.9); }
 :root[data-theme='dark'] .text-obsidian { color: #F9FAFB; }
+:root[data-theme='dark'] .text-obsidian\/80 { color: rgba(249, 250, 251, 0.85); }
 :root[data-theme='dark'] .border-\[\#E5E7EB\] { border-color: rgba(255, 255, 255, 0.12); }
 :root[data-theme='dark'] .border-\[\#071A16\]\/15 { border-color: rgba(255, 255, 255, 0.15); }
 
