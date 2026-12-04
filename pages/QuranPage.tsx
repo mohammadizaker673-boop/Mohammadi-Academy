@@ -1,11 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, BookOpen, ChevronRight, Search, X } from 'lucide-react';
+import { AlertTriangle, BookOpen, Bookmark, ChevronRight, History, Search, X } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
 import { Seo } from '../components/Seo';
 import { JUZ_STARTS, fetchSurahList, SurahMeta } from '../services/quranApi';
-import { clearLastRead, loadLastRead, LastRead } from '../services/quranReading';
+import {
+  clearHistory,
+  clearLastRead,
+  loadBookmarks,
+  loadHistory,
+  loadLastRead,
+  removeBookmark,
+  HistoryEntry,
+  LastRead,
+  QuranBookmark,
+} from '../services/quranReading';
 
 type Tab = 'surahs' | 'juz';
 
@@ -19,6 +29,8 @@ const QuranPage: React.FC = () => {
   const [tab, setTab] = useState<Tab>('surahs');
   const [query, setQuery] = useState('');
   const [lastRead, setLastRead] = useState<LastRead | null>(() => loadLastRead());
+  const [bookmarks, setBookmarks] = useState<QuranBookmark[]>(() => loadBookmarks());
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +74,18 @@ const QuranPage: React.FC = () => {
     clearLastRead();
     setLastRead(null);
   };
+
+  const removeSavedBookmark = (surah: number, ayah: number) => {
+    setBookmarks(removeBookmark(surah, ayah));
+  };
+
+  const clearReadingHistory = () => {
+    clearHistory();
+    setHistory([]);
+  };
+
+  const formatSavedDate = (ts: number) =>
+    new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] font-sans text-[#071A16]">
@@ -121,6 +145,97 @@ const QuranPage: React.FC = () => {
                 <X size={16} />
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Your bookmarks */}
+        {bookmarks.length > 0 && (
+          <div className="mx-auto mt-8 max-w-3xl rounded-[1.5rem] border border-[#E5E7EB] bg-white p-6 shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C89B3C]/15 text-[#A87E2C]">
+                <Bookmark size={18} />
+              </span>
+              <div className="flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0E745E]">Your bookmarks</p>
+                <p className="mt-0.5 text-sm font-semibold text-[#071A16]/60">
+                  {bookmarks.length} saved ayah{bookmarks.length === 1 ? '' : 's'} — tap the bookmark on any ayah
+                  to add or remove one.
+                </p>
+              </div>
+            </div>
+            <ul className="mt-4 divide-y divide-[#E5E7EB]">
+              {bookmarks.map((b) => (
+                <li key={`${b.surah}:${b.ayah}`} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <Link
+                    to={`/quran/${b.surah}?ayah=${b.ayah}`}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="block truncate text-sm font-bold text-[#071A16]">
+                      Surah {b.englishName} — Ayah {b.ayah}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[#071A16]/55">
+                      Saved {formatSavedDate(b.savedAt)}
+                    </span>
+                  </Link>
+                  <span dir="rtl" className="font-quran shrink-0 text-xl text-[#071A16]/85">
+                    {b.surahName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeSavedBookmark(b.surah, b.ayah)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] text-[#071A16]/60 transition-colors hover:border-red-300 hover:text-red-600"
+                    aria-label={`Remove bookmark for Surah ${b.englishName}, ayah ${b.ayah}`}
+                  >
+                    <X size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Recently read */}
+        {history.length > 0 && (
+          <div className="mx-auto mt-8 max-w-3xl rounded-[1.5rem] border border-[#E5E7EB] bg-white p-6 shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0E745E]/10 text-[#0E745E]">
+                <History size={18} />
+              </span>
+              <div className="flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0E745E]">Recently read</p>
+                <p className="mt-0.5 text-sm font-semibold text-[#071A16]/60">
+                  The surahs you opened most recently — saved on this device only.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clearReadingHistory}
+                className="shrink-0 rounded-full border border-[#E5E7EB] px-3 py-1.5 text-xs font-bold text-[#071A16]/60 transition-colors hover:border-red-300 hover:text-red-600"
+              >
+                Clear history
+              </button>
+            </div>
+            <ul className="mt-4 divide-y divide-[#E5E7EB]">
+              {history.map((h) => (
+                <li key={h.surah} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <Link
+                    to={`/quran/${h.surah}?ayah=${h.ayah}`}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="block truncate text-sm font-bold text-[#071A16]">
+                      Surah {h.englishName} — Ayah {h.ayah}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[#071A16]/55">
+                      Read {formatSavedDate(h.visitedAt)}
+                    </span>
+                  </Link>
+                  <span dir="rtl" className="font-quran shrink-0 text-xl text-[#071A16]/85">
+                    {h.surahName}
+                  </span>
+                  <ChevronRight size={16} className="shrink-0 text-[#071A16]/30" />
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
