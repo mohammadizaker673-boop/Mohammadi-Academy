@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { AudioLines, BookMarked, BookOpen, Brain, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
+import { AudioLines, BookMarked, BookOpen, Brain, CalendarCheck, CalendarDays, Clock, Compass, Hand, HandCoins, Languages, MoonStar, ScrollText, Search, Sparkles } from 'lucide-react';
 
 /**
  * Free Tools registry — the ten tools under /tools/.
@@ -141,6 +141,15 @@ export const TOOLS: ToolMeta[] = [
     description:
       'Track your Quran memorization free — mark each surah as learning or memorized and watch your progress toward all 114 surahs. Saved on your device, no sign-up.',
     icon: BookMarked,
+  },
+  {
+    slug: 'hifz-planner',
+    path: '/tools/hifz-planner',
+    title: 'Hifz Planner',
+    short: 'Plan your memorization day by day',
+    description:
+      'Plan your Quran memorization free — pick a finish date or a daily pace and get a day-by-day plan for the whole Quran, a surah range or a juz range. Saved on your device, no sign-up.',
+    icon: CalendarCheck,
   },
 ];
 

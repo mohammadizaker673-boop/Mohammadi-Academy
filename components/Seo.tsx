@@ -161,6 +161,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Track your Quran memorization free — mark each surah as learning or memorized and watch your progress toward all 114 surahs. Saved on your device, no sign-up.',
   },
+  '/tools/hifz-planner': {
+    title: 'Hifz Planner — Plan Your Quran Memorization Day by Day Free',
+    description:
+      'Plan your Quran memorization free — pick a finish date or a daily pace and get a day-by-day plan for the whole Quran, a surah range or a juz range. Saved on your device, no sign-up.',
+  },
   '/store': {
     title: 'Knowledge Store — Islamic Books & Learning Resources',
     description:
