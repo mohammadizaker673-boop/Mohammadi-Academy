@@ -52,6 +52,25 @@ export interface SeoProps {
   image?: string;
   /** True for private/app pages that must not be indexed. */
   noindex?: boolean;
+  /** Optional JSON-LD structured data (e.g. Article) — written to a
+   * <script type="application/ld+json"> tag in <head>. */
+  jsonLd?: Record<string, unknown>;
+}
+
+function upsertJsonLd(json: string | null) {
+  const existing = document.head.querySelector<HTMLScriptElement>('script#seo-jsonld');
+  if (!json) {
+    existing?.remove();
+    return;
+  }
+  let el = existing;
+  if (!el) {
+    el = document.createElement('script');
+    el.id = 'seo-jsonld';
+    el.type = 'application/ld+json';
+    document.head.appendChild(el);
+  }
+  el.textContent = json;
 }
 
 export const Seo: React.FC<SeoProps> = ({
@@ -61,11 +80,13 @@ export const Seo: React.FC<SeoProps> = ({
   type = 'website',
   image = DEFAULT_IMAGE,
   noindex = false,
+  jsonLd,
 }) => {
   const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
   // No suffix when the title already carries the site name (the homepage
   // title starts with it) — otherwise the brand appears twice.
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : '';
 
   React.useEffect(() => {
     document.title = fullTitle;
@@ -80,7 +101,8 @@ export const Seo: React.FC<SeoProps> = ({
     upsertMeta('name', 'twitter:description', description);
     upsertMeta('name', 'twitter:image', image);
     upsertLink('canonical', canonical);
-  }, [fullTitle, description, canonical, type, image, noindex]);
+    upsertJsonLd(jsonLdString || null);
+  }, [fullTitle, description, canonical, type, image, noindex, jsonLdString]);
 
   return null;
 };
@@ -140,6 +162,31 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     title: 'Dua Library — Authentic Daily Duas with Translation',
     description:
       'Authentic daily duas with Arabic, transliteration and English translation — for waking up, eating, entering your home, the mosque, travelling and more. Free, no sign-up.',
+  },
+  '/tools/tasbih-counter': {
+    title: 'Tasbih Counter — Count Your Daily Dhikr Free',
+    description:
+      'Free online tasbih counter for daily dhikr: SubhanAllah, Alhamdulillah, Allahu Akbar and more, with target counts of 33, 100 or 500. Your counts are saved on your device.',
+  },
+  '/tools/99-names-of-allah': {
+    title: '99 Names of Allah — Asma ul Husna with Meanings',
+    description:
+      'All 99 Names of Allah (Asma ul Husna) with Arabic, transliteration and English meaning — free to read, search and reflect on.',
+  },
+  '/tools/quran-verse-search': {
+    title: 'Quran Verse Search — Search the Quran by Keyword',
+    description:
+      'Search the Holy Quran by keyword — in English or Arabic — and read matching verses with surah and ayah references, Arabic text and Sahih International English translation.',
+  },
+  '/tools/ramadan-countdown': {
+    title: 'Ramadan Countdown — How Many Days Until Ramadan?',
+    description:
+      'How many days until Ramadan? A free live countdown to the next Ramadan, with the expected start date — calculated from the Hijri calendar.',
+  },
+  '/tools/daily-hadith': {
+    title: 'Daily Hadith — One Authentic Hadith Every Day',
+    description:
+      "One authentic hadith every day from Imam an-Nawawi's Forty Hadith — with Arabic text, English translation and the source collection. Free, no account needed.",
   },
   '/tools/arabic-learning': {
     title: 'Arabic Learning Laboratory — Learn the Arabic Alphabet Free',

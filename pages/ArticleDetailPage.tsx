@@ -1,8 +1,9 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Clock, Quote } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Quote } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
+import Breadcrumbs from '../components/Breadcrumbs';
 import { Seo } from '../components/Seo';
 import { ARTICLES, getArticle } from '../data/articles';
 
@@ -50,16 +51,31 @@ const ArticleDetailPage: React.FC = () => {
         description={article.excerpt}
         path={`/articles/${article.id}`}
         type="article"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: article.title,
+          description: article.excerpt,
+          author: { '@type': 'Organization', name: article.author },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Mohammadi Academy',
+            url: 'https://mohammadiacademy.org/',
+          },
+          datePublished: new Date(article.date).toISOString().slice(0, 10),
+          mainEntityOfPage: `https://mohammadiacademy.org/articles/${article.id}`,
+        }}
       />
       <PublicNavbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link
-          to="/articles"
-          className="inline-flex items-center gap-2 text-sm font-bold tool-emerald-text"
-        >
-          <ArrowLeft size={16} /> All Articles
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', path: '/' },
+            { label: 'Articles', path: '/articles' },
+            { label: article.title },
+          ]}
+        />
 
         <article className="mx-auto mt-8 max-w-3xl">
           {/* Header */}

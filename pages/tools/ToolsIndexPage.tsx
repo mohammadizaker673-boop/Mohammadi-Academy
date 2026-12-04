@@ -89,6 +89,14 @@ const ToolsIndexPage: React.FC = () => {
               Every dua in the library is from an authentic source, with its
               Arabic text, transliteration and English translation.
             </p>
+            <p>
+              Want a guided path through them? The{' '}
+              <Link to="/resources" className="font-bold tool-emerald-text hover:underline">
+                Study Library
+              </Link>{' '}
+              organises these tools, the Quran reader and the learning articles
+              into a step-by-step path.
+            </p>
           </div>
         </section>
       </main>
