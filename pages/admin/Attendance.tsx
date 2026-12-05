@@ -327,7 +327,6 @@ export default function Attendance() {
                 value={classInfo.courseId}
                 onChange={(e) => {
                   const course = courses.find(c => c.id === e.target.value);
-                  console.log('Selected course:', course);
                   setClassInfo({
                     ...classInfo,
                     courseId: e.target.value,
