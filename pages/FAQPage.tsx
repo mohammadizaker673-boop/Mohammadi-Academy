@@ -24,7 +24,7 @@ const FAQPage: React.FC = () => {
 
   if (!t || !t.faq) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-primary-900 to-slate-900 flex items-center justify-center">
+      <div className="dark-section min-h-screen bg-gradient-to-br from-slate-900 via-primary-900 to-slate-900 flex items-center justify-center">
         <div className="text-center text-white">
           <p>FAQ translations not available</p>
         </div>
