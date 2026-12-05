@@ -315,8 +315,8 @@ export const RouteSeo: React.FC = () => {
   if (pathname.startsWith('/automated/')) {
     return (
       <Seo
-        title="Quran Course"
-        description="Learn the Quran live one-to-one with a qualified teacher at Mohammadi Online Quran Academy — Tajweed, Hifz, Noorani Qaida, Arabic and Islamic Studies."
+        title="Free Quran Learning"
+        description="Free Quran reading and Islamic learning resources from Mohammadi Academy — free tools, the Quran reader and articles for every Muslim."
         path={pathname}
         noindex
       />

@@ -270,6 +270,15 @@ body {
 :root[data-theme='light'] div.bg-gradient-to-br:not(a):not(button):not([class*="px-"]):not([class*="py-"]) {
   background-color: var(--panel-muted);
 }
+/* .dark-section subtrees stay dark in light mode — their translucent
+   gradients must NOT pick up the pale panel background above, or white
+   text on them vanishes (FAQ "Still have questions?" card: pale
+   mint/cream card, white heading, near-invisible subtitle). Transparent
+   lets the dark parent show through, as the dark-section exemption intends. */
+:root[data-theme='light'] .dark-section div.bg-gradient-to-br,
+:root[data-theme='light'] .dark-section section > .bg-gradient-to-br {
+  background-color: transparent !important;
+}
 
 :root[data-theme='light'] .hover\:bg-white\/5:hover,
 :root[data-theme='light'] .hover\:bg-white\/10:hover {
