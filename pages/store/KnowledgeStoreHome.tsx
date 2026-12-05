@@ -25,7 +25,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => (
     className="group card bg-white border border-[#E5E7EB] rounded-3xl overflow-hidden hover:border-[#0E745E]/50 hover:shadow-xl hover:-translate-y-1 transition"
   >
     <div className="relative h-56 overflow-hidden bg-[#071A16]">
-      <img src={product.coverImage} alt={product.title} className="h-full w-full object-cover group-hover:scale-105 transition" />
+      <img src={product.coverImage} alt={product.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#071A16]/80 via-transparent to-transparent" />
       <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 text-[11px] font-bold uppercase tracking-wider text-[#071A16]">

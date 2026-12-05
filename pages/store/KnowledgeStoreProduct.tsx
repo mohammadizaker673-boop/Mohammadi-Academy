@@ -97,7 +97,7 @@ const KnowledgeStoreProduct: React.FC = () => {
                       to={`/store/product/${item.id}`}
                       className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4 hover:border-primary-400/50 transition"
                     >
-                      <img src={item.coverImage} alt={item.title} className="w-20 h-24 object-cover rounded-xl" />
+                      <img src={item.coverImage} alt={item.title} loading="lazy" className="w-20 h-24 object-cover rounded-xl" />
                       <div>
                         <p className="text-sm text-slate-400 uppercase tracking-[0.2em]">{item.type}</p>
                         <p className="text-white font-bold">{item.title}</p>

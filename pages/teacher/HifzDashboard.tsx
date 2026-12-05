@@ -53,16 +53,13 @@ const TeacherHifzDashboard: React.FC = () => {
   const [feedbackText, setFeedbackText] = useState('');
 
   const handleAddFeedback = () => {
-    console.log('Feedback added for:', selectedStudent.name);
     setFeedbackText('');
   };
 
   const handleScheduleTest = () => {
-    console.log('Scheduling test for:', selectedStudent.name);
   };
 
   const handleExportReport = () => {
-    console.log('Exporting report for:', selectedStudent.name);
   };
 
   const getStatusColor = (status: string) => {

@@ -227,7 +227,6 @@ const ScrollToTop: React.FC = () => {
 };
 
 const LoadingFallback = () => {
-  console.log('LoadingFallback shown - app is loading...');
   return (
     <div style={{ color: 'white', padding: '40px', textAlign: 'center', backgroundColor: '#0a0f2b', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
       <div style={{ fontSize: '18px', marginBottom: '20px' }}>Loading...</div>

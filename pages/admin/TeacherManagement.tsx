@@ -59,8 +59,6 @@ const TeacherManagement: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted with data:', formData);
-    console.log('Editing teacher:', editingTeacher);
     
     try {
       const teacherData: Omit<Teacher, 'userId' | 'joiningDate' | 'createdAt' | 'updatedAt'> = {
@@ -75,14 +73,11 @@ const TeacherManagement: React.FC = () => {
         },
       };
 
-      console.log('Teacher data to save:', teacherData);
 
       if (editingTeacher) {
-        console.log('Updating teacher with ID:', editingTeacher.id);
         await updateTeacher(editingTeacher.id, teacherData);
         alert('Teacher updated successfully!');
       } else {
-        console.log('Creating new teacher');
         await createTeacher({ ...teacherData, userId: null });
         alert('Teacher created successfully!');
       }
@@ -96,8 +91,6 @@ const TeacherManagement: React.FC = () => {
   };
 
   const handleEdit = (teacher: Teacher & { id: string }) => {
-    console.log('Edit clicked for teacher:', teacher);
-    console.log('Current showModal state:', showModal);
     
     setEditingTeacher(teacher);
     setFormData({
@@ -115,9 +108,7 @@ const TeacherManagement: React.FC = () => {
       salaryAmount: teacher.salaryAmount,
     });
     
-    console.log('About to open modal...');
     setShowModal(true);
-    console.log('Modal state should now be true');
   };
 
   const handleDelete = async (id: string) => {
@@ -342,11 +333,9 @@ const TeacherManagement: React.FC = () => {
       {/* Modal - Rendered Outside Main Container */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={(e) => {
-          console.log('Modal backdrop clicked');
           e.stopPropagation();
         }}>
           <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => {
-            console.log('Modal content clicked');
             e.stopPropagation();
           }}>
             <div className="sticky top-0 bg-gradient-to-r from-slate-800 to-slate-900 border-b border-white/10 p-6 flex justify-between items-center">
