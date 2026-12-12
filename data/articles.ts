@@ -38,6 +38,77 @@ export interface Article {
 
 export const ARTICLES: Article[] = [
   {
+    "id": "milwaukee-mosque-attack",
+    "title": "He Gave His Life Protecting the House of Allah: The Attack on a Milwaukee Mosque",
+    "excerpt": "On Friday 11 December 2026, a gunman attacked worshippers at the Milwaukee Islamic Da'wa Center. A 21-year-old who grew up in that mosque died protecting his community. What happened, and what the Quran teaches us in moments like this.",
+    "category": "Muslim Community",
+    "readTime": "5 min read",
+    "audience": "Everyone",
+    "date": "12 December 2026",
+    "author": "Mohammadi Academy",
+    "featured": true,
+    "quote": {
+      "text": "Whoever saves one life — it is as if he had saved mankind entirely.",
+      "source": "Quran 5:32"
+    },
+    "sections": [
+      {
+        "heading": "A Friday prayer, interrupted by hatred",
+        "body": [
+          "On Friday, 11 December 2026, worshippers gathered at the Milwaukee Islamic Da'wa Center in Wisconsin, USA, for Jumu'ah — the most sacred prayer of the week. They came to remember Allah Subhanahu Wa Ta'ala. They did not know that hatred was waiting for them in the parking lot.",
+          "At around 1:18 p.m., shortly after the midday prayers began, a 19-year-old gunman stepped out of his car outside the mosque and immediately opened fire on the people assembled there. He was heavily armed, carrying rifles and magazines, and wearing ballistic armor marked with a swastika. He livestreamed his attack."
+        ]
+      },
+      {
+        "heading": "A young man who stood between the gunman and the worshippers",
+        "body": [
+          "The man killed was Dawud (David) Alston, only 21 years old. He had grown up attending this mosque. The Islamic center described him as a security guard who \"gave his life protecting this community.\" Another worshipper was wounded.",
+          "Then an armed person at the scene fired back and stopped the attacker, who later died at a hospital. Milwaukee Police Chief Jeffrey Norman called the intervention heroic and said it most certainly saved lives. He was clear about what this was: \"a targeted attack on the Muslim community.\"",
+          "By Saturday morning, more than $385,000 had been raised by community members for the victims and the center — a sign that even in grief, people stand together."
+        ]
+      },
+      {
+        "heading": "A mosque that served its neighbours",
+        "body": [
+          "The Milwaukee Islamic Da'wa Center, on the city's north side, is one of the oldest mosques in the area. Its congregation is largely African American, along with immigrant families. It is not only a place of prayer: it runs a food pantry and a re-entry program, Ibrahim House, helping formerly imprisoned Muslims rebuild their lives. This is the community that was attacked — people who feed their neighbours and help men start again."
+        ]
+      },
+      {
+        "heading": "Not an isolated week",
+        "body": [
+          "The attack came at the end of a frightening week for Muslims in America. The Council on American-Islamic Relations (CAIR) reported that coordinated bomb threats and threatening emails had targeted more than 100 mosques and Islamic schools across dozens of states in the days before the shooting. On 1 December, fires tore through two mosques in South Texas in suspected arson attacks. A Quran was burned in Illinois. In its 4 December report, CAIR documented 70 incidents targeting Islamic places of worship in 2026 — about double the 33 recorded in 2025.",
+          "CAIR's national executive director, Nihad Awad, called the Milwaukee attack \"tragically predictable\" given the wave of threats and what he described as a climate of unchecked anti-Muslim hate. Cities including New York, Los Angeles, and Dearborn increased police patrols around mosques as a precaution."
+        ]
+      },
+      {
+        "heading": "What the Quran teaches us in moments like this",
+        "body": [
+          "Allah Subhanahu Wa Ta'ala says: \"And We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient, who, when disaster strikes them, say, 'Indeed we belong to Allah, and indeed to Him we will return.'\" (Quran 2:155-156)",
+          "And He says: \"Whoever kills a soul unless for a soul or for corruption done in the land — it is as if he had slain mankind entirely. And whoever saves one — it is as if he had saved mankind entirely.\" (Quran 5:32)",
+          "Dawud Alston died protecting worshippers in the house of Allah. The man who stopped the gunman saved lives that day. Both remind us of this verse."
+        ]
+      },
+      {
+        "heading": "Our dua",
+        "body": [
+          "We ask Allah Subhanahu Wa Ta'ala to accept Dawud Alston among the martyrs, to grant him Jannatul Firdaus, to heal the wounded, and to give patience and strength to his family and to the Milwaukee Muslim community. May Allah protect every mosque, every worshipper, and every innocent person, in America and everywhere.",
+          "Inna lillahi wa inna ilayhi raji'un — Indeed we belong to Allah, and indeed to Him we will return.",
+          "Sources: Milwaukee Journal Sentinel; USA TODAY; CNN; Al Jazeera; Associated Press reporting via Geo News and Aaj English; CAIR statements, 11-12 December 2026."
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "label": "Read the Quran with translation",
+        "path": "/quran"
+      },
+      {
+        "label": "Dua library",
+        "path": "/tools/dua-library"
+      }
+    ]
+  },
+  {
     id: 'learn-read-quran-arabic',
     title: 'How to Learn to Read the Quran in Arabic from Scratch',
     excerpt:
