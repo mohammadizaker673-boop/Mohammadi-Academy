@@ -123,6 +123,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
     description:
       'Read articles on the Quran, Tajweed, Hifz, Arabic and Islamic Studies from Mohammadi Online Quran Academy.',
   },
+  '/links': {
+    title: 'Follow Quran The Ultimate Truth — All Our Links',
+    description:
+      'Watch the latest video and follow Quran The Ultimate Truth and Mohammadi Academy on YouTube, Facebook, Instagram and TikTok. Free Islamic tools, Quran reading and reminders.',
+  },
   '/videos': {
     title: 'Videos & Reminders',
     description:

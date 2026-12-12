@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import PublicNavbar from '../../components/PublicNavbar';
 import PublicFooter from '../../components/PublicFooter';
 import Breadcrumbs from '../../components/Breadcrumbs';
+import { ChannelButtons } from '../../components/ChannelLinks';
 import { Seo } from '../../components/Seo';
 import { TOOLS } from './toolsData';
 
@@ -111,6 +112,14 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
           <Link to="/quran" className="btn-gold mt-7">
             Open the Quran Reader
           </Link>
+        </section>
+
+        {/* Channel buttons — tool visitors become channel followers. */}
+        <section className="mt-16 text-center">
+          <ChannelButtons variant="light" align="center" />
+          <p className="tool-muted mt-4 text-sm">
+            Daily reminders and Quranic teachings on every platform.
+          </p>
         </section>
       </main>
 
