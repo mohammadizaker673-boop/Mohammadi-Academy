@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Clock, Quote } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
 import PublicFooter from '../components/PublicFooter';
 import Breadcrumbs from '../components/Breadcrumbs';
+import { ChannelButtons } from '../components/ChannelLinks';
 import { Seo } from '../components/Seo';
 import { ARTICLES, getArticle } from '../data/articles';
 
@@ -197,6 +198,14 @@ const ArticleDetailPage: React.FC = () => {
             </div>
           </section>
         )}
+
+        {/* Channel buttons — article readers become channel followers. */}
+        <section className="mx-auto mt-16 max-w-5xl text-center">
+          <ChannelButtons variant="light" align="center" />
+          <p className="tool-muted mt-4 text-sm">
+            Daily reminders and Quranic teachings on every platform.
+          </p>
+        </section>
       </main>
 
       <PublicFooter />

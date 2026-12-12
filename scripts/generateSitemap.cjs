@@ -75,6 +75,7 @@ const REDIRECTED_COURSE_IDS = new Set(['quran-translation', 'islamic-studies']);
 const STATIC_ROUTES = [
   ['/', 'weekly', '1.0', 'pages/HomePage.tsx'],
   ['/articles', 'weekly', '0.7', 'pages/ArticlesPage.tsx'],
+  ['/links', 'weekly', '0.7', 'pages/LinksPage.tsx'],
   ['/videos', 'daily', '0.8', 'pages/VideosPage.tsx'],
   ['/quran', 'weekly', '0.9', 'pages/QuranPage.tsx'],
   ['/tools', 'weekly', '0.9', 'pages/tools/ToolsIndexPage.tsx'],
