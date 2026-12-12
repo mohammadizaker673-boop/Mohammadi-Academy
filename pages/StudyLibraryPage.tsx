@@ -157,6 +157,12 @@ export default function StudyLibraryPage() {
               const Icon = tool.icon;
               return (
                 <Link key={tool.slug} to={tool.path} className="tool-card group p-6">
+                  <img
+                    src={tool.image}
+                    alt={tool.imageAlt}
+                    loading="lazy"
+                    className="mb-5 aspect-[16/10] w-full rounded-2xl object-cover"
+                  />
                   <span className="tool-icon-tile">
                     <Icon size={22} />
                   </span>
@@ -214,6 +220,12 @@ export default function StudyLibraryPage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURED_ARTICLES.map((a) => (
               <Link key={a.id} to={`/articles/${a.id}`} className="tool-card group p-7">
+                <img
+                  src={a.image}
+                  alt={a.imageAlt}
+                  loading="lazy"
+                  className="mb-6 aspect-[16/10] w-full rounded-2xl object-cover"
+                />
                 <span className="tool-label-gold !text-[11px]">{a.category}</span>
                 <h3 className="font-display mt-4 text-xl font-bold leading-snug">{a.title}</h3>
                 <p className="tool-muted mt-2 flex-1 text-sm leading-relaxed">{a.excerpt}</p>
@@ -249,6 +261,12 @@ export default function StudyLibraryPage() {
               const Icon = tool.icon;
               return (
                 <Link key={tool.slug} to={tool.path} className="tool-card group p-6">
+                  <img
+                    src={tool.image}
+                    alt={tool.imageAlt}
+                    loading="lazy"
+                    className="mb-5 aspect-[16/10] w-full rounded-2xl object-cover"
+                  />
                   <span className="tool-icon-tile">
                     <Icon size={22} />
                   </span>

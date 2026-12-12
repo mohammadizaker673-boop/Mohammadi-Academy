@@ -33,6 +33,7 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
   children,
 }) => {
   const others = TOOLS.filter((t) => t.slug !== currentSlug);
+  const current = TOOLS.find((t) => t.slug === currentSlug);
   return (
     <div className="tool-page font-sans">
       <Seo title={title} description={description} path={path} />
@@ -57,6 +58,14 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
             {intro}
           </p>
+          {current && (
+            <img
+              src={current.image}
+              alt={current.imageAlt}
+              loading="lazy"
+              className="mx-auto mt-8 aspect-[21/9] w-full max-w-3xl rounded-3xl object-cover shadow-lg"
+            />
+          )}
         </div>
 
         <div className="tool-fade-up mt-10">{children}</div>
@@ -77,6 +86,12 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({
               const Icon = tool.icon;
               return (
                 <Link key={tool.slug} to={tool.path} className="tool-card group p-6">
+                  <img
+                    src={tool.image}
+                    alt={tool.imageAlt}
+                    loading="lazy"
+                    className="mb-5 aspect-[16/10] w-full rounded-2xl object-cover"
+                  />
                   <span className="tool-icon-tile">
                     <Icon size={22} />
                   </span>

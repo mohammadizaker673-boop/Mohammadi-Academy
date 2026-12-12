@@ -45,6 +45,12 @@ const ToolsIndexPage: React.FC = () => {
             const Icon = tool.icon;
             return (
               <Link key={tool.slug} to={tool.path} className="tool-card group p-8">
+                <img
+                  src={tool.image}
+                  alt={tool.imageAlt}
+                  loading="lazy"
+                  className="mb-6 aspect-[16/10] w-full rounded-2xl object-cover"
+                />
                 <span className="tool-icon-tile tool-icon-tile-lg">
                   <Icon size={26} />
                 </span>

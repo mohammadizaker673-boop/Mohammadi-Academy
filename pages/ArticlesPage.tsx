@@ -13,6 +13,12 @@ import { ARTICLES, FEATURED_ARTICLES, type Article } from '../data/articles';
  */
 const ArticleCard: React.FC<{ article: Article }> = ({ article }) => (
   <Link to={`/articles/${article.id}`} className="tool-card group p-7">
+    <img
+      src={article.image}
+      alt={article.imageAlt}
+      loading="lazy"
+      className="mb-6 aspect-[16/10] w-full rounded-2xl object-cover"
+    />
     <div className="flex items-center gap-2">
       <span className="tool-label-gold !text-[11px]">{article.category}</span>
       {article.featured && (

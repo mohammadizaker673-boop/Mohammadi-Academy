@@ -31,6 +31,8 @@ export interface Article {
   author: string;
   /** New launch articles (Dec 2026) — shown on the homepage. */
   featured?: boolean;
+  image: string;
+  imageAlt: string;
   quote?: { text: string; source: string };
   sections: ArticleSection[];
   tools: ArticleToolLink[];
@@ -39,6 +41,8 @@ export interface Article {
 export const ARTICLES: Article[] = [
   {
     "id": "milwaukee-mosque-attack",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Sultan_Ahmed_Mosque-Blue_Mosque-at_dusk.JPG/960px-Sultan_Ahmed_Mosque-Blue_Mosque-at_dusk.JPG",
+    "imageAlt": "A mosque at dusk, its minarets lit against the evening sky",
     "title": "He Gave His Life Protecting the House of Allah: The Attack on a Milwaukee Mosque",
     "excerpt": "On Friday 11 December 2026, a gunman attacked worshippers at the Milwaukee Islamic Da'wa Center. A 21-year-old who grew up in that mosque died protecting his community. What happened, and what the Quran teaches us in moments like this.",
     "category": "Muslim Community",
@@ -110,6 +114,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'learn-read-quran-arabic',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Iktikaf_while_reading_the_Quran_at_the_Ubay_bin_Kaab_Mosque.jpg/960px-Iktikaf_while_reading_the_Quran_at_the_Ubay_bin_Kaab_Mosque.jpg',
+    imageAlt: 'A man reading the Quran in a mosque',
     title: 'How to Learn to Read the Quran in Arabic from Scratch',
     excerpt:
       'No Arabic, no problem. A realistic, step-by-step path from the alphabet to reading the Quran — in about 20 minutes a day.',
@@ -181,6 +188,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'teach-child-quran-at-home',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/A_child_learning_how_write_in_Quran.jpg/960px-A_child_learning_how_write_in_Quran.jpg',
+    imageAlt: 'A child learning to write and read the Quran',
     title: 'How to Teach Your Child the Quran at Home',
     excerpt:
       'An age-by-age guide for ages 4 to 12: what to teach, how long to sit, and how to keep the Quran something your child loves.',
@@ -246,6 +256,9 @@ export const ARTICLES: Article[] = [
 ,
   {
     id: 'tajweed-rules-made-simple',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/%D9%85%D8%AD%D9%81%D9%84_%D8%A7%D9%86%D8%B3_%D8%A8%D8%A7_%D9%82%D8%B1%D8%A2%D9%86_%DA%A9%D8%B1%DB%8C%D9%85_%D8%AF%D8%B1_%D8%AD%D8%B6%D9%88%D8%B1_%D8%B1%D9%87%D8%A8%D8%B1_%D8%A7%D9%86%D9%82%D9%84%D8%A7%D8%A8_9.jpg/960px-%D9%85%D8%AD%D9%81%D9%84_%D8%A7%D9%86%D8%B3_%D8%A8%D8%A7_%D9%82%D8%B1%D8%A2%D9%86_%DA%A9%D8%B1%DB%8C%D9%85_%D8%AF%D8%B1_%D8%AD%D8%B6%D9%88%D8%B1_%D8%B1%D9%87%D8%A8%D8%B1_%D8%A7%D9%86%D9%82%D9%84%D8%A7%D8%A8_9.jpg',
+    imageAlt: 'Hands resting on an open Quran',
     title: "Tajweed Rules Made Simple: A Beginner's Guide with Quranic Examples",
     excerpt:
       'Tajweed sounds complicated — it is not. Learn the handful of rules that change how the Quran sounds, one at a time, with real examples.',
@@ -320,6 +333,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'memorize-quran-busy-adult',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Reading_a_holy_Quran.jpg/960px-Reading_a_holy_Quran.jpg',
+    imageAlt: 'Young students reading the Quran together',
     title: 'How to Memorize the Quran as a Busy Adult: A Practical 20-Minute Daily Routine',
     excerpt:
       'Work, family, and a full day — and still room for the Quran. A realistic 20-minute routine that actually sticks, for adults with no time to spare.',
@@ -385,6 +401,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'surah-kahf-friday-mulk-night',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg/960px-Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg',
+    imageAlt: 'A mosque courtyard glowing at dusk',
     title: 'Surah Al-Kahf on Friday & Surah Al-Mulk at Night: Virtues, Authentic Hadith & Practical Tips',
     excerpt:
       'Two short habits with huge reward: Al-Kahf every Friday, Al-Mulk every night. What the Prophet (peace be upon him) actually said about them.',
@@ -435,6 +454,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'light-of-knowledge',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Illuminated_lawh._Dlv%C3%A4n_of_Sultan_Ahmad_Jalayir%2C_1406-7._Istanbul%2C_Turkish_and_Islamic_Arts_Museum%2C_Ms._T.2046%2C_fol._119.jpg/960px-Illuminated_lawh._Dlv%C3%A4n_of_Sultan_Ahmad_Jalayir%2C_1406-7._Istanbul%2C_Turkish_and_Islamic_Arts_Museum%2C_Ms._T.2046%2C_fol._119.jpg',
+    imageAlt: 'An illuminated Islamic manuscript page',
     title: 'The Light of Knowledge: Finding Truth in a World of Confusion',
     excerpt:
       "In today's world, we're surrounded by information from every direction. Discover how the Qur'an guides us to true knowledge and wisdom.",
@@ -473,6 +495,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'raising-children-with-values',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Father_and_Son_outside_Mosque_-_Sylhet_-_Bangladesh_%2812988550184%29.jpg/960px-Father_and_Son_outside_Mosque_-_Sylhet_-_Bangladesh_%2812988550184%29.jpg',
+    imageAlt: 'A father and his young son outside a mosque',
     title: 'Raising Children with Islamic Values in a Modern World',
     excerpt:
       'Parenting in the modern age comes with unique challenges. Learn practical approaches to instill Islamic values while allowing your children to thrive.',
@@ -528,6 +553,9 @@ export const ARTICLES: Article[] = [
   },
   {
     id: 'finding-peace-in-prayer',
+    image:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Old_man_comes_to_mosque_to_say_his_prayer.jpg/960px-Old_man_comes_to_mosque_to_say_his_prayer.jpg',
+    imageAlt: 'A calm, light-filled mosque interior',
     title: 'Finding Inner Peace Through Prayer and Reflection',
     excerpt:
       'In a fast-paced world, discover how Islamic prayer offers more than ritual – it offers genuine peace and connection with the Divine.',

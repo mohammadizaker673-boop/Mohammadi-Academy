@@ -97,6 +97,12 @@ const ArticleDetailPage: React.FC = () => {
             </p>
             <div className="tool-gold-rule mt-7" />
           </div>
+          <img
+            src={article.image}
+            alt={article.imageAlt}
+            loading="lazy"
+            className="mt-10 aspect-[16/9] w-full rounded-3xl object-cover shadow-lg"
+          />
 
           {/* Quote */}
           {article.quote && (
@@ -179,6 +185,12 @@ const ArticleDetailPage: React.FC = () => {
                   to={`/articles/${rel.id}`}
                   className="tool-card group p-6"
                 >
+                  <img
+                    src={rel.image}
+                    alt={rel.imageAlt}
+                    loading="lazy"
+                    className="mb-5 aspect-[16/10] w-full rounded-2xl object-cover"
+                  />
                   <span className="tool-label-gold">{rel.category}</span>
                   <span className="font-display mt-3 block text-lg font-bold leading-snug">
                     {rel.title}

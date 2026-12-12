@@ -289,6 +289,12 @@ const HomePage: React.FC = () => {
                   to={tool.path}
                   className="tool-card group p-7"
                 >
+                  <img
+                    src={tool.image}
+                    alt={tool.imageAlt}
+                    loading="lazy"
+                    className="mb-6 aspect-[16/10] w-full rounded-2xl object-cover"
+                  />
                   <span className="tool-icon-tile">
                     <Icon size={24} />
                   </span>
@@ -325,6 +331,12 @@ const HomePage: React.FC = () => {
                 to={`/articles/${article.id}`}
                 className="tool-card group p-7"
               >
+                <img
+                  src={article.image}
+                  alt={article.imageAlt}
+                  loading="lazy"
+                  className="mb-6 aspect-[16/10] w-full rounded-2xl object-cover"
+                />
                 <span className="tool-label-gold">{article.category}</span>
                 <h3 className="font-display text-xl font-bold leading-snug text-[#071A16] mt-4">{article.title}</h3>
                 <p className="text-sm text-[#071A16]/65 leading-relaxed mt-2 line-clamp-3 flex-1">{article.excerpt}</p>
