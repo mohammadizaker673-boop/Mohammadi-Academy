@@ -124,9 +124,9 @@ export const ROUTE_SEO: Record<string, { title: string; description: string }> =
       'Read articles on the Quran, Tajweed, Hifz, Arabic and Islamic Studies from Mohammadi Online Quran Academy.',
   },
   '/links': {
-    title: 'Follow Quran The Ultimate Truth — All Our Links',
+    title: 'Follow Mohammadi Academy — All Our Links',
     description:
-      'Watch the latest video and follow Quran The Ultimate Truth and Mohammadi Academy on YouTube, Facebook, Instagram and TikTok. Free Islamic tools, Quran reading and reminders.',
+      'Watch the latest video and follow Mohammadi Academy on YouTube and Facebook. Free Islamic tools, Quran reading and reminders.',
   },
   '/videos': {
     title: 'Videos & Reminders',

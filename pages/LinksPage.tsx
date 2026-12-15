@@ -3,19 +3,18 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Facebook,
-  Instagram,
   Play,
   Wrench,
   Youtube,
 } from 'lucide-react';
 import { Seo } from '../components/Seo';
-import { CHANNEL_URLS, TikTokIcon } from '../components/ChannelLinks';
+import { CHANNEL_URLS } from '../components/ChannelLinks';
 
 /**
  * LinksPage — /links, the one link for every bio and video description.
  * Mobile-first link-in-bio: latest video first, then every channel,
  * then the free tools. Emerald/ivory identity, no navbar — people land
- * here from Instagram/TikTok/YouTube and tap straight through.
+ * here from YouTube/Facebook and tap straight through.
  */
 
 interface LinkButton {
@@ -31,7 +30,7 @@ const BUTTONS: LinkButton[] = [
   {
     id: 'latest-video',
     label: 'Latest video',
-    sub: 'Only ONE Woman in the Entire Quran Is Called by Her Name',
+    sub: '10 Years, and He Never Once Said "Uff"',
     url: CHANNEL_URLS.latestVideo,
     icon: <Play size={20} />,
     featured: true,
@@ -39,16 +38,9 @@ const BUTTONS: LinkButton[] = [
   {
     id: 'youtube',
     label: 'YouTube',
-    sub: 'Quran The Ultimate Truth',
+    sub: 'Mohammadi Academy',
     url: CHANNEL_URLS.youtube,
     icon: <Youtube size={20} />,
-  },
-  {
-    id: 'facebook-qtut',
-    label: 'Facebook',
-    sub: 'Quran The Ultimate Truth',
-    url: CHANNEL_URLS.facebookQtut,
-    icon: <Facebook size={20} />,
   },
   {
     id: 'facebook-academy',
@@ -56,20 +48,6 @@ const BUTTONS: LinkButton[] = [
     sub: 'Mohammadi Academy',
     url: CHANNEL_URLS.facebookAcademy,
     icon: <Facebook size={20} />,
-  },
-  {
-    id: 'instagram',
-    label: 'Instagram',
-    sub: '@quran.theultimatetruth',
-    url: CHANNEL_URLS.instagram,
-    icon: <Instagram size={20} />,
-  },
-  {
-    id: 'tiktok',
-    label: 'TikTok',
-    sub: '@qurantheultimatetruth',
-    url: CHANNEL_URLS.tiktok,
-    icon: <TikTokIcon size={18} />,
   },
   {
     id: 'free-tools',
@@ -83,8 +61,8 @@ const BUTTONS: LinkButton[] = [
 const LinksPage: React.FC = () => (
   <div className="min-h-screen bg-ivory font-sans text-obsidian">
     <Seo
-      title="Follow Quran The Ultimate Truth — All Our Links"
-      description="Watch the latest video and follow Quran The Ultimate Truth and Mohammadi Academy on YouTube, Facebook, Instagram and TikTok. Free Islamic tools, Quran reading and reminders."
+      title="Follow Mohammadi Academy — All Our Links"
+      description="Watch the latest video and follow Mohammadi Academy on YouTube and Facebook. Free Islamic tools, Quran reading and reminders."
       path="/links"
     />
 
@@ -99,7 +77,7 @@ const LinksPage: React.FC = () => (
         Mohammadi Academy
       </h1>
       <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.28em] text-accent-400">
-        Quran The Ultimate Truth
+        Learn · Reflect · Grow
       </p>
       <div className="mx-auto mt-5 h-px w-24 bg-accent-500/70" />
       <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-white/70">
